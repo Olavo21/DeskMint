@@ -3,10 +3,8 @@ import {
   View, Text, TouchableOpacity, ActivityIndicator,
   Linking, ScrollView,
 } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { useMarketNews, NEWS_CATEGORIES, type NewsCategory, type NewsItem } from '../../hooks/useMarketNews'
-
-const HAS_KEY = !!process.env.EXPO_PUBLIC_FINNHUB_KEY
+import { isRateLimited, RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 
 function timeAgo(unix: number) {
   const diff = Math.floor((Date.now() / 1000 - unix) / 60)
@@ -66,34 +64,12 @@ function NewsCard({ item, categoryLabel, accentColor }: {
   )
 }
 
-function NoApiKey() {
-  return (
-    <View className="bg-dark-800 rounded-2xl p-4 flex-row items-center gap-3">
-      <Ionicons name="key-outline" size={22} color="#0d9488" />
-      <View className="flex-1">
-        <Text className="text-dark-200 font-semibold text-sm">Chave Finnhub em falta</Text>
-        <Text className="text-dark-500 text-xs mt-0.5">
-          Adiciona EXPO_PUBLIC_FINNHUB_KEY no .env.local
-        </Text>
-      </View>
-      <TouchableOpacity
-        onPress={() => Linking.openURL('https://finnhub.io/register')}
-        className="bg-teal-500/15 border border-teal-500/30 rounded-lg px-2.5 py-1.5"
-      >
-        <Text className="text-teal-600 text-xs font-semibold">Registar</Text>
-      </TouchableOpacity>
-    </View>
-  )
-}
-
 function NewsFeed({ category }: { category: NewsCategory }) {
-  const { data, isLoading, isError, refetch } = useMarketNews(category)
+  const { data, isLoading, isError, error, refetch } = useMarketNews(category)
 
   const cat = NEWS_CATEGORIES.find((c) => c.key === category)
   const accentColor = cat?.color ?? '#14b8a6'
   const categoryLabel = cat?.label ?? category
-
-  if (!HAS_KEY) return <NoApiKey />
 
   if (isLoading) {
     return (
@@ -106,7 +82,9 @@ function NewsFeed({ category }: { category: NewsCategory }) {
   if (isError) {
     return (
       <View className="flex-row items-center justify-between py-4">
-        <Text className="text-dark-400 text-sm">Erro ao carregar notícias.</Text>
+        <Text className="text-dark-400 text-sm flex-1 mr-3">
+          {isRateLimited(error) ? RATE_LIMIT_MESSAGE : 'Erro ao carregar notícias.'}
+        </Text>
         <TouchableOpacity onPress={() => refetch()}>
           <Text className="text-teal-500 text-sm font-medium">Tentar novamente</Text>
         </TouchableOpacity>

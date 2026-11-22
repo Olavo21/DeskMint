@@ -9,6 +9,7 @@ import { useQueryClient, useMutation } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../stores/authStore'
 import { useTickerSearch } from '../../hooks/useTickerSearch'
+import { RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import { useFmt2 } from '../../utils/format'
 
 type AssetType = 'ETF' | 'STOCK' | 'CRYPTO' | 'BOND' | 'OTHER'
@@ -37,7 +38,7 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
   const fmt = useFmt2()
   const session = useAuthStore((s) => s.session)
   const qc = useQueryClient()
-  const { query: tickerQ, setQuery: setTickerQ, results, loading: searchLoading, typeToAssetType } = useTickerSearch()
+  const { query: tickerQ, setQuery: setTickerQ, results, loading: searchLoading, rateLimited: searchRateLimited, typeToAssetType } = useTickerSearch()
 
   const [assetType, setAssetType] = useState<AssetType>('STOCK')
   const [name, setName]           = useState('')
@@ -204,6 +205,11 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
               {searchLoading && <ActivityIndicator size="small" color="#14b8a6" />}
             </View>
             {errors.ticker && <Text className="text-red-700 text-xs mt-1 ml-1">{errors.ticker}</Text>}
+            {searchRateLimited && (
+              <Text className="text-dark-400 text-xs mt-1 ml-1">
+                Pesquisa: {RATE_LIMIT_MESSAGE.charAt(0).toLowerCase() + RATE_LIMIT_MESSAGE.slice(1)} Podes escrever o ticker à mão.
+              </Text>
+            )}
 
             {/* Sugestões */}
             {showSuggestions && results.length > 0 && (

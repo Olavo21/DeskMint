@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { supabase } from '../../lib/supabase'
+import { RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import { useAuthStore } from '../../stores/authStore'
 
 const SUPABASE_URL    = process.env.EXPO_PUBLIC_SUPABASE_URL!
@@ -135,9 +136,20 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
           },
         },
       )
+      const data = await response.json().catch(() => ({}))
+      // Dois limites diferentes, cada um com a sua mensagem: o da própria
+      // função (20 análises/hora por utilizador, HTTP 429) e o da Finnhub
+      // (503 "Upstream rate limited", quota partilhada). Qualquer outro erro
+      // fica com a mensagem genérica.
+      if (response.status === 429) {
+        setFetchError('Atingiste o limite de análises automáticas desta hora. Tenta mais tarde ou introduz os valores à mão.')
+        return
+      }
+      if (response.status === 503 && data?.error === 'Upstream rate limited') {
+        setFetchError(`${RATE_LIMIT_MESSAGE} Podes introduzir os valores à mão.`)
+        return
+      }
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const data = await response.json()
-
       if (data.error) throw new Error(data.error)
 
       setFetchedName(data.name ?? null)

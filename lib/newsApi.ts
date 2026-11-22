@@ -1,5 +1,9 @@
-const BASE = 'https://finnhub.io/api/v1'
-const KEY  = process.env.EXPO_PUBLIC_FINNHUB_KEY ?? ''
+import { callMarketData } from './marketData'
+
+// Notícias via edge function market-data (proxy da Finnhub, 1.7.0): a app não
+// tem a chave nem chama a Finnhub. Vários símbolos vão num só pedido, e o
+// servidor junta, deduplica e ordena. Erros (incluindo o limite de pedidos)
+// sobem como MarketDataError, para o ecrã os mostrar.
 
 export type NewsItem = {
   id: number
@@ -48,48 +52,19 @@ export const ETF_PROXIES: Record<string, string[]> = {
   QUTM:  ['IBM', 'GOOGL', 'MSFT', 'IONQ', 'RGTI'],
 }
 
-function dateRange(daysBack: number) {
-  const to   = new Date()
-  const from = new Date(); from.setDate(to.getDate() - daysBack)
-  return {
-    from: from.toISOString().slice(0, 10),
-    to:   to.toISOString().slice(0, 10),
-  }
-}
-
-async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}&token=${KEY}`)
-  if (!res.ok) throw new Error(`Finnhub ${res.status}`)
-  return res.json()
-}
-
 export async function getMarketNews(category: 'general' | 'forex' | 'merger'): Promise<NewsItem[]> {
-  if (!KEY) return []
-  const data = await get<NewsItem[]>(`/news?category=${category}`)
-  return Array.isArray(data) ? data.slice(0, 30) : []
+  return (await callMarketData<NewsItem[]>({ op: 'market-news', category })) ?? []
 }
 
 export async function getCompanyNews(symbol: string, daysBack = 7): Promise<NewsItem[]> {
-  if (!KEY) return []
-  const { from, to } = dateRange(daysBack)
-  try {
-    const data = await get<NewsItem[]>(`/company-news?symbol=${symbol}&from=${from}&to=${to}`)
-    return Array.isArray(data) ? data.slice(0, 8) : []
-  } catch {
-    return []
-  }
+  return (await callMarketData<NewsItem[]>({ op: 'company-news', tickers: [symbol], daysBack })) ?? []
 }
 
-// Busca notícias para múltiplos símbolos, combina e deduplica por URL
+// Notícias de vários símbolos num só pedido (máx. 10): sem repetidos, mais
+// recentes primeiro, no máximo 25 — juntas no servidor.
 export async function getMultiNews(symbols: string[], daysBack = 7): Promise<NewsItem[]> {
-  if (!KEY || symbols.length === 0) return []
-  const batches = await Promise.allSettled(symbols.map((s) => getCompanyNews(s, daysBack)))
-  const all = batches.flatMap((r) => r.status === 'fulfilled' ? r.value : [])
-  const seen = new Set<string>()
-  return all
-    .filter((item) => { if (seen.has(item.url)) return false; seen.add(item.url); return true })
-    .sort((a, b) => b.datetime - a.datetime)
-    .slice(0, 25)
+  if (symbols.length === 0) return []
+  return (await callMarketData<NewsItem[]>({ op: 'company-news', tickers: symbols.slice(0, 10), daysBack })) ?? []
 }
 
 // Notícias do S&P 500 por sector
@@ -105,9 +80,10 @@ export const getSectorNews = {
 
 // Notícias para os tickers do portfolio do utilizador
 export async function getPortfolioNews(tickers: string[]): Promise<NewsItem[]> {
-  if (!KEY || tickers.length === 0) return []
-  // ETFs → substituir pelos proxies; acções → usar directamente
-  const resolved = tickers.flatMap((t) => ETF_PROXIES[t] ?? [t])
+  if (tickers.length === 0) return []
+  // ETFs → substituir pelos proxies; acções → usar directamente. O mapa não
+  // tem sufixos, por isso procura-se também pelo ticker sem ".DE"/".US".
+  const resolved = tickers.flatMap((t) => ETF_PROXIES[t] ?? ETF_PROXIES[t.split('.')[0].toUpperCase()] ?? [t])
   const unique = [...new Set(resolved)].slice(0, 8) // máx 8 símbolos
   return getMultiNews(unique, 14)
 }

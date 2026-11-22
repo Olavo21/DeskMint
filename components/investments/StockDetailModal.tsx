@@ -6,6 +6,7 @@ import TickerLogo from '../ui/TickerLogo'
 import StockLineChart from './StockLineChart'
 import { useYahooChart } from '../../hooks/useYahooChart'
 import { useCompanyNews } from '../../hooks/useCompanyNews'
+import { isRateLimited, RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import type { ChartPeriod } from '../../lib/yahooFinance'
 
 interface Props {
@@ -40,7 +41,7 @@ export default function StockDetailModal({ ticker, onClose }: Props) {
 
   const { data: chart, isLoading: chartLoading } = useYahooChart(ticker, period)
   const baseSymbol = ticker?.split('.')[0]?.toUpperCase() ?? ''
-  const { data: news = [], isLoading: newsLoading } = useCompanyNews(ticker ? baseSymbol : null)
+  const { data: news = [], isLoading: newsLoading, error: newsError } = useCompanyNews(ticker ? baseSymbol : null)
 
   const meta      = chart?.meta
   const positive  = (meta?.change ?? 0) >= 0
@@ -119,6 +120,10 @@ export default function StockDetailModal({ ticker, onClose }: Props) {
                   <View key={i} style={{ height: 50, borderRadius: 10, backgroundColor: '#f1f5f9' }} />
                 ))}
               </View>
+            ) : newsError ? (
+              <Text style={{ color: '#94a3b8', fontSize: 13 }}>
+                {isRateLimited(newsError) ? RATE_LIMIT_MESSAGE : 'Não foi possível carregar as notícias.'}
+              </Text>
             ) : news.length === 0 ? (
               <Text style={{ color: '#94a3b8', fontSize: 13 }}>Sem notícias recentes.</Text>
             ) : (

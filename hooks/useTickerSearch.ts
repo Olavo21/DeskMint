@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-
-const KEY = process.env.EXPO_PUBLIC_FINNHUB_KEY ?? ''
+import { callMarketData, isRateLimited } from '../lib/marketData'
 
 export type TickerResult = {
   symbol: string
@@ -17,20 +16,24 @@ function typeToAssetType(t: string): 'ETF' | 'STOCK' | 'CRYPTO' | 'OTHER' {
   return 'OTHER'
 }
 
+// Pesquisa de tickers via market-data (cache partilhada de 24 h no servidor).
 export function useTickerSearch() {
-  const [query, setQuery]       = useState('')
-  const [results, setResults]   = useState<TickerResult[]>([])
-  const [loading, setLoading]   = useState(false)
+  const [query, setQuery]         = useState('')
+  const [results, setResults]     = useState<TickerResult[]>([])
+  const [loading, setLoading]     = useState(false)
+  const [rateLimited, setRateLimited] = useState(false)
 
   const search = useCallback(async (q: string) => {
-    if (!KEY || q.length < 1) { setResults([]); return }
+    const term = q.trim().slice(0, 40)
+    if (term.length < 1) { setResults([]); setRateLimited(false); return }
     setLoading(true)
     try {
-      const res  = await fetch(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&token=${KEY}`)
-      const data = await res.json()
-      setResults((data.result ?? []).slice(0, 8) as TickerResult[])
-    } catch {
+      const data = await callMarketData<TickerResult[]>({ op: 'search', q: term })
+      setResults(data ?? [])
+      setRateLimited(false)
+    } catch (err) {
       setResults([])
+      setRateLimited(isRateLimited(err))
     }
     setLoading(false)
   }, [])
@@ -40,5 +43,5 @@ export function useTickerSearch() {
     return () => clearTimeout(t)
   }, [query, search])
 
-  return { query, setQuery, results, loading, typeToAssetType }
+  return { query, setQuery, results, loading, rateLimited, typeToAssetType }
 }

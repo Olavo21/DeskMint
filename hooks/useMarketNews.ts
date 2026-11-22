@@ -4,6 +4,7 @@ import {
   type NewsItem,
 } from '../lib/newsApi'
 import { supabase } from '../lib/supabase'
+import { isRateLimited } from '../lib/marketData'
 import { useAuthStore } from '../stores/authStore'
 
 export type NewsCategory =
@@ -46,7 +47,7 @@ export function useMarketNews(category: NewsCategory) {
   return useQuery({
     queryKey: ['market-news', category, session?.user.id],
     staleTime: 1000 * 60 * 30, // cache 30 min — poupa chamadas à API
-    retry: 1,
+    retry: (count, err) => !isRateLimited(err) && count < 1,
     queryFn: async () => {
       if (category === 'portfolio') {
         // Buscar tickers do portfolio do utilizador

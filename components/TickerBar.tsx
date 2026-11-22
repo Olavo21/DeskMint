@@ -10,6 +10,7 @@ import { usePortfolio } from '../hooks/usePortfolio'
 import { useTickerBarQuotes, type TickerQuote } from '../hooks/useTickerBarQuotes'
 import { useTickerSparklines } from '../hooks/useYahooChart'
 import { usePreferencesStore } from '../stores/preferencesStore'
+import { isRateLimited, RATE_LIMIT_MESSAGE } from '../lib/marketData'
 
 const SPEED_PX_PER_SEC = 50
 const SPARK_W = 40
@@ -74,7 +75,7 @@ export default function TickerBar() {
       .filter((a) => (seen.has(a.ticker) ? false : (seen.add(a.ticker), true)))
       .map((a) => ({ ticker: a.ticker, assetType: a.asset_type }))
   }, [portfolio?.assets])
-  const { data: quotes = [] } = useTickerBarQuotes(assets)
+  const { data: quotes = [], error: quotesError } = useTickerBarQuotes(assets)
   const { data: sparklines = {} } = useTickerSparklines(assets.map((a) => a.ticker))
 
   const [contentWidth, setContentWidth] = useState(0)
@@ -103,7 +104,19 @@ export default function TickerBar() {
     if (w > 0 && w !== contentWidth) setContentWidth(w)
   }
 
-  if (!enabled || quotes.length === 0) return null
+  if (!enabled) return null
+  // Sem cotações por causa do limite de pedidos: dizê-lo, em vez de a barra
+  // desaparecer sem explicação. Com cotações antigas em cache, mostram-se essas.
+  if (quotes.length === 0) {
+    if (!isRateLimited(quotesError)) return null
+    return (
+      <View style={{ height: 48, justifyContent: 'center', paddingHorizontal: 16 }}>
+        <Text style={{ color: '#64748b', fontSize: 12 }} numberOfLines={1}>
+          Cotações: {RATE_LIMIT_MESSAGE.charAt(0).toLowerCase() + RATE_LIMIT_MESSAGE.slice(1)}
+        </Text>
+      </View>
+    )
+  }
 
   return (
     <>
