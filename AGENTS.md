@@ -159,6 +159,64 @@ embebida no APK seguinte, sem ganho nenhum.
   bloquear pedidos sem aviso. Tratar como best-effort, nunca como fonte
   única para algo crítico.
 
+## Proxy da Finnhub: edge function `market-data` (22 nov 2026), por fazer deploy
+
+A app deixou de chamar a Finnhub diretamente (commits `b13258b` função,
+`dd48fc5` app). Os quatro pontos que usavam `EXPO_PUBLIC_FINNHUB_KEY`
+(`useTickerBarQuotes`, `useTickerSearch`, `lib/newsApi.ts`, o aviso de chave
+em falta do `MarketNews`) passam por `lib/marketData.ts` → `market-data`.
+Spec: `notes/02-Features/finnhub-proxy.md`. **Estado:** código feito, `tsc` e
+`deno check` a passar; a tabela `dm_market_cache` e o deploy da função estão
+por fazer, e nada disto está num build.
+
+**Confirmado a 22 nov 2026:** a chave do cliente (`.env.local`) e o secret
+`FINNHUB_KEY` do Supabase têm o **mesmo valor** (mesmo SHA-256 no
+`supabase secrets list`). Continua a ser a mesma chave que está em qualquer
+APK publicado até à 1.6.0. A rotação segue a ordem já decidida (ver
+"Ordem da rotação" acima): só depois de a 1.7.0 estar publicada e adotada.
+
+Decisões:
+- **Lista fechada de operações** (`quotes`, `search`, `market-news`,
+  `company-news`), com parâmetros validados. Nunca um proxy de caminhos.
+- **Pedido único, POST JSON**, resposta `{ status, data }` com `status` =
+  `ok` / `sem_cobertura` / `limite_pedidos` / `erro`. Problemas da Finnhub vêm
+  com HTTP 200 e o estado no corpo; HTTP de erro só para pedido inválido (400),
+  sem sessão (401) e o limite desta função (429). O cliente transforma
+  `limite_pedidos` e `erro` em `MarketDataError`.
+- **Símbolos normalizados no servidor** (`finnhub.ts`): sufixo de bolsa
+  removido (`.US`, `.DE`, `.CRYPTO`…), cripto como `BINANCE:{BASE}USDT`,
+  tickers fora de `^[A-Z0-9][A-Z0-9.-]{0,19}$` recusados. Um ticker europeu
+  sem sufixo pode coincidir com um símbolo americano com o mesmo nome — era
+  igual na 1.6.0, não foi corrigido.
+- **Em lote:** cotações até 30 ativos por pedido (o TickerBar faz um por
+  minuto em vez de um por ativo), notícias de até 10 símbolos por pedido
+  (setores e portefólio: um pedido em vez de 6 a 9). No servidor, no máximo 8
+  chamadas à Finnhub em paralelo.
+- **Cache partilhada** `dm_market_cache` (chave `op:parâmetros`, RLS ligado sem
+  políticas, só a `service_role` da função lhe toca). TTL: cotações 60 s,
+  notícias 5 min, pesquisa 24 h. Só respostas ok; "sem cobertura" é
+  guardado, porque não é falha. A `service_role` é usada só para esta tabela e
+  para a limpeza — nunca para dados do utilizador.
+- **Limite: 300 pedidos/hora por utilizador** em `dm_rate_limits`
+  (`endpoint = 'market-data'`). Pedidos que falham do lado da Finnhub não
+  contam (mesma regra da `stock-fundamentals`).
+- **Limpeza:** em ~1% dos pedidos, a função apaga entradas da cache com mais
+  de 2 dias e linhas de `dm_rate_limits` da `market-data` com mais de 1 dia.
+  Sem isto, a tabela do limite crescia ~60 linhas/hora por utilizador ativo.
+- **Mensagem de limite** ("Limite de pedidos atingido, tenta daqui a pouco.")
+  no TickerBar, notícias de mercado e do ativo, pesquisa e
+  `FundamentalsModal`, que separa o limite próprio (20/h, HTTP 429) do da
+  Finnhub (503 "Upstream rate limited"). Num limite, as queries não repetem.
+  Os textos ficaram em português fixo, como o resto destes ecrãs (nenhum
+  usa `t()` ainda).
+- `ETF_PROXIES` passou a ser consultado também pelo ticker sem sufixo
+  (`VWCE.DE` → `VWCE`): antes, as notícias do portefólio nunca usavam os
+  proxies para ETFs guardados com sufixo.
+
+**Ordem do deploy:** criar `dm_market_cache` (`supabase/sql/2026-11-22_dm_market_cache.sql`)
+→ deploy da `market-data` → testar → build da 1.7.0. A app 1.6.0 não depende
+da função, por isso o deploy pode ir antes do build sem risco.
+
 ## Achados sobre as chamadas Finnhub do servidor (23 set 2026) — por corrigir
 
 Levantados ao verificar se um 429 sustentado da Finnhub seria detetável

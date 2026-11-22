@@ -1,6 +1,6 @@
 ---
 tipo: feature
-estado: planeada
+estado: em-curso
 versao: 1.7.0
 criado: 2026-11-08
 ---
@@ -27,9 +27,9 @@ Já no servidor (não mudam de sítio): `stock-fundamentals` (`stock/metric`, `s
 
 ## Notas técnicas
 - Ficheiros/ecrãs afetados: os quatro da tabela; `components/investments/MarketNews.tsx` perde o `HAS_KEY` e o ecrã "Adiciona EXPO_PUBLIC_FINNHUB_KEY"; `components/investments/FundamentalsModal.tsx` (mensagem de 429)
-- Supabase: edge function nova (ex.: `market-data`) com lista fechada de endpoints permitidos — nunca um proxy genérico que aceite qualquer caminho
+- Supabase: edge function `market-data` com lista fechada de operações (`quotes`, `search`, `market-news`, `company-news`) — nunca um proxy genérico que aceite qualquer caminho. Decisões de implementação no AGENTS.md, secção "Proxy da Finnhub"
 - Autenticação: `auth.getUser()` com o JWT do cliente, igual ao `stock-fundamentals`
-- Cache: os dados de mercado não são do utilizador, por isso a cache pode ser partilhada por endpoint + parâmetros. TTL sugerido: quote 60 s, notícias 15 min, pesquisa 24 h. Regra de [[03-Decisoes/cache-nao-guarda-falhas]]: só se guardam respostas `ok`
+- Cache: os dados de mercado não são do utilizador, por isso a cache pode ser partilhada por endpoint + parâmetros. TTL: quote 60 s, notícias 5 min, pesquisa 24 h (tabela `dm_market_cache`). Regra de [[03-Decisoes/cache-nao-guarda-falhas]]: só se guardam respostas `ok`
 - Limites: o plano grátis tem uma quota por chave para todos os utilizadores. Limite por utilizador em `dm_rate_limits` e um `/quote` em lote por pedido do ticker bar (hoje é um pedido por ativo a cada 60 s)
 - 429 e falhas: reutilizar `supabase/functions/_shared/sentry.ts` (`failureFromStatus`, `failureFromError`, `reportFinnhubFailures`) e `FINNHUB_TIMEOUT_MS`. Nunca logar o URL (leva o token)
 - Resposta ao cliente com um estado explícito (`ok` / `sem_cobertura` / `limite_pedidos` / `erro`), igual ao do `investment-chat`
@@ -54,6 +54,9 @@ Item separado do proxy, com critério de pronto próprio, para uma falha num nã
 - [ ] Em inglês e espanhol, nenhum rótulo de semáforo nem texto do veredito aparece em português
 - [ ] O veredito (alta / moderada / fragilidades) é o mesmo de antes para os mesmos valores, porque a regra não mudou
 
+## Progresso
+- **22 nov 2026:** função `market-data` (`b13258b`) e migração da app (`dd48fc5`). `tsc` e `deno check` a passar; camada da Finnhub testada contra a API real (NVDA, BTC como `BINANCE:BTCUSDT`, VWCE.DE sem cobertura, pesquisa, notícias, chave inválida → `auth_error`). Por fazer: criar `dm_market_cache`, deploy, teste com a app, build
+
 ## Rollout
 1. Implementar a função e migrar os quatro pontos da app; testar com o utilizador de teste
 2. Deploy da função **antes** de publicar o build (a app nova depende dela; a antiga não)
@@ -65,7 +68,7 @@ Item separado do proxy, com critério de pronto próprio, para uma falha num nã
 Decisão e porquê da ordem: [[03-Decisoes/finnhub-proxy-pendente]]. Problema que resolve: [[04-Bugs/expo-public-finnhub-key]].
 
 ## Critérios de pronto
-- [ ] `grep -r "finnhub.io\|EXPO_PUBLIC_FINNHUB_KEY"` em `app/ components/ hooks/ lib/` sem resultados
+- [x] `grep -r "finnhub.io\|EXPO_PUBLIC_FINNHUB_KEY"` em `app/ components/ hooks/ lib/` sem resultados (22 nov 2026, commit `dd48fc5`)
 - [ ] Bundle de produção sem a chave: `npx expo export --platform android` e procurar no output a chave atual e `finnhub.io` — zero ocorrências
 - [ ] `EXPO_PUBLIC_FINNHUB_KEY` removida das env vars do EAS (`eas env:list`)
 - [ ] Ticker bar, notícias de mercado, notícias do ativo e pesquisa testados num build `preview`
