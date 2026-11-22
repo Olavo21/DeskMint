@@ -52,6 +52,23 @@ export type Database = {
           user_id?: string
         }
       }
+      dm_market_cache: {
+        Row: {
+          fetched_at: string
+          key: string
+          payload: Json
+        }
+        Insert: {
+          fetched_at?: string
+          key: string
+          payload: Json
+        }
+        Update: {
+          fetched_at?: string
+          key?: string
+          payload?: Json
+        }
+      }
       dm_agent_usage: {
         Row: {
           cache_creation_input_tokens: number
