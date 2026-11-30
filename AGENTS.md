@@ -227,10 +227,14 @@ no site, não só nos APKs. Deixa de lá estar quando o Vercel publicar o códig
 sem a chave (o push destes commits), mas a chave antiga continua válida até ao
 Regenerate.
 
-**`stock-fundamentals` e `investment-chat` têm o mesmo problema** e ainda não
-foram corrigidos: `ALLOWED_ORIGIN = "https://deskmint.app"`. A Análise e o
-assistente falham hoje na build Web pela mesma razão. Para corrigir, passar
-as duas para `corsHeaders(req)` e fazer deploy de cada uma.
+**`stock-fundamentals` e `investment-chat` tinham o mesmo problema**
+(`ALLOWED_ORIGIN = "https://deskmint.app"`): a Análise e o assistente falhavam
+na build Web. Passaram a `corsHeaders(req)` em `bcbc938`. **Deploy das três
+funções a 30 nov 2026, testado ao vivo:** o pré-pedido `OPTIONS` devolve a
+origem certa para `www` e para `deskmint.app`, e `www.deskmint.app` para
+qualquer outra. Um pedido real a partir de `www` (cotação NVDA, análise de
+NVDA.US) e as respostas de erro (400, 401, 405) levam o cabeçalho. Qualquer
+função nova chamada pela app usa `_shared/cors.ts`, nunca uma origem fixa.
 
 **Ordem do deploy:** criar `dm_market_cache` (`supabase/sql/2026-11-22_dm_market_cache.sql`)
 → deploy da `market-data` → testar → build da 1.7.0. A app 1.6.0 não depende

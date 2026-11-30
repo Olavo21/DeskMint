@@ -57,7 +57,7 @@ Item separado do proxy, com critério de pronto próprio, para uma falha num nã
 ## Progresso
 - **22 nov 2026:** função `market-data` (`b13258b`) e migração da app (`dd48fc5`). `tsc` e `deno check` a passar; camada da Finnhub testada contra a API real (NVDA, BTC como `BINANCE:BTCUSDT`, VWCE.DE sem cobertura, pesquisa, notícias, chave inválida → `auth_error`). Por fazer: teste com a app, build
 - **22 nov 2026:** `dm_market_cache` criada e `market-data` em produção. Testada ao vivo com `tester@deskmint.app`: cotações e notícias `ok`, segunda chamada servida pela cache (mesmo `fetched_at`), 401 sem JWT, contador de `dm_rate_limits` a subir só nos pedidos válidos, tickers maliciosos sem chegar à Finnhub, erros genéricos
-- **30 nov 2026:** `deskmint.app` redireciona para `www.deskmint.app`, que é a origem real da build Web. CORS corrigido para aceitar as duas (`59f6134`, `_shared/cors.ts`), por fazer deploy. O bundle Web publicado tem a chave Finnhub: sai quando o Vercel publicar o código novo. `stock-fundamentals` e `investment-chat` têm o mesmo problema de CORS
+- **30 nov 2026:** `deskmint.app` redireciona para `www.deskmint.app`, que é a origem real da build Web. CORS corrigido para aceitar as duas (`59f6134`, `_shared/cors.ts`), também na `stock-fundamentals` e no `investment-chat` (`bcbc938`). Deploy das três e teste ao vivo das duas origens feitos. O bundle Web publicado tem a chave Finnhub: sai quando o Vercel publicar o código novo
 
 ## Rollout
 1. Implementar a função e migrar os quatro pontos da app; testar com o utilizador de teste
