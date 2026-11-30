@@ -297,5 +297,74 @@
     "paidOffFirstMonth": "Con este importe liquidas la deuda el próximo mes y ahorras {{amount}} en intereses.",
     "payoffToday": "Liquidar hoy: pagas {{balance}} y ahorras {{interest}} en intereses.",
     "earlyFeeNote": "El contrato puede prever una comisión por reembolso anticipado. Confírmalo con el banco."
+  },
+  "fundamentals": {
+    "lights": {
+      "pe": {
+        "green": "Valoración baja",
+        "yellow": "Valoración razonable",
+        "red": "Potencialmente caro"
+      },
+      "peg": {
+        "green": "Potencialmente infravalorada",
+        "yellow": "Valoración justa",
+        "red": "Potencialmente sobrevalorada"
+      },
+      "roe": {
+        "green": "Excelente",
+        "yellow": "Bueno",
+        "red": "Por debajo de lo esperado"
+      },
+      "roic": {
+        "green": "Excepcional",
+        "yellow": "Bueno",
+        "red": "Débil"
+      },
+      "evEbitda": {
+        "green": "Barato",
+        "yellow": "Razonable",
+        "red": "Caro"
+      },
+      "opMargin": {
+        "green": "Excelente",
+        "yellow": "Razonable",
+        "red": "Débil"
+      },
+      "beta": {
+        "green": "Estable",
+        "yellow": "Moderadamente volátil",
+        "red": "Muy volátil"
+      },
+      "debtEquity": {
+        "green": "Balance sólido",
+        "yellow": "Moderada",
+        "red": "Apalancada"
+      },
+      "revenuePerEmployee": {
+        "green": "Excepcional",
+        "yellow": "Bueno",
+        "red": "Bajo"
+      }
+    },
+    "labels": {
+      "opMargin": "Margen Op.",
+      "debtEquity": "Deuda/Capital",
+      "revenuePerEmployee": "Ingresos/Emp."
+    },
+    "verdict": {
+      "high": {
+        "label": "Calidad alta",
+        "sub": "Fundamentos sólidos sin puntos críticos"
+      },
+      "moderate": {
+        "label": "Calidad moderada",
+        "sub": "Buenos fundamentos con algunos puntos a vigilar"
+      },
+      "fragile": {
+        "label": "Debilidades detectadas",
+        "subOne": "{{count}} indicador crítico — analízalo con cuidado",
+        "subOther": "{{count}} indicadores críticos — analízalo con cuidado"
+      }
+    }
   }
 }

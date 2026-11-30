@@ -297,5 +297,74 @@
     "paidOffFirstMonth": "With this amount you pay off the loan next month and save {{amount}} in interest.",
     "payoffToday": "Pay off today: you pay {{balance}} and save {{interest}} in interest.",
     "earlyFeeNote": "Your contract may include an early repayment fee. Check with your bank."
+  },
+  "fundamentals": {
+    "lights": {
+      "pe": {
+        "green": "Low valuation",
+        "yellow": "Fair valuation",
+        "red": "Potentially expensive"
+      },
+      "peg": {
+        "green": "Potentially undervalued",
+        "yellow": "Fair value",
+        "red": "Potentially overvalued"
+      },
+      "roe": {
+        "green": "Excellent",
+        "yellow": "Good",
+        "red": "Below expectations"
+      },
+      "roic": {
+        "green": "Exceptional",
+        "yellow": "Good",
+        "red": "Weak"
+      },
+      "evEbitda": {
+        "green": "Cheap",
+        "yellow": "Fair",
+        "red": "Expensive"
+      },
+      "opMargin": {
+        "green": "Excellent",
+        "yellow": "Fair",
+        "red": "Weak"
+      },
+      "beta": {
+        "green": "Stable",
+        "yellow": "Moderately volatile",
+        "red": "Very volatile"
+      },
+      "debtEquity": {
+        "green": "Solid balance sheet",
+        "yellow": "Moderate",
+        "red": "Highly leveraged"
+      },
+      "revenuePerEmployee": {
+        "green": "Exceptional",
+        "yellow": "Good",
+        "red": "Low"
+      }
+    },
+    "labels": {
+      "opMargin": "Op. Margin",
+      "debtEquity": "Debt/Equity",
+      "revenuePerEmployee": "Revenue/Emp."
+    },
+    "verdict": {
+      "high": {
+        "label": "High quality",
+        "sub": "Solid fundamentals with no critical points"
+      },
+      "moderate": {
+        "label": "Moderate quality",
+        "sub": "Good fundamentals with a few points to watch"
+      },
+      "fragile": {
+        "label": "Weaknesses found",
+        "subOne": "{{count}} critical indicator — review carefully",
+        "subOther": "{{count}} critical indicators — review carefully"
+      }
+    }
   }
 }

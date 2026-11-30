@@ -5,6 +5,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import { RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import { useAuthStore } from '../../stores/authStore'
@@ -14,6 +15,7 @@ const SUPABASE_ANON   = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!
 import LotsModal from './LotsModal'
 import {
   METRICS, computeVerdict, LIGHT_COLORS, fmtMetricValue,
+  metricLabel, lightLabel as lightLabelFor, verdictLabel, verdictSub, verdictReasons,
   type MetricKey, type MetricConfig,
 } from '../../lib/fundamentalsMetrics'
 import { usePortfolioLimits, STATUS_COLOR } from '../../hooks/usePortfolioLimits'
@@ -86,6 +88,7 @@ function Row({ icon, label, value, color }: { icon: string; label: string; value
 // ── Main component ───────────────────────────────────────────────────────────
 export default function FundamentalsModal({ visible, onClose, assetId, ticker, currentPrice }: Props) {
   const session = useAuthStore((s) => s.session)
+  const { t, i18n } = useTranslation()
 
   // Portfolio data for limit checks
   const { data: portfolioData } = usePortfolio()
@@ -291,14 +294,14 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                     const numVal   = Number(raw.replace(',', '.'))
                     const hasValue = raw !== '' && !isNaN(numVal)
                     const light    = hasValue ? m.getLight(numVal) : 'neutral'
-                    const lightLabel = hasValue ? m.getLightLabel(numVal) : ''
+                    const lightLabel = hasValue ? lightLabelFor(m.key, light, t) : ''
                     const lightColor = LIGHT_COLORS[light]
 
                     return (
                       <View key={m.key} style={{ marginBottom: i < METRICS.length - 1 ? 14 : 0 }}>
                         {/* Label + info */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 5 }}>
-                          <Text style={{ color: '#475569', fontSize: 11, fontWeight: '600' }}>{m.label}</Text>
+                          <Text style={{ color: '#475569', fontSize: 11, fontWeight: '600' }}>{metricLabel(m, t)}</Text>
                           <TouchableOpacity
                             onPress={() => setActiveInfo(m.key)}
                             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -373,8 +376,15 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                       </Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: verdict.color, fontSize: 15, fontWeight: '800' }}>{verdict.label}</Text>
-                      <Text style={{ color: '#475569', fontSize: 12, marginTop: 2 }}>{verdict.sub}</Text>
+                      {/* Com vermelhos, diz que métricas impediram o veredito de subir.
+                          O texto quebra linha dentro do cartão (a View tem flex: 1). */}
+                      <Text style={{ color: verdict.color, fontSize: 15, fontWeight: '800' }}>
+                        {verdictLabel(verdict, t)}
+                        {verdict.reds > 0 && (
+                          <Text style={{ fontWeight: '600' }}> · {verdictReasons(verdict, t, i18n.language)}</Text>
+                        )}
+                      </Text>
+                      <Text style={{ color: '#475569', fontSize: 12, marginTop: 2 }}>{verdictSub(verdict, t)}</Text>
                       <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
                         <Text style={{ color: '#14b8a6', fontSize: 11, fontWeight: '600' }}>✓ {verdict.greens} positivos</Text>
                         {verdict.reds > 0 && (

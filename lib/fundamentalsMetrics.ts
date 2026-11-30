@@ -17,7 +17,6 @@ export type MetricConfig = {
   placeholder: string
   higherIsBetter: boolean
   getLight: (value: number) => TrafficLight
-  getLightLabel: (value: number) => string
 }
 
 export const METRICS: MetricConfig[] = [
@@ -34,7 +33,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 32.88',
     higherIsBetter: false,
     getLight: (v) => (v <= 0 ? 'neutral' : v < 25 ? 'green' : v < 40 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v <= 0 ? '' : v < 25 ? 'Avaliação baixa' : v < 40 ? 'Avaliação razoável' : 'Potencialmente caro'),
   },
   {
     key: 'peg',
@@ -49,7 +47,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 0.59',
     higherIsBetter: false,
     getLight: (v) => (v <= 0 ? 'neutral' : v < 1 ? 'green' : v < 2 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v <= 0 ? '' : v < 1 ? 'Potencialmente subavaliada' : v < 2 ? 'Avaliação justa' : 'Potencialmente sobrevalorizada'),
   },
   {
     key: 'roe',
@@ -64,7 +61,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 114.29',
     higherIsBetter: true,
     getLight: (v) => (v === 0 ? 'neutral' : v >= 30 ? 'green' : v >= 15 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v === 0 ? '' : v >= 30 ? 'Excelente' : v >= 15 ? 'Bom' : 'Abaixo do esperado'),
   },
   {
     key: 'roic',
@@ -79,7 +75,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 104.59',
     higherIsBetter: true,
     getLight: (v) => (v === 0 ? 'neutral' : v >= 30 ? 'green' : v >= 10 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v === 0 ? '' : v >= 30 ? 'Excecional' : v >= 10 ? 'Bom' : 'Fraco'),
   },
   {
     key: 'evEbitda',
@@ -94,7 +89,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 23.5',
     higherIsBetter: false,
     getLight: (v) => (v <= 0 ? 'neutral' : v < 15 ? 'green' : v < 30 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v <= 0 ? '' : v < 15 ? 'Barato' : v < 30 ? 'Razoável' : 'Caro'),
   },
   {
     key: 'opMargin',
@@ -109,7 +103,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 64.02',
     higherIsBetter: true,
     getLight: (v) => (v === 0 ? 'neutral' : v >= 20 ? 'green' : v >= 5 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v === 0 ? '' : v >= 20 ? 'Excelente' : v >= 5 ? 'Razoável' : 'Fraco'),
   },
   {
     key: 'beta',
@@ -124,7 +117,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 1.98',
     higherIsBetter: false,
     getLight: (v) => (v <= 0 ? 'neutral' : v <= 1 ? 'green' : v <= 2 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v <= 0 ? '' : v <= 1 ? 'Estável' : v <= 2 ? 'Moderadamente volátil' : 'Muito volátil'),
   },
   {
     key: 'debtEquity',
@@ -139,7 +131,6 @@ export const METRICS: MetricConfig[] = [
     placeholder: 'ex: 0.06',
     higherIsBetter: false,
     getLight: (v) => (v < 0 ? 'neutral' : v < 0.5 ? 'green' : v < 2 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v < 0 ? '' : v < 0.5 ? 'Balanço sólido' : v < 2 ? 'Moderada' : 'Alavancada'),
   },
   {
     key: 'revenuePerEmployee',
@@ -147,29 +138,55 @@ export const METRICS: MetricConfig[] = [
     fullName: 'Receita por Empregado',
     description: 'Eficiência operacional — receita gerada por cada trabalhador. Empresas de software/tecnologia tendem a ter valores muito altos.',
     formula: 'Receita total ÷ Número de empregados',
-    good: 'Acima de €1M/emp. é muito bom; >€3M é excecional',
-    bad: 'Abaixo de €200K indica muita mão de obra para a receita gerada',
-    example: '€6M/emp. da Nvidia é um dos mais altos do mundo — reflexo de ser uma empresa de chips e software',
-    unit: '€',
+    good: 'Acima de $1M/emp. é muito bom; >$3M é excecional',
+    bad: 'Abaixo de $200K indica muita mão de obra para a receita gerada',
+    example: '$6M/emp. da Nvidia é um dos mais altos do mundo — reflexo de ser uma empresa de chips e software',
+    // Em USD: a Finnhub dá a receita em dólares e a app não converte.
+    unit: '$',
     placeholder: 'ex: 6000000',
     higherIsBetter: true,
     getLight: (v) => (v === 0 ? 'neutral' : v >= 1_000_000 ? 'green' : v >= 200_000 ? 'yellow' : 'red'),
-    getLightLabel: (v) => (v === 0 ? '' : v >= 1_000_000 ? 'Excecional' : v >= 200_000 ? 'Bom' : 'Baixo'),
   },
 ]
 
+// Os textos dos semáforos e do veredito vivem em locales/*.json
+// (fundamentals.*). Este ficheiro devolve só as chaves e o ecrã faz o t():
+// assim a língua muda com o ecrã aberto e o ficheiro não depende do i18n.
+type TFn = (key: string, options?: Record<string, unknown>) => string
+
+// Rótulos que não são universais (P/E, ROE, Beta… ficam iguais em todas as línguas).
+const TRANSLATED_LABELS: Partial<Record<MetricKey, string>> = {
+  opMargin: 'fundamentals.labels.opMargin',
+  debtEquity: 'fundamentals.labels.debtEquity',
+  revenuePerEmployee: 'fundamentals.labels.revenuePerEmployee',
+}
+
+export function metricLabel(m: MetricConfig, t: TFn): string {
+  const key = TRANSLATED_LABELS[m.key]
+  return key ? t(key) : m.label
+}
+
+// Texto do semáforo: um por métrica e por cor. Vazio no neutro.
+export function lightLabel(key: MetricKey, light: TrafficLight, t: TFn): string {
+  return light === 'neutral' ? '' : t(`fundamentals.lights.${key}.${light}`)
+}
+
+export type VerdictLevel = 'high' | 'moderate' | 'fragile'
+
 export type VerdictResult = {
-  label: string
-  sub: string
+  level: VerdictLevel
   color: string
   score: number
   greens: number
   reds: number
   total: number
+  // Métricas a vermelho, pela ordem de METRICS: o que impede o veredito de subir.
+  redMetrics: MetricKey[]
 }
 
 export function computeVerdict(values: Partial<Record<MetricKey, number>>): VerdictResult | null {
-  let greens = 0, yellows = 0, reds = 0, total = 0
+  let greens = 0, total = 0
+  const redMetrics: MetricKey[] = []
   for (const m of METRICS) {
     const v = values[m.key]
     if (v === undefined || v === null || Number.isNaN(v)) continue
@@ -177,19 +194,42 @@ export function computeVerdict(values: Partial<Record<MetricKey, number>>): Verd
     if (light === 'neutral') continue
     total++
     if (light === 'green') greens++
-    else if (light === 'yellow') yellows++
-    else reds++
+    else if (light === 'red') redMetrics.push(m.key)
   }
   if (total === 0) return null
+  const reds = redMetrics.length
   const score = greens / total
+  const base = { score, greens, reds, total, redMetrics }
 
-  if (score >= 0.7 && reds === 0) {
-    return { label: 'Qualidade alta', sub: 'Fundamentos sólidos sem pontos críticos', color: '#14b8a6', score, greens, reds, total }
-  }
-  if (score >= 0.5) {
-    return { label: 'Qualidade moderada', sub: 'Bons fundamentos com alguns pontos a monitorizar', color: '#f97316', score, greens, reds, total }
-  }
-  return { label: 'Fragilidades detectadas', sub: `${reds} indicador${reds > 1 ? 'es' : ''} crítico${reds > 1 ? 's' : ''} — analisa com cuidado`, color: '#ef4444', score, greens, reds, total }
+  // A regra não muda: ver notes/03-Decisoes/veredito-texto-antes-da-regra.md.
+  if (score >= 0.7 && reds === 0) return { ...base, level: 'high', color: '#14b8a6' }
+  if (score >= 0.5) return { ...base, level: 'moderate', color: '#f97316' }
+  return { ...base, level: 'fragile', color: '#ef4444' }
+}
+
+export function verdictLabel(v: VerdictResult, t: TFn): string {
+  return t(`fundamentals.verdict.${v.level}.label`)
+}
+
+export function verdictSub(v: VerdictResult, t: TFn): string {
+  if (v.level !== 'fragile') return t(`fundamentals.verdict.${v.level}.sub`)
+  // Mesma escolha de antes: singular para 0 e 1, plural a partir de 2.
+  const key = v.reds > 1 ? 'fundamentals.verdict.fragile.subOther' : 'fundamentals.verdict.fragile.subOne'
+  return t(key, { count: v.reds })
+}
+
+// Porque é que o veredito não subiu: "Beta muito volátil", ou até dois nomes
+// e "+N" ("P/E potencialmente caro, Beta muito volátil +1"). Vazio sem vermelhos.
+export const VERDICT_REASONS_MAX = 2
+
+export function verdictReasons(v: VerdictResult, t: TFn, locale?: string): string {
+  if (v.redMetrics.length === 0) return ''
+  const names = v.redMetrics.slice(0, VERDICT_REASONS_MAX).map((key) => {
+    const m = METRICS.find((x) => x.key === key)!
+    return `${metricLabel(m, t)} ${lightLabel(key, 'red', t).toLocaleLowerCase(locale)}`
+  })
+  const rest = v.redMetrics.length - names.length
+  return names.join(', ') + (rest > 0 ? ` +${rest}` : '')
 }
 
 export const LIGHT_COLORS: Record<TrafficLight, string> = {
@@ -201,9 +241,9 @@ export const LIGHT_COLORS: Record<TrafficLight, string> = {
 
 export function fmtMetricValue(key: MetricKey, value: number): string {
   if (key === 'revenuePerEmployee') {
-    if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
-    if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`
-    return value.toLocaleString('pt-PT')
+    if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`
+    if (value >= 1_000) return `$${(value / 1_000).toFixed(0)}K`
+    return `$${value.toLocaleString('pt-PT')}`
   }
   const m = METRICS.find((x) => x.key === key)
   const formatted = value % 1 === 0 ? value.toFixed(0) : value.toFixed(2)
