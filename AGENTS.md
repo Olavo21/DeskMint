@@ -256,6 +256,52 @@ rota de `(auth)`, e respeitar o onboarding por fazer. O `_layout` é o ponto por
 onde passam todos os logins: testar login, onboarding e recuperação de password
 depois de mudar.
 
+## Planos e Founders na base de dados (30 nov 2026)
+
+Tudo em `public.dm_profiles` (`id` = `auth.users.id`; o email está só em
+`auth.users`): `plan` (enum `dm_plan`, `'FREE'` por omissão), `founder_number`
+(int, sem unique), `plan_expires_at`, `plan_updated_at`. O perfil é criado pela
+app (upsert no onboarding), não por um trigger em `auth.users`.
+
+- **Migração por aplicar:** `supabase/sql/2026-11-30_plano_protegido_e_limite_founder.sql`
+  (testes em `2026-11-30_plano_protegido_testes.sql`). **Ordem dos triggers:** os BEFORE
+  correm por ordem alfabética do nome; `trg_0_protect_plan_columns` tem de ficar antes
+  de `trg_assign_founder`, senão apaga o Founder acabado de atribuir, sem erro.
+  Fecha as quatro colunas do plano aos papéis da API (trigger
+  `trg_0_protect_plan_columns`; antes, a política `profiles_own` deixava qualquer
+  utilizador pôr-se Founder por PATCH) e limita o Founder automático a 10, sem
+  contar `@deskmint.app`, mesmo antes do lançamento.
+- **Founder à mão:** `supabase/sql/atribuir_founder.sql` (mesmo limite, mesma
+  exclusão, mesmo advisory lock do trigger).
+- **O `assign_founder_status` antigo era SECURITY INVOKER.** Corria como o
+  utilizador que fazia o upsert: depois do lançamento, o UPDATE ao contador
+  `post_launch_founder_count` era bloqueado pelo RLS sem erro, e o limite nunca
+  se aplicaria. A versão nova é SECURITY DEFINER e conta na tabela. As chaves
+  `app_launched`, `post_launch_founder_count` e `post_launch_founder_limit` de
+  `dm_system_settings` deixam de ser lidas.
+- **O upsert do onboarding dispara o BEFORE INSERT mesmo quando o perfil já
+  existe** (é assim no Postgres), por isso pode gastar um número da sequência.
+- **Número #6 saltado** (a sequência deu-o, nenhuma conta o tem). Aceite, sem
+  correção: a numeração não precisa de ser seguida.
+- **Backlog: valor `BASE` do enum `dm_plan` por usar.** Nenhuma linha o tem e
+  `usePlan` trata-o como `FREE`. Apagar um valor de um enum no Postgres obriga a
+  recriar o tipo, por isso fica até haver razão para mexer no enum.
+
+**Levantamento de RLS e privilégios (30 nov 2026).** Entram na mesma migração (por aplicar): `dm_rate_limits` fica com leitura e inserção (as Edge Functions inserem com o JWT do utilizador), `dm_agent_usage` e `dm_confirmed_actions` só com leitura (só o `service_role` escreve), e sai o TRUNCATE. O limite do Sr. Mint conta linhas de `dm_rate_limits`; `dm_agent_usage` não é lida para limites. Os outros ficam como estão:
+- `dm_system_settings`: só há política de SELECT; o RLS bloqueia qualquer
+  escrita dos utilizadores. `app_launched` não é alterável pela API.
+- `dm_rate_limits` (política ALL): o utilizador pode apagar as próprias linhas
+  e repor os limites da `stock-fundamentals`, da `market-data` e do
+  `investment-chat` (custo Anthropic). Devia ficar só com SELECT e INSERT.
+- `dm_agent_usage` (ALL): o utilizador pode apagar ou alterar os próprios
+  registos de custo.
+- `dm_confirmed_actions` (ALL): apagar a própria linha permite repetir um
+  `actionId`. O efeito fica na conta do próprio.
+- `dm_fundamentals_cache` e `dm_broker_connections` (ALL): escrita só nas
+  linhas do próprio, sem efeito noutras contas.
+- `anon` e `authenticated` têm TRUNCATE em todas as tabelas. O TRUNCATE ignora o
+  RLS, mas a API (PostgREST) não o expõe.
+
 ## Barra inferior: 5 separadores e ecrã "Mais" (30 nov 2026)
 
 Créditos, Comissões, Relatórios, Fiscal e Ferramentas saíram da barra mas
