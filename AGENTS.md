@@ -159,15 +159,17 @@ embebida no APK seguinte, sem ganho nenhum.
   bloquear pedidos sem aviso. Tratar como best-effort, nunca como fonte
   única para algo crítico.
 
-## Proxy da Finnhub: edge function `market-data` (22 nov 2026), por fazer deploy
+## Proxy da Finnhub: edge function `market-data` (22 nov 2026), em produção sem build
 
 A app deixou de chamar a Finnhub diretamente (commits `b13258b` função,
 `dd48fc5` app). Os quatro pontos que usavam `EXPO_PUBLIC_FINNHUB_KEY`
 (`useTickerBarQuotes`, `useTickerSearch`, `lib/newsApi.ts`, o aviso de chave
 em falta do `MarketNews`) passam por `lib/marketData.ts` → `market-data`.
 Spec: `notes/02-Features/finnhub-proxy.md`. **Estado:** código feito, `tsc` e
-`deno check` a passar; a tabela `dm_market_cache` e o deploy da função estão
-por fazer, e nada disto está num build.
+`deno check` a passar. **22 nov 2026:** `dm_market_cache` criada e função em
+produção, testada ao vivo com `tester@deskmint.app` (cotações, notícias, cache,
+401 sem JWT, contador em `dm_rate_limits`, tickers maliciosos e pedidos
+inválidos). Nada disto está ainda num build.
 
 **Confirmado a 22 nov 2026:** a chave do cliente (`.env.local`) e o secret
 `FINNHUB_KEY` do Supabase têm o **mesmo valor** (mesmo SHA-256 no
@@ -212,6 +214,23 @@ Decisões:
 - `ETF_PROXIES` passou a ser consultado também pelo ticker sem sufixo
   (`VWCE.DE` → `VWCE`): antes, as notícias do portefólio nunca usavam os
   proxies para ETFs guardados com sufixo.
+
+**A build Web corre em `www.deskmint.app`, e o bundle publicado tem a chave
+(30 nov 2026).** `deskmint.app` responde 307 para `https://www.deskmint.app/`,
+por isso é essa a `Origin` dos pedidos do browser. A `market-data` só aceitava
+`https://deskmint.app`: depois do push, o Vercel publicaria a app Web a chamar a
+função e o browser bloquearia todas as respostas. Corrigido em `59f6134` com
+`supabase/functions/_shared/cors.ts`, que aceita as duas origens e devolve a do
+pedido (`Vary: Origin`). A 22 nov, o bundle servido por `www.deskmint.app`
+continha a chave Finnhub 3 vezes e `finnhub.io` 3 vezes: a chave está pública
+no site, não só nos APKs. Deixa de lá estar quando o Vercel publicar o código
+sem a chave (o push destes commits), mas a chave antiga continua válida até ao
+Regenerate.
+
+**`stock-fundamentals` e `investment-chat` têm o mesmo problema** e ainda não
+foram corrigidos: `ALLOWED_ORIGIN = "https://deskmint.app"`. A Análise e o
+assistente falham hoje na build Web pela mesma razão. Para corrigir, passar
+as duas para `corsHeaders(req)` e fazer deploy de cada uma.
 
 **Ordem do deploy:** criar `dm_market_cache` (`supabase/sql/2026-11-22_dm_market_cache.sql`)
 → deploy da `market-data` → testar → build da 1.7.0. A app 1.6.0 não depende

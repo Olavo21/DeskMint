@@ -34,7 +34,7 @@ Já no servidor (não mudam de sítio): `stock-fundamentals` (`stock/metric`, `s
 - 429 e falhas: reutilizar `supabase/functions/_shared/sentry.ts` (`failureFromStatus`, `failureFromError`, `reportFinnhubFailures`) e `FINNHUB_TIMEOUT_MS`. Nunca logar o URL (leva o token)
 - Resposta ao cliente com um estado explícito (`ok` / `sem_cobertura` / `limite_pedidos` / `erro`), igual ao do `investment-chat`
 - Sufixos: manter as regras atuais (`.US` sai, cripto passa a `BINANCE:XXXUSDT`) dentro da função — ver [[04-Bugs/sufixo-us-finnhub]]
-- CORS: a app nativa não precisa; se a build Web voltar, permitir só `https://deskmint.app`
+- CORS: a app nativa não precisa. A build Web corre em `https://www.deskmint.app` (`deskmint.app` redireciona para lá): aceitar as duas, via `_shared/cors.ts`
 - **Fora do proxy, mas no mesmo build:** a Receita/Emp. do `FundamentalsModal` passa de € para "$" (`unit` e os textos `good`/`bad`/`example` de `revenuePerEmployee` em `lib/fundamentalsMetrics.ts`). O valor vem da Finnhub em USD. Ver [[03-Decisoes/moeda-receita-empregado-aproximada]]. *Nice to have, não bloqueia:* o campo mostra `7213500.00` (o modal faz `toFixed(2)` a tudo); a linha "≈ 7.2M por empregado" por baixo já o torna legível
 
 ## Fora do proxy, no mesmo build: texto do veredito da Análise
@@ -55,7 +55,9 @@ Item separado do proxy, com critério de pronto próprio, para uma falha num nã
 - [ ] O veredito (alta / moderada / fragilidades) é o mesmo de antes para os mesmos valores, porque a regra não mudou
 
 ## Progresso
-- **22 nov 2026:** função `market-data` (`b13258b`) e migração da app (`dd48fc5`). `tsc` e `deno check` a passar; camada da Finnhub testada contra a API real (NVDA, BTC como `BINANCE:BTCUSDT`, VWCE.DE sem cobertura, pesquisa, notícias, chave inválida → `auth_error`). Por fazer: criar `dm_market_cache`, deploy, teste com a app, build
+- **22 nov 2026:** função `market-data` (`b13258b`) e migração da app (`dd48fc5`). `tsc` e `deno check` a passar; camada da Finnhub testada contra a API real (NVDA, BTC como `BINANCE:BTCUSDT`, VWCE.DE sem cobertura, pesquisa, notícias, chave inválida → `auth_error`). Por fazer: teste com a app, build
+- **22 nov 2026:** `dm_market_cache` criada e `market-data` em produção. Testada ao vivo com `tester@deskmint.app`: cotações e notícias `ok`, segunda chamada servida pela cache (mesmo `fetched_at`), 401 sem JWT, contador de `dm_rate_limits` a subir só nos pedidos válidos, tickers maliciosos sem chegar à Finnhub, erros genéricos
+- **30 nov 2026:** `deskmint.app` redireciona para `www.deskmint.app`, que é a origem real da build Web. CORS corrigido para aceitar as duas (`59f6134`, `_shared/cors.ts`), por fazer deploy. O bundle Web publicado tem a chave Finnhub: sai quando o Vercel publicar o código novo. `stock-fundamentals` e `investment-chat` têm o mesmo problema de CORS
 
 ## Rollout
 1. Implementar a função e migrar os quatro pontos da app; testar com o utilizador de teste
