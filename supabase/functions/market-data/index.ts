@@ -16,6 +16,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
 import type { Database, Json } from "../../../types/database.ts";
 import { type FinnhubFailure, reportFinnhubFailures, reportToSentry } from "../_shared/sentry.ts";
+import { corsHeaders } from "../_shared/cors.ts";
 import {
   type Asset,
   baseSymbol,
@@ -35,13 +36,8 @@ import {
 const FINNHUB_KEY = Deno.env.get("FINNHUB_KEY") ?? "";
 const ENDPOINT_NAME = "market-data";
 
-// Mesma política da stock-fundamentals: CORS só afeta browsers (build Web);
-// a app nativa não é afetada.
-const CORS = {
-  "Access-Control-Allow-Origin": "https://deskmint.app",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// CORS: deskmint.app e www.deskmint.app (ver _shared/cors.ts). Os cabeçalhos
+// dependem da Origin do pedido, por isso são postos no Deno.serve, não aqui.
 const SECURITY_HEADERS = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY" };
 
 // TTL por operação. Dados públicos: a cache é partilhada por todos os utilizadores.
@@ -66,7 +62,7 @@ type SB = ReturnType<typeof createClient<Database>>;
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, ...SECURITY_HEADERS, "Content-Type": "application/json" },
+    headers: { ...SECURITY_HEADERS, "Content-Type": "application/json" },
   });
 }
 
@@ -250,8 +246,15 @@ const OPS: Record<string, (admin: SB, body: Record<string, unknown>) => Promise<
 };
 
 // ─── Handler ──────────────────────────────────────────────────────────────
+// Todas as respostas, incluindo as de erro, levam os cabeçalhos de CORS.
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: { ...CORS, ...SECURITY_HEADERS } });
+  const res = await handle(req);
+  for (const [k, v] of Object.entries(corsHeaders(req))) res.headers.set(k, v);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: SECURITY_HEADERS });
   if (req.method !== "POST") return json({ status: "erro", error: "Method not allowed" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -306,4 +309,4 @@ Deno.serve(async (req) => {
     await reportToSentry(err, { fn: ENDPOINT_NAME, userId: user.id, extra: { op: body.op } });
     return json({ status: "erro", data: null }, 500);
   }
-});
+}
