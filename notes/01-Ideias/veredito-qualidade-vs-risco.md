@@ -14,6 +14,8 @@ criado: 2026-11-08
 
 **Decidido a 8 nov 2026:** a regra fica no backlog. Na 1.7.0 entra só o texto que diz que métricas impediram o veredito de subir — ver [[03-Decisoes/veredito-texto-antes-da-regra]]. Rever a regra não mexe nos limites de cada métrica, só na forma de os somar.
 
+**Caso a considerar na revisão (30 nov 2026):** com zero vermelhos e menos de metade de verdes (tudo laranja), o veredito é "Fragilidades detectadas" com o subtítulo "0 indicador crítico — analisa com cuidado". O título fala de fragilidades e o subtítulo diz que não há nenhuma.
+
 ## Ligações
 - [[02-Features/analise-fundamentalista]]
 - [[04-Bugs/fundamentals-chaves-finnhub-erradas]]

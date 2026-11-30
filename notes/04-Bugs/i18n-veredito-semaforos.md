@@ -31,3 +31,5 @@ criado: 2026-11-08
 **Nota técnica:** `lib/fundamentalsMetrics.ts` não é um componente. Ou devolve chaves de tradução e o modal faz o `t()`, ou usa o `i18n.t` de `lib/i18n.ts`. A primeira opção mantém o ficheiro puro e mostra a língua certa quando ela muda com o ecrã aberto.
 
 Ligações: [[02-Features/analise-fundamentalista]], [[03-Decisoes/veredito-texto-antes-da-regra]], [[02-Features/finnhub-proxy]]
+
+**30 nov 2026, parte da 1.7.0 feita no código (`bf76e41`):** semáforos (27), veredito (7, com o plural em duas chaves) e os rótulos `Margem Op.`, `Dív./Capital` e `Receita/Emp.` (3) em `locales/*.json`, chaves `fundamentals.*`. Seguiu a primeira opção da nota técnica: `lib/fundamentalsMetrics.ts` devolve chaves e o modal faz o `t()`. Falta validar num build. O bug fica aberto pelo resto (fichas de informação, `fullName`, placeholders, resto do modal, "positivos"/"críticos" do cartão do veredito, formatos `pt-PT`), que continua no backlog.

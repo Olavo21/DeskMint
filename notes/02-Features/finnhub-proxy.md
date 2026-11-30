@@ -47,17 +47,19 @@ Item separado do proxy, com critério de pronto próprio, para uma falha num nã
 - **Tradução:** os textos do veredito e os rótulos dos semáforos estão hoje escritos à mão em português, fora do `t()` (bug em produção: [[04-Bugs/i18n-veredito-semaforos]]). O sufixo novo junta os dois, por isso **as 33 strings (27 rótulos de semáforo + 6 do veredito) passam para o `t()` neste build, nos três idiomas** (confirmado a 8 nov 2026). As fichas de informação e o resto do modal ficam no backlog
 
 **Critérios de pronto (veredito):**
-- [ ] NVDA (Beta 2,35, resto como a 8 nov): "Qualidade moderada · Beta muito volátil"
+- [ ] NVDA (Beta 2,35, resto como a 8 nov): "Qualidade moderada · Beta muito volátil" — lógica confirmada a 30 nov com os valores reais (Beta 2,42); falta ver no ecrã
 - [ ] Um ticker sem vermelhos mostra o veredito sem sufixo
 - [ ] Com três ou mais vermelhos aparecem dois nomes e "+N", e o texto não sai do cartão
 - [ ] Os mesmos casos com a app em inglês
 - [ ] Em inglês e espanhol, nenhum rótulo de semáforo nem texto do veredito aparece em português
-- [ ] O veredito (alta / moderada / fragilidades) é o mesmo de antes para os mesmos valores, porque a regra não mudou
+- [x] O veredito (alta / moderada / fragilidades) é o mesmo de antes para os mesmos valores, porque a regra não mudou (30 nov 2026: 200 000 combinações aleatórias comparadas com a versão anterior, 0 diferenças)
 
 ## Progresso
 - **22 nov 2026:** função `market-data` (`b13258b`) e migração da app (`dd48fc5`). `tsc` e `deno check` a passar; camada da Finnhub testada contra a API real (NVDA, BTC como `BINANCE:BTCUSDT`, VWCE.DE sem cobertura, pesquisa, notícias, chave inválida → `auth_error`). Por fazer: teste com a app, build
 - **22 nov 2026:** `dm_market_cache` criada e `market-data` em produção. Testada ao vivo com `tester@deskmint.app`: cotações e notícias `ok`, segunda chamada servida pela cache (mesmo `fetched_at`), 401 sem JWT, contador de `dm_rate_limits` a subir só nos pedidos válidos, tickers maliciosos sem chegar à Finnhub, erros genéricos
-- **30 nov 2026:** `deskmint.app` redireciona para `www.deskmint.app`, que é a origem real da build Web. CORS corrigido para aceitar as duas (`59f6134`, `_shared/cors.ts`), também na `stock-fundamentals` e no `investment-chat` (`bcbc938`). Deploy das três e teste ao vivo das duas origens feitos. O bundle Web publicado tem a chave Finnhub: sai quando o Vercel publicar o código novo
+- **30 nov 2026:** `deskmint.app` redireciona para `www.deskmint.app`, que é a origem real da build Web. CORS corrigido para aceitar as duas (`59f6134`, `_shared/cors.ts`), também na `stock-fundamentals` e no `investment-chat` (`bcbc938`). Deploy das três e teste ao vivo das duas origens feitos. Depois do push, o bundle Web publicado deixou de ter a chave e `finnhub.io` (verificado no `www.deskmint.app`)
+- **30 nov 2026, fora do proxy (`bf76e41`):** texto do veredito, semáforos e veredito no `t()`, e Receita/Emp. em "$". Testado com o i18next real e os `locales` do projeto, nos três idiomas: NVDA real dá "Qualidade moderada · Beta muito volátil" / "Moderate quality · Beta very volatile" / "Calidad moderada · Beta muy volátil"; sem vermelhos, sem sufixo; com três ou mais, dois nomes e "+N". Entraram 37 strings por língua, não 33: o plural do subtítulo "Fragilidades" passou a duas chaves (7 do veredito), e os rótulos `Margem Op.`, `Dív./Capital` e `Receita/Emp.` também, porque aparecem no sufixo e o critério "nada em português em inglês" falhava sem eles. "Fraco" da Margem Op. passou a "Fraca" (concordância). Falta ver no ecrã, num build: o texto dentro do cartão e a língua a mudar com o modal aberto
+- **Achado, não corrigido (regra igual):** com zero vermelhos e menos de metade de verdes, o veredito é "Fragilidades detectadas" com "0 indicador crítico". Já era assim. Fica para a revisão da regra em [[01-Ideias/veredito-qualidade-vs-risco]]
 
 ## Rollout
 1. Implementar a função e migrar os quatro pontos da app; testar com o utilizador de teste
@@ -77,7 +79,7 @@ Decisão e porquê da ordem: [[03-Decisoes/finnhub-proxy-pendente]]. Problema qu
 - [ ] 429 simulado mostra "tenta daqui a pouco" no ticker bar, nas notícias e no `FundamentalsModal`, e chega ao Sentry com `edge_function`, `runtime:edge`, `finnhub_endpoint` e `finnhub_failure:rate_limit`
 - [ ] "Sem cobertura" (ex.: `VWCE.DE`) não gera evento no Sentry
 - [ ] Cache verificada: duas aberturas seguidas do ticker bar = uma ida à Finnhub
-- [ ] Receita/Emp. com "$" no `FundamentalsModal`
+- [ ] Receita/Emp. com "$" no `FundamentalsModal` (código feito em `bf76e41`, falta ver no ecrã)
 - [ ] Chave regenerada depois da adoção, e `stock-fundamentals` / `investment-chat` a funcionar com a nova
 
 ## Ligações
