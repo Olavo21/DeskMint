@@ -98,7 +98,7 @@ export function useBrokerConnections() {
   // ── Sync — PRO/FOUNDER only ────────────────────────────────────────────
   const syncTrading212 = useMutation({
     mutationFn: async () => {
-      if (plan.plan === 'FREE') throw new Error('UPGRADE_REQUIRED')
+      if (!plan.hasFullAccess) throw new Error('UPGRADE_REQUIRED')
 
       const res = await fetch(EDGE_URL, {
         method:  'POST',

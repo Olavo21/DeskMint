@@ -8,6 +8,8 @@ try { _AsyncStorage = require('@react-native-async-storage/async-storage').defau
 import { useAuthStore } from '../stores/authStore'
 import { appVersion, versionCode, buildChannel } from '../lib/appInfo'
 import { usePlan, PLAN_NAMES, PLAN_COLORS } from '../hooks/usePlan'
+import { SHOW_PRICING } from '../lib/config'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import StepperInput from '../components/ui/StepperInput'
 import i18n, { changeAppLanguage } from '../lib/i18n'
@@ -65,6 +67,7 @@ export default function DefinicoesScreen() {
   const profile    = useAuthStore((s) => s.profile)
   const setProfile = useAuthStore((s) => s.setProfile)
   const plan       = usePlan()
+  const { t }      = useTranslation()
 
   const [needs,         setNeeds]         = useState(profile?.target_needs   ?? 50)
   const [wants,         setWants]         = useState(profile?.target_wants   ?? 30)
@@ -502,14 +505,30 @@ export default function DefinicoesScreen() {
             <Text style={{ color: '#94a3b8', fontSize: 13 }}>{profile?.name ?? '—'}</Text>
           </View>
 
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#0f172a' }}>
-            <Text style={{ color: '#64748b', fontSize: 13 }}>Plano</Text>
-            <View style={{ backgroundColor: planColor + '20', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: planColor + '40' }}>
-              <Text style={{ color: planColor, fontSize: 12, fontWeight: '700' }}>
-                {plan.isFounder ? `Founder #${plan.founderNumber ?? '?'}` : planName}
-              </Text>
+          {/* Com preços: o plano de cada um. Sem preços (testes): só o selo de
+              Founder, para quem o é; os outros não veem linha de plano. */}
+          {SHOW_PRICING ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#0f172a' }}>
+              <Text style={{ color: '#64748b', fontSize: 13 }}>Plano</Text>
+              <View style={{ backgroundColor: planColor + '20', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: planColor + '40' }}>
+                <Text style={{ color: planColor, fontSize: 12, fontWeight: '700' }}>
+                  {plan.isFounder ? `Founder #${plan.founderNumber ?? '?'}` : planName}
+                </Text>
+              </View>
             </View>
-          </View>
+          ) : plan.isFounder ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#0f172a' }}>
+              <Text style={{ color: '#64748b', fontSize: 13 }}>{t('settings.founderLabel')}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: PLAN_COLORS.FOUNDER + '20', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: PLAN_COLORS.FOUNDER + '40' }}>
+                <Text style={{ fontSize: 11 }}>⭐</Text>
+                <Text style={{ color: PLAN_COLORS.FOUNDER, fontSize: 12, fontWeight: '700' }}>
+                  {plan.founderNumber != null
+                    ? t('settings.founderBadge', { number: plan.founderNumber })
+                    : t('settings.founderBadgeNoNumber')}
+                </Text>
+              </View>
+            </View>
+          ) : null}
 
           <TouchableOpacity
             onPress={() => supabase.auth.signOut()}

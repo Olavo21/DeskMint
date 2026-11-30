@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { usePlan, PLAN_NAMES, FOUNDER_SLOTS } from '../../hooks/usePlan'
+import { SHOW_PRICING } from '../../lib/config'
 
 interface Props {
   children: React.ReactNode
@@ -14,7 +15,8 @@ const PLAN_RANK = { FREE: 0, PRO: 1, FOUNDER: 2 }
 export default function PlanGate({ children, feature, requiredPlan = 'PRO', onUpgrade }: Props) {
   const plan = usePlan()
 
-  const hasAccess = PLAN_RANK[plan.plan] >= PLAN_RANK[requiredPlan]
+  // Com SHOW_PRICING desligado (testes) não bloqueia nada nem mostra planos.
+  const hasAccess = !SHOW_PRICING || PLAN_RANK[plan.plan] >= PLAN_RANK[requiredPlan]
 
   if (hasAccess) return <>{children}</>
 

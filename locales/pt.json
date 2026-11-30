@@ -195,7 +195,10 @@
       "GBP": "Libra Esterlina (£)",
       "CHF": "Franco Suíço (CHF)",
       "AOA": "Kwanza Angolano (Kz)"
-    }
+    },
+    "founderLabel": "Membro fundador",
+    "founderBadge": "Founder #{{number}}",
+    "founderBadgeNoNumber": "Founder"
   },
   "investorTypes": {
     "conservative": "Conservador",

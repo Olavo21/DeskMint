@@ -195,7 +195,10 @@
       "GBP": "British Pound (£)",
       "CHF": "Swiss Franc (CHF)",
       "AOA": "Angolan Kwanza (Kz)"
-    }
+    },
+    "founderLabel": "Founding member",
+    "founderBadge": "Founder #{{number}}",
+    "founderBadgeNoNumber": "Founder"
   },
   "investorTypes": {
     "conservative": "Conservative",

@@ -1,4 +1,5 @@
 import { useAuthStore } from '../stores/authStore'
+import { SHOW_PRICING } from '../lib/config'
 
 type Plan = 'FREE' | 'PRO' | 'FOUNDER'
 
@@ -6,12 +7,15 @@ export type PlanFeatures = {
   plan:         Plan
   isFounder:    boolean
   founderNumber: number | null
+  // Acesso a tudo o que é pago. Com SHOW_PRICING desligado é sempre true
+  // (fase de testes). É isto que os bloqueios devem ler, não o `plan`.
+  hasFullAccess: boolean
 }
 
 const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
-  FREE:    { plan: 'FREE',    isFounder: false, founderNumber: null },
-  PRO:     { plan: 'PRO',     isFounder: false, founderNumber: null },
-  FOUNDER: { plan: 'FOUNDER', isFounder: true,  founderNumber: null },
+  FREE:    { plan: 'FREE',    isFounder: false, founderNumber: null, hasFullAccess: false },
+  PRO:     { plan: 'PRO',     isFounder: false, founderNumber: null, hasFullAccess: true },
+  FOUNDER: { plan: 'FOUNDER', isFounder: true,  founderNumber: null, hasFullAccess: true },
 }
 
 export function usePlan(): PlanFeatures {
@@ -28,6 +32,7 @@ export function usePlan(): PlanFeatures {
   return {
     ...features,
     founderNumber: profile?.founder_number ?? null,
+    hasFullAccess: !SHOW_PRICING || features.hasFullAccess,
   }
 }
 

@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { usePlan } from '../../hooks/usePlan'
 import { useNotifications } from '../../hooks/useNotifications'
 import PlansModal from './PlansModal'
+import { SHOW_PRICING } from '../../lib/config'
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const logoIcon = require('../../assets/logo-icon.png')
@@ -38,7 +39,7 @@ export default function Header({ title, subtitle, showSignOut = false, rightElem
 
   return (
     <>
-    <PlansModal visible={showPlans} onClose={() => setShowPlans(false)} />
+    {SHOW_PRICING && <PlansModal visible={showPlans} onClose={() => setShowPlans(false)} />}
     <View
       className="flex-row items-center justify-between px-4 pt-2 pb-3"
       style={{ borderBottomWidth: 1, borderBottomColor: '#0f766e', backgroundColor: '#115e59' }}
@@ -104,7 +105,9 @@ export default function Header({ title, subtitle, showSignOut = false, rightElem
             </View>
           )}
         </TouchableOpacity>
-        {/* Badge de plano */}
+        {/* Badge de plano: abre o PlansModal, por isso só com SHOW_PRICING.
+            O selo Founder fica nas Definições. */}
+        {SHOW_PRICING && (
         <TouchableOpacity
           onPress={() => setShowPlans(true)}
           className="rounded-full px-2.5 py-1 flex-row items-center gap-1"
@@ -115,6 +118,7 @@ export default function Header({ title, subtitle, showSignOut = false, rightElem
             {plan.isFounder ? `Founder #${plan.founderNumber ?? '?'}` : plan.plan}
           </Text>
         </TouchableOpacity>
+        )}
         {showSignOut && (
           <TouchableOpacity
             onPress={() => supabase.auth.signOut()}

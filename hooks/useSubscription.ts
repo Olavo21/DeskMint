@@ -16,7 +16,8 @@ export function useSubscription() {
   const { data: expensesData } = useExpenses(now.getMonth() + 1, now.getFullYear())
   const expensesCount = expensesData?.expenses.length ?? 0
 
-  const isPro = plan.plan === 'PRO' || plan.isFounder
+  // Com SHOW_PRICING desligado (testes) é sempre true: nenhum limite se aplica.
+  const isPro = plan.hasFullAccess
 
   return {
     isPro,

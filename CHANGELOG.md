@@ -21,6 +21,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   Android) regressa ao ecrã anterior, por exemplo de Créditos para Mais, ou para
   o Início quando se entrou pela Dashboard. Nas Ferramentas, com uma ferramenta
   aberta, a seta volta primeiro à lista das ferramentas.
+- **Planos e preços escondidos durante os testes** (`SHOW_PRICING = false` em
+  `lib/config.ts`; o código fica todo). Sai o selo de plano do cabeçalho, que
+  abria o `PlansModal` com preços, e a linha "Plano" das Definições.
+- **Acesso completo para todos** enquanto a flag está desligada: deixam de se
+  aplicar o limite de 1 crédito, o vínculo de créditos a bens e a
+  sincronização da corretora só para planos pagos, e o `PlanGate` não bloqueia.
+  Os bloqueios leem `usePlan().hasFullAccess`.
+
+### Added
+- **Selo "Founder #N" nas Definições** (secção Conta) para quem tem plano
+  Founder, traduzido em pt/en/es.
 
 ## [1.7.0 (22)] — 2026-11-30
 
