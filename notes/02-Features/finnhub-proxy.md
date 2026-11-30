@@ -73,7 +73,7 @@ Decisão e porquê da ordem: [[03-Decisoes/finnhub-proxy-pendente]]. Problema qu
 
 ## Critérios de pronto
 - [x] `grep -r "finnhub.io\|EXPO_PUBLIC_FINNHUB_KEY"` em `app/ components/ hooks/ lib/` sem resultados (22 nov 2026, commit `dd48fc5`)
-- [ ] Bundle de produção sem a chave: `npx expo export --platform android` e procurar no output a chave atual e `finnhub.io` — zero ocorrências
+- [x] Bundle de produção sem a chave: `npx expo export --platform android` e procurar no output a chave atual e `finnhub.io` — zero ocorrências (30 nov 2026, antes do build 22)
 - [ ] `EXPO_PUBLIC_FINNHUB_KEY` removida das env vars do EAS (`eas env:list`)
 - [ ] Ticker bar, notícias de mercado, notícias do ativo e pesquisa testados num build `preview`
 - [ ] 429 simulado mostra "tenta daqui a pouco" no ticker bar, nas notícias e no `FundamentalsModal`, e chega ao Sentry com `edge_function`, `runtime:edge`, `finnhub_endpoint` e `finnhub_failure:rate_limit`
