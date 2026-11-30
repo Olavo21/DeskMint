@@ -1,6 +1,7 @@
 -- Atribui Founder a uma conta pelo email. Correr no SQL editor do Supabase
 -- (papel postgres), trocando o email. Não é uma migração: corre-se sempre que
--- for preciso.
+-- for preciso. Desde 30 nov 2026 é a ÚNICA forma de dar Founder (o trigger
+-- automático foi retirado, ver 2026-11-30_founder_so_manual.sql).
 --
 -- - Número a seguir ao maior já atribuído. Buracos na numeração são aceites
 --   (ex.: o #6, ver AGENTS.md).
@@ -10,8 +11,8 @@
 -- - Se a conta já for Founder, não faz nada.
 
 begin;
--- Mesmo lock do assign_founder_status: um registo novo não atribui um número
--- ao mesmo tempo.
+-- Mesmo lock do assign_founder_status (se o trigger voltar a ser ligado, os dois
+-- não atribuem números ao mesmo tempo).
 select pg_advisory_xact_lock(hashtext('dm_founder_assign'));
 
 do $$

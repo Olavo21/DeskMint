@@ -275,8 +275,14 @@ app (upsert no onboarding), não por um trigger em `auth.users`.
   `trg_0_protect_plan_columns`; antes, a política `profiles_own` deixava qualquer
   utilizador pôr-se Founder por PATCH) e limita o Founder automático a 10, sem
   contar `@deskmint.app`, mesmo antes do lançamento.
-- **Founder à mão:** `supabase/sql/atribuir_founder.sql` (mesmo limite, mesma
-  exclusão, mesmo advisory lock do trigger).
+- **Founder só à mão desde 30 nov 2026** (`supabase/sql/2026-11-30_founder_so_manual.sql`):
+  o trigger `trg_assign_founder` foi retirado, porque a versão web é pública e qualquer
+  conta criada lá ficava Founder até aos 10 lugares. As contas novas ficam FREE (o
+  `trg_0_protect_plan_columns` força-o no INSERT). A única forma de dar Founder é
+  `supabase/sql/atribuir_founder.sql` (limite de 10, sem contar `@deskmint.app`). A
+  função `assign_founder_status` ficou na base de dados: voltar atrás é recriar o
+  trigger (comando no ficheiro). Triggers de `dm_profiles` depois disto:
+  `trg_0_protect_plan_columns`, `trg_dm_profiles_updated_at`, `trg_seed_expense_categories`.
 - **O `assign_founder_status` antigo era SECURITY INVOKER.** Corria como o
   utilizador que fazia o upsert: depois do lançamento, o UPDATE ao contador
   `post_launch_founder_count` era bloqueado pelo RLS sem erro, e o limite nunca
