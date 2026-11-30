@@ -119,7 +119,7 @@ export default function FiscalScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header />
+      <Header showBack />
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
 
         {/* Header */}

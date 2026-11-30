@@ -5,6 +5,49 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Próximo build (versionCode 23)] — por publicar
+
+### Changed
+- **Barra inferior com 5 separadores** (eram 9, com etiquetas de 9px): Início,
+  Orçamento, Investimentos, Assistente e **Mais**. Etiquetas a 11px e títulos
+  traduzidos (pt/en/es).
+- **Novo ecrã "Mais"**: lista com Créditos, Comissões, Relatórios, Fiscal,
+  Ferramentas e Definições, cada um com ícone, título e subtítulo traduzidos.
+- Créditos, Comissões, Relatórios, Fiscal e Ferramentas saíram da barra mas
+  continuam separadores escondidos: mantêm o estado ao mudar de separador, os
+  endereços não mudaram (`/(tabs)/creditos`, …) e o "Mais" fica aceso enquanto
+  um deles está aberto.
+- **Seta de voltar** no cabeçalho desses cinco ecrãs. "Voltar" (seta ou botão do
+  Android) regressa ao ecrã anterior, por exemplo de Créditos para Mais, ou para
+  o Início quando se entrou pela Dashboard. Nas Ferramentas, com uma ferramenta
+  aberta, a seta volta primeiro à lista das ferramentas.
+
+## [1.7.0 (22)] — 2026-11-30
+
+### Security
+- **Chave da Finnhub fora da app**: cotações do TickerBar, notícias e pesquisa
+  de tickers passam pela edge function `market-data`, que é o único sítio com a
+  chave. O bundle Android exportado já não tem a chave nem `finnhub.io`.
+
+### Changed
+- **TickerBar**: um pedido em lote por minuto em vez de um por ativo. Notícias
+  de vários ativos num só pedido.
+- **Veredito da Análise**: diz que métricas o impediram de subir (ex.:
+  "Qualidade moderada · Beta muito volátil"; com vários, dois nomes e "+N"). A
+  regra não mudou.
+- **Receita/Emp. em "$"**: o valor vem da Finnhub em dólares.
+
+### Added
+- **Mensagem de limite de pedidos** ("tenta daqui a pouco") no TickerBar, nas
+  notícias, na pesquisa e na Análise, em vez de um erro genérico.
+- **Semáforos e veredito da Análise traduzidos** em inglês e espanhol. O resto
+  da Análise continua em português.
+
+### Servidor (já em produção antes do build)
+- `market-data` e a tabela `dm_market_cache` (22 nov).
+- CORS da `market-data`, `stock-fundamentals` e `investment-chat` aceita
+  `www.deskmint.app`, onde corre a build Web (30 nov).
+
 ## [1.6.0 (21)] — 2026-10-25
 
 ### Fixed

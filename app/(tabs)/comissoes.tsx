@@ -303,7 +303,7 @@ export default function ComissoesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header />
+      <Header showBack />
       <NovaComissaoModal visible={showModal} onClose={closeModal} editing={editingCommission} />
 
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>

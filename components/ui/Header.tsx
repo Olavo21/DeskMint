@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { View, Text, Image, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../stores/authStore'
 import { supabase } from '../../lib/supabase'
 import { usePlan } from '../../hooks/usePlan'
@@ -16,9 +17,20 @@ interface Props {
   subtitle?: string
   showSignOut?: boolean
   rightElement?: React.ReactNode
+  // Seta de voltar à esquerda do logo (ecrãs abertos a partir de "Mais").
+  showBack?: boolean
+  // Substitui o comportamento por omissão (voltar ao ecrã anterior).
+  onBack?: () => void
 }
 
-export default function Header({ title, subtitle, showSignOut = false, rightElement }: Props) {
+// Sem histórico (ex.: app aberta diretamente num destes ecrãs), vai para "Mais".
+function goBack() {
+  if (router.canGoBack()) router.back()
+  else router.navigate('/(tabs)/mais' as any)
+}
+
+export default function Header({ title, subtitle, showSignOut = false, rightElement, showBack = false, onBack }: Props) {
+  const { t } = useTranslation()
   const profile = useAuthStore((s) => s.profile)
   const plan = usePlan()
   const [showPlans, setShowPlans] = useState(false)
@@ -33,6 +45,16 @@ export default function Header({ title, subtitle, showSignOut = false, rightElem
     >
       {/* Logo + nome */}
       <View className="flex-row items-center gap-2.5">
+        {showBack && (
+          <TouchableOpacity
+            onPress={onBack ?? goBack}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t('navigation.back')}
+          >
+            <Ionicons name="arrow-back" size={20} color="#ccfbef" />
+          </TouchableOpacity>
+        )}
         {logoIcon ? (
           <Image source={logoIcon} style={{ width: 36, height: 36 }} resizeMode="contain" />
         ) : (

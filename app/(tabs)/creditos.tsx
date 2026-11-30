@@ -50,7 +50,7 @@ export default function CreditosScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header />
+      <Header showBack />
       <NovoCreditoModal visible={showModal} onClose={() => setShowModal(false)} credit={editing} />
       <ScrollView
         className="flex-1 px-4"

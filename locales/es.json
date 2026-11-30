@@ -23,7 +23,22 @@
     "budget": "Presupuesto",
     "investments": "Inversiones",
     "tools": "Herramientas",
-    "assistant": "Asistente"
+    "assistant": "Asistente",
+    "more": "Más",
+    "credits": "Créditos",
+    "commissions": "Comisiones",
+    "reports": "Informes",
+    "tax": "Fiscal",
+    "settings": "Ajustes",
+    "back": "Volver"
+  },
+  "more": {
+    "creditsDesc": "Cuotas, deuda y simulador de amortización",
+    "commissionsDesc": "Registro y estado de tus comisiones",
+    "reportsDesc": "Resumen del mes y desde siempre",
+    "taxDesc": "Impuestos de tus inversiones",
+    "toolsDesc": "Simuladores FIRE y ETF, triángulo financiero y quiz",
+    "settingsDesc": "Perfil, idioma, moneda y cuenta"
   },
   "dashboard": {
     "title": "Dashboard",

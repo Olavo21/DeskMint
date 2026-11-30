@@ -72,7 +72,7 @@ export default function FerramentasScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header title={ferramenta?.label ?? 'Ferramentas'} />
+      <Header title={ferramenta?.label ?? 'Ferramentas'} showBack onBack={ativa ? () => setAtiva(null) : undefined} />
 
       {/* Botão voltar quando está dentro de uma ferramenta */}
       {ativa && (

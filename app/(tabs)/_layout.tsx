@@ -1,15 +1,49 @@
-import { View } from 'react-native'
-import { Tabs } from 'expo-router'
+import { View, Text, type ColorValue } from 'react-native'
+import { Tabs, useSegments } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
+import { useTranslation } from 'react-i18next'
 
 const TAB_COLOR_ACTIVE   = '#0d9488'
 const TAB_COLOR_INACTIVE = '#94a3b8'
 const TAB_BG             = '#ffffff'
+const TAB_LABEL_SIZE     = 11
+
+// Ecrãs que saíram da barra e se abrem a partir de "Mais". Continuam dentro das
+// Tabs (href: null): mantêm o estado quando se muda de separador, e os URLs
+// (/(tabs)/creditos, …) não mudaram.
+const MORE_SCREENS = ['creditos', 'comissoes', 'relatorios', 'fiscal', 'ferramentas'] as const
+
+// Num destes ecrãs nenhum separador visível está ativo: o "Mais" fica aceso,
+// porque é de lá que se chega a eles.
+function useOnMoreScreen(): boolean {
+  const segments = useSegments() as string[]
+  const last = segments[segments.length - 1]
+  return (MORE_SCREENS as readonly string[]).includes(last)
+}
+
+function MoreIcon({ color }: { color: ColorValue }) {
+  const active = useOnMoreScreen()
+  return <Ionicons name="ellipsis-horizontal-circle-outline" size={22} color={active ? TAB_COLOR_ACTIVE : color} />
+}
+
+function MoreLabel({ color, label }: { color: ColorValue; label: string }) {
+  const active = useOnMoreScreen()
+  return (
+    <Text style={{ color: active ? TAB_COLOR_ACTIVE : color, fontSize: TAB_LABEL_SIZE, marginTop: -2 }}>
+      {label}
+    </Text>
+  )
+}
 
 export default function TabsLayout() {
+  const { t } = useTranslation()
+
   return (
     <View style={{ flex: 1 }}>
       <Tabs
+        // "Voltar" (Android e o botão do cabeçalho) regressa ao ecrã anterior,
+        // por exemplo de Créditos para Mais, e não para o Início.
+        backBehavior="history"
         screenOptions={{
           headerShown: false,
           tabBarStyle: {
@@ -17,7 +51,7 @@ export default function TabsLayout() {
             borderTopColor: '#d1fae5',
             borderTopWidth: 1,
             paddingBottom: 6,
-            height: 60,
+            height: 62,
             shadowColor: '#14b8a6',
             shadowOpacity: 0.08,
             shadowRadius: 12,
@@ -25,91 +59,53 @@ export default function TabsLayout() {
           },
           tabBarActiveTintColor: TAB_COLOR_ACTIVE,
           tabBarInactiveTintColor: TAB_COLOR_INACTIVE,
-          tabBarLabelStyle: { fontSize: 9, marginTop: -2 },
+          tabBarLabelStyle: { fontSize: TAB_LABEL_SIZE, marginTop: -2 },
           tabBarIconStyle: { marginBottom: -2 },
         }}
       >
         <Tabs.Screen
           name="index"
           options={{
-            title: 'Início',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="grid-outline" size={20} color={color} />
-            ),
+            title: t('navigation.dashboard'),
+            tabBarIcon: ({ color }) => <Ionicons name="grid-outline" size={22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="orcamento"
           options={{
-            title: 'Orçamento',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="wallet-outline" size={20} color={color} />
-            ),
+            title: t('navigation.budget'),
+            tabBarIcon: ({ color }) => <Ionicons name="wallet-outline" size={22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="investimentos"
           options={{
-            title: 'Invest.',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="trending-up-outline" size={20} color={color} />
-            ),
+            title: t('navigation.investments'),
+            tabBarIcon: ({ color }) => <Ionicons name="trending-up-outline" size={22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="assistente"
           options={{
-            title: 'Assist.',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="sparkles-outline" size={20} color={color} />
-            ),
+            title: t('navigation.assistant'),
+            tabBarIcon: ({ color }) => <Ionicons name="sparkles-outline" size={22} color={color} />,
           }}
         />
         <Tabs.Screen
-          name="creditos"
+          name="mais"
           options={{
-            title: 'Créditos',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="card-outline" size={20} color={color} />
-            ),
+            title: t('navigation.more'),
+            tabBarIcon: ({ color }) => <MoreIcon color={color} />,
+            tabBarLabel: ({ color }) => <MoreLabel color={color} label={t('navigation.more')} />,
           }}
         />
-        <Tabs.Screen
-          name="comissoes"
-          options={{
-            title: 'Comissões',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="checkmark-circle-outline" size={20} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="relatorios"
-          options={{
-            title: 'Relat.',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="bar-chart-outline" size={20} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="fiscal"
-          options={{
-            title: 'Fisco',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="receipt-outline" size={20} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="ferramentas"
-          options={{
-            title: 'Ferrament.',
-            tabBarIcon: ({ color }) => (
-              <Ionicons name="construct-outline" size={20} color={color} />
-            ),
-          }}
-        />
+
+        {/* Fora da barra; abrem-se a partir de "Mais". */}
+        <Tabs.Screen name="creditos"    options={{ href: null, title: t('navigation.credits') }} />
+        <Tabs.Screen name="comissoes"   options={{ href: null, title: t('navigation.commissions') }} />
+        <Tabs.Screen name="relatorios"  options={{ href: null, title: t('navigation.reports') }} />
+        <Tabs.Screen name="fiscal"      options={{ href: null, title: t('navigation.tax') }} />
+        <Tabs.Screen name="ferramentas" options={{ href: null, title: t('navigation.tools') }} />
       </Tabs>
     </View>
   )

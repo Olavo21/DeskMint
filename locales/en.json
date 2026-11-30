@@ -23,7 +23,22 @@
     "budget": "Budget",
     "investments": "Investments",
     "tools": "Tools",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "more": "More",
+    "credits": "Loans",
+    "commissions": "Commissions",
+    "reports": "Reports",
+    "tax": "Taxes",
+    "settings": "Settings",
+    "back": "Back"
+  },
+  "more": {
+    "creditsDesc": "Instalments, debt and early repayment simulator",
+    "commissionsDesc": "Log and track your commissions",
+    "reportsDesc": "Monthly and all-time summary",
+    "taxDesc": "Taxes on your investments",
+    "toolsDesc": "FIRE and ETF simulators, financial triangle and quiz",
+    "settingsDesc": "Profile, language, currency and account"
   },
   "dashboard": {
     "title": "Dashboard",

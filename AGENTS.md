@@ -240,6 +240,36 @@ função nova chamada pela app usa `_shared/cors.ts`, nunca uma origem fixa.
 → deploy da `market-data` → testar → build da 1.7.0. A app 1.6.0 não depende
 da função, por isso o deploy pode ir antes do build sem risco.
 
+## Limitação conhecida: o arranque ignora o endereço de entrada (30 nov 2026)
+
+Abrir a app diretamente num ecrã (ex.: `/comissoes` na build Web) leva sempre
+ao Início. No arranque, o `onAuthStateChange` de `app/_layout.tsx` chama
+`fetchProfile`, que termina em `router.replace('/(tabs)')` (ou no onboarding)
+e substitui o endereço pedido. Visto ao testar a barra de 5 separadores na
+build Web local. **Não corrigido de propósito:** hoje nenhum link abre ecrãs de
+fora da app. As notificações (`app/notificacoes.tsx`) não navegam, e a app não
+trata deep links (ver "Recuperação de password", ponto 1).
+
+**Quem acrescentar deep links ou notificações com destino** tem de mexer aqui
+primeiro. Por exemplo, só redirecionar quando o endereço atual é a raiz ou uma
+rota de `(auth)`, e respeitar o onboarding por fazer. O `_layout` é o ponto por
+onde passam todos os logins: testar login, onboarding e recuperação de password
+depois de mudar.
+
+## Barra inferior: 5 separadores e ecrã "Mais" (30 nov 2026)
+
+Créditos, Comissões, Relatórios, Fiscal e Ferramentas saíram da barra mas
+continuam em `app/(tabs)/` com `href: null`, abertos a partir de `mais.tsx`.
+Foi escolhido em vez de uma Stack dentro de "Mais" por três razões: o estado de
+cada ecrã mantém-se ao mudar de separador (uma Stack desmonta o ecrã ao voltar),
+os endereços `/(tabs)/creditos` e os outros não mudaram, e a ligação da
+Dashboard para Créditos continuou igual. As Tabs usam `backBehavior="history"`
+para "voltar" regressar ao ecrã anterior. O `Header` tem `showBack` e `onBack`.
+O "Mais" fica aceso enquanto um destes ecrãs está aberto (`useSegments` no
+`_layout` das Tabs). **Ecrã novo que saia da barra:** acrescentar a
+`MORE_SCREENS` em `app/(tabs)/_layout.tsx`, a `ENTRIES` em `mais.tsx` e os
+textos a `navigation.*` e `more.*` nos três locales.
+
 ## Achados sobre as chamadas Finnhub do servidor (23 set 2026) — por corrigir
 
 Levantados ao verificar se um 429 sustentado da Finnhub seria detetável
