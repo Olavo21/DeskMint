@@ -15,10 +15,11 @@ Vault do Obsidian dentro do repositório. O Claude Code lê e edita estas notas.
 - 1.7.0: 33 strings dos semáforos e do veredito no `t()` — [[04-Bugs/i18n-veredito-semaforos]]
 - Backlog: regra do veredito com qualidade e risco separados — [[01-Ideias/veredito-qualidade-vs-risco]] (a-avaliar)
 - Backlog: resto da Análise no `t()` (~95 strings, incluindo as 45 das fichas de informação, que são exportadas para tradução primeiro) e formatos `pt-PT` — [[04-Bugs/i18n-veredito-semaforos]]
-- 1.7.0: proxy da Finnhub, chave fora do APK — [[02-Features/finnhub-proxy]] (em curso: código feito a 22 nov, falta tabela, deploy e build)
+- 1.7.0: proxy da Finnhub, chave fora do APK — [[02-Features/finnhub-proxy]] (build 22 publicado a 30 nov; falta validar no telemóvel e, depois da adoção, rodar a chave)
 - Backlog 1.7.0: percentagens com a língua da app, marcar crédito como liquidado, sessão do `xlsx`, source maps no Sentry
 
 ## Releases
+- [[05-Releases/v1.7.0]] — build 22 (30 nov 2026), publicado, por validar
 - [[05-Releases/v1.6.0]] — builds 11–21 (12 set a 25 out 2026)
 - [[05-Releases/v1.5.0]] — lotes, look-through, tetos, análise fundamentalista
 - [[05-Releases/v1.4.0]] — inclui 1.4.1 e 1.4.2 (agosto 2026)
