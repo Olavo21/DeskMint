@@ -1,6 +1,7 @@
 ﻿import Header from '../../components/ui/Header'
-import { useState } from 'react'
-import { ScrollView, View, Text, TouchableOpacity } from 'react-native'
+import { useState, useCallback } from 'react'
+import { ScrollView, View, Text, TouchableOpacity, BackHandler } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import CalculadoraETF from '../../components/ferramentas/CalculadoraETF'
@@ -69,6 +70,20 @@ export default function FerramentasScreen() {
   const [ativa, setAtiva] = useState<Ferramenta | null>(null)
 
   const ferramenta = FERRAMENTAS.find((f) => f.key === ativa)
+
+  // Botão de voltar do Android: com uma ferramenta aberta, volta à lista (como a
+  // seta do cabeçalho), em vez de sair das Ferramentas. Só enquanto o ecrã está
+  // focado, para não apanhar o voltar de outros separadores.
+  useFocusEffect(
+    useCallback(() => {
+      if (!ativa) return
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        setAtiva(null)
+        return true
+      })
+      return () => sub.remove()
+    }, [ativa]),
+  )
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">

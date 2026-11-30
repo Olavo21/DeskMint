@@ -5,7 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [Próximo build (versionCode 23)] — por publicar
+## [1.8.0 (23)] — 2026-11-30
+
+### Security
+- **Plano protegido na base de dados** (migração
+  `supabase/sql/2026-11-30_plano_protegido_e_limite_founder.sql`, aplicada a 30
+  nov, antes do build). Os utilizadores deixam de conseguir alterar o próprio
+  plano pela API (`plan`, `founder_number`, `plan_expires_at`,
+  `plan_updated_at`): antes, qualquer conta podia pôr-se Founder vitalício.
+- **Founder automático limitado a 10** no registo, sem contar contas
+  `@deskmint.app`, mesmo antes do lançamento (antes: todas as contas novas).
+- **`dm_rate_limits`, `dm_agent_usage` e `dm_confirmed_actions`**: os
+  utilizadores deixam de poder apagar ou alterar linhas (apagar repunha os
+  limites de pedidos e anulava a idempotência das confirmações do assistente).
+- Sem privilégio TRUNCATE para `anon` e `authenticated`.
 
 ### Changed
 - **Barra inferior com 5 separadores** (eram 9, com etiquetas de 9px): Início,
@@ -20,7 +33,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Seta de voltar** no cabeçalho desses cinco ecrãs. "Voltar" (seta ou botão do
   Android) regressa ao ecrã anterior, por exemplo de Créditos para Mais, ou para
   o Início quando se entrou pela Dashboard. Nas Ferramentas, com uma ferramenta
-  aberta, a seta volta primeiro à lista das ferramentas.
+  aberta, a seta e o botão de voltar do Android voltam primeiro à lista das
+  ferramentas.
 - **Planos e preços escondidos durante os testes** (`SHOW_PRICING = false` em
   `lib/config.ts`; o código fica todo). Sai o selo de plano do cabeçalho, que
   abria o `PlansModal` com preços, e a linha "Plano" das Definições.
