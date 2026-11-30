@@ -263,8 +263,12 @@ Tudo em `public.dm_profiles` (`id` = `auth.users.id`; o email está só em
 (int, sem unique), `plan_expires_at`, `plan_updated_at`. O perfil é criado pela
 app (upsert no onboarding), não por um trigger em `auth.users`.
 
-- **Migração por aplicar:** `supabase/sql/2026-11-30_plano_protegido_e_limite_founder.sql`
-  (testes em `2026-11-30_plano_protegido_testes.sql`). **Ordem dos triggers:** os BEFORE
+- **Migração aplicada a 30 nov 2026** (`supabase/sql/2026-11-30_plano_protegido_e_limite_founder.sql`, commit `16de982`).
+  Testada a seguir: blocos 0–3 do ficheiro de testes com o papel e o JWT do `tester@`, e pela API:
+  PATCH a `plan`/`founder_number` → 403 `42501`; upsert do onboarding sem plano → 200 e plano igual;
+  upsert com `plan` → 403; DELETE em `dm_rate_limits` → `[]` (20 linhas antes e depois);
+  `market-data` e `stock-fundamentals` continuam a contar no limite (+1 cada); INSERT em `dm_agent_usage` → RLS.
+  Ficheiro de testes: `2026-11-30_plano_protegido_testes.sql`. **Ordem dos triggers:** os BEFORE
   correm por ordem alfabética do nome; `trg_0_protect_plan_columns` tem de ficar antes
   de `trg_assign_founder`, senão apaga o Founder acabado de atribuir, sem erro.
   Fecha as quatro colunas do plano aos papéis da API (trigger
@@ -287,7 +291,7 @@ app (upsert no onboarding), não por um trigger em `auth.users`.
   `usePlan` trata-o como `FREE`. Apagar um valor de um enum no Postgres obriga a
   recriar o tipo, por isso fica até haver razão para mexer no enum.
 
-**Levantamento de RLS e privilégios (30 nov 2026).** Entram na mesma migração (por aplicar): `dm_rate_limits` fica com leitura e inserção (as Edge Functions inserem com o JWT do utilizador), `dm_agent_usage` e `dm_confirmed_actions` só com leitura (só o `service_role` escreve), e sai o TRUNCATE. O limite do Sr. Mint conta linhas de `dm_rate_limits`; `dm_agent_usage` não é lida para limites. Os outros ficam como estão:
+**Levantamento de RLS e privilégios (30 nov 2026).** Entraram na mesma migração (aplicada a 30 nov): `dm_rate_limits` fica com leitura e inserção (as Edge Functions inserem com o JWT do utilizador), `dm_agent_usage` e `dm_confirmed_actions` só com leitura (só o `service_role` escreve), e sai o TRUNCATE. O limite do Sr. Mint conta linhas de `dm_rate_limits`; `dm_agent_usage` não é lida para limites. Os outros ficam como estão:
 - `dm_system_settings`: só há política de SELECT; o RLS bloqueia qualquer
   escrita dos utilizadores. `app_launched` não é alterável pela API.
 - `dm_rate_limits` (política ALL): o utilizador pode apagar as próprias linhas
