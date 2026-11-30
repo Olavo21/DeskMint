@@ -1,6 +1,7 @@
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
 import type { Database } from "../../../types/database.ts";
+import { corsHeaders } from "../_shared/cors.ts";
 import {
   FINNHUB_TIMEOUT_MS,
   type FinnhubFailure,
@@ -62,12 +63,8 @@ const ENDPOINT_NAME         = "investment-chat";
 
 // ─── CORS & Security headers (mesmo padrão do stock-fundamentals) ───────
 
-const ALLOWED_ORIGIN = "https://deskmint.app";
-const CORS = {
-  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// CORS: deskmint.app e www.deskmint.app (ver _shared/cors.ts). Os cabeçalhos
+// dependem da Origin do pedido, por isso são postos no Deno.serve.
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -76,7 +73,7 @@ const SECURITY_HEADERS = {
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, ...SECURITY_HEADERS, "Content-Type": "application/json" },
+    headers: { ...SECURITY_HEADERS, "Content-Type": "application/json" },
   });
 }
 
@@ -743,8 +740,15 @@ function accumulateUsage(acc: UsageAcc, u: { input_tokens?: number; output_token
 
 // ─── Main handler ─────────────────────────────────────────────────────
 
+// Todas as respostas, incluindo as de erro, levam os cabeçalhos de CORS.
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: { ...CORS, ...SECURITY_HEADERS } });
+  const res = await handle(req);
+  for (const [k, v] of Object.entries(corsHeaders(req))) res.headers.set(k, v);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response(null, { headers: SECURITY_HEADERS });
   if (req.method !== "POST") return jsonResponse({ error: "Method Not Allowed" }, 405);
 
   const authHeader = req.headers.get("Authorization");
@@ -971,4 +975,4 @@ Deno.serve(async (req) => {
     pendingActions,
     incomplete,
   });
-});
+}

@@ -6,21 +6,12 @@ import {
   reportFinnhubFailures,
 } from "../_shared/sentry.ts";
 import { mapFundamentals, RESPONSE_VERSION } from "./mapping.ts";
+import { corsHeaders } from "../_shared/cors.ts";
 
 const FINNHUB_KEY = Deno.env.get("FINNHUB_KEY") ?? "";
 
-// CORS restrito ao domínio de produção — só afeta chamadas feitas a partir
-// de um browser (a build Web em https://deskmint.app). Não afeta o app
-// nativo (iOS/Android): CORS é uma restrição do browser, não do servidor,
-// por isso pedidos nativos continuam a funcionar independentemente deste
-// valor. Nota: correr `expo start --web` localmente contra esta função em
-// produção vai falhar por CORS (origem localhost) — usar o emulador Supabase
-// local para testar a função nesse cenário.
-const ALLOWED_ORIGIN = "https://deskmint.app";
-const CORS = {
-  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// CORS: deskmint.app e www.deskmint.app (ver _shared/cors.ts). Os cabeçalhos
+// dependem da Origin do pedido, por isso são postos no Deno.serve.
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -34,13 +25,20 @@ const ENDPOINT_NAME  = "stock-fundamentals";
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, ...SECURITY_HEADERS, "Content-Type": "application/json" },
+    headers: { ...SECURITY_HEADERS, "Content-Type": "application/json" },
   });
 }
 
+// Todas as respostas, incluindo as de erro, levam os cabeçalhos de CORS.
 Deno.serve(async (req) => {
+  const res = await handle(req);
+  for (const [k, v] of Object.entries(corsHeaders(req))) res.headers.set(k, v);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: { ...CORS, ...SECURITY_HEADERS } });
+    return new Response("ok", { headers: SECURITY_HEADERS });
   }
 
   const supabase = createClient(
@@ -168,4 +166,4 @@ Deno.serve(async (req) => {
     console.error("stock-fundamentals error:", err);
     return jsonResponse({ error: "Internal error" }, 500);
   }
-});
+}
