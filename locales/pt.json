@@ -42,7 +42,7 @@
     "settingsDesc": "Perfil, língua, moeda e conta"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Início",
     "netWorth": "Património Líquido",
     "noConnection": "Não foi possível carregar os teus dados financeiros",
     "checkConnection": "Verifica a tua ligação à internet e tenta novamente.",
@@ -385,5 +385,14 @@
         "subOther": "{{count}} indicadores críticos — analisa com cuidado"
       }
     }
+  },
+  "countries": {
+    "PT": "Portugal",
+    "ES": "Espanha",
+    "GB": "Reino Unido",
+    "US": "Estados Unidos",
+    "CH": "Suíça",
+    "AO": "Angola",
+    "BR": "Brasil"
   }
 }

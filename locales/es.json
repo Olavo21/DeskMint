@@ -42,7 +42,7 @@
     "settingsDesc": "Perfil, idioma, moneda y cuenta"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Inicio",
     "netWorth": "Patrimonio Neto",
     "noConnection": "No se pudieron cargar tus datos financieros",
     "checkConnection": "Verifica tu conexión a internet e inténtalo de nuevo.",
@@ -385,5 +385,14 @@
         "subOther": "{{count}} indicadores críticos — analízalo con cuidado"
       }
     }
+  },
+  "countries": {
+    "PT": "Portugal",
+    "ES": "España",
+    "GB": "Reino Unido",
+    "US": "Estados Unidos",
+    "CH": "Suiza",
+    "AO": "Angola",
+    "BR": "Brasil"
   }
 }

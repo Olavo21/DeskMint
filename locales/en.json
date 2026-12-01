@@ -42,7 +42,7 @@
     "settingsDesc": "Profile, language, currency and account"
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Home",
     "netWorth": "Net Worth",
     "noConnection": "Could not load your financial data",
     "checkConnection": "Check your internet connection and try again.",
@@ -385,5 +385,14 @@
         "subOther": "{{count}} critical indicators — review carefully"
       }
     }
+  },
+  "countries": {
+    "PT": "Portugal",
+    "ES": "Spain",
+    "GB": "United Kingdom",
+    "US": "United States",
+    "CH": "Switzerland",
+    "AO": "Angola",
+    "BR": "Brazil"
   }
 }

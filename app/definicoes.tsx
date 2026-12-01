@@ -49,14 +49,15 @@ const LANGUAGES = [
   { code: 'es' as const, label: 'Español',   flag: '🇪🇸' },
 ]
 
+// O nome vem de countries.<código> nos locales; a bandeira fica aqui.
 const COUNTRIES = [
-  { code: 'PT', label: 'Portugal 🇵🇹' },
-  { code: 'ES', label: 'España 🇪🇸' },
-  { code: 'GB', label: 'United Kingdom 🇬🇧' },
-  { code: 'US', label: 'United States 🇺🇸' },
-  { code: 'CH', label: 'Switzerland 🇨🇭' },
-  { code: 'AO', label: 'Angola 🇦🇴' },
-  { code: 'BR', label: 'Brasil 🇧🇷' },
+  { code: 'PT', flag: '🇵🇹' },
+  { code: 'ES', flag: '🇪🇸' },
+  { code: 'GB', flag: '🇬🇧' },
+  { code: 'US', flag: '🇺🇸' },
+  { code: 'CH', flag: '🇨🇭' },
+  { code: 'AO', flag: '🇦🇴' },
+  { code: 'BR', flag: '🇧🇷' },
 ]
 
 const COUNTRY_KEY = '@deskmint_user_country'
@@ -447,7 +448,7 @@ export default function DefinicoesScreen() {
           </View>
 
           {/* País */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>País de Residência</Text>
+          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>{t('settings.country')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {COUNTRIES.map((c) => {
               const active = country === c.code
@@ -464,7 +465,7 @@ export default function DefinicoesScreen() {
                   }}
                 >
                   <Text style={{ color: active ? '#8b5cf6' : '#64748b', fontSize: 12, fontWeight: active ? '700' : '500' }}>
-                    {c.label}
+                    {t(`countries.${c.code}`)} {c.flag}
                   </Text>
                 </TouchableOpacity>
               )

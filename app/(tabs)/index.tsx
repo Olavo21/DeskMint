@@ -600,7 +600,7 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header showSignOut />
+      <Header />
       <ScrollView
         className="flex-1 px-4"
         showsVerticalScrollIndicator={false}

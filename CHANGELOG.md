@@ -5,12 +5,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [1.8.0 (24)] — 2026-12-01
+## [Próximo build] — por publicar
+
+Correções vistas no telemóvel com a 1.8.0 (23).
 
 ### Fixed
 - **Etiqueta "Investimentos" cortada na barra inferior** (aparecia
   "Investimen…" no build 23). A barra passa a dizer **Investir** (en: Invest,
   es: Invertir); o título do ecrã continua "Investimentos".
+- **Moeda CHF aparecia como "CHF CHF"** no seletor das Definições: o símbolo
+  passa a "Fr".
+- **Nomes dos países nas Definições** vêm das traduções (pt/en/es) em vez de
+  fixos em inglês ("United Kingdom", "Switzerland"…), tal como o título
+  "País de Residência".
+- **Título do Início** deixa de ser "Dashboard" nas três línguas: Início /
+  Home / Inicio.
+
+### Changed
+- **Botão de terminar sessão** sai do cabeçalho do Início. Fica só nas
+  Definições (secção Conta).
 
 ### Security
 - **Chaves rodadas a 1 dez (servidor, sem build):** chave da Finnhub

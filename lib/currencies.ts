@@ -16,7 +16,7 @@ export const CURRENCIES: Record<SupportedCurrency, CurrencyConfig> = {
   EUR: { code: 'EUR', symbol: '€',   label: 'Euro (EUR)',              locale: 'pt-PT' },
   USD: { code: 'USD', symbol: '$',   label: 'US Dollar (USD)',         locale: 'en-US' },
   GBP: { code: 'GBP', symbol: '£',  label: 'British Pound (GBP)',     locale: 'en-GB' },
-  CHF: { code: 'CHF', symbol: 'CHF', label: 'Swiss Franc (CHF)',       locale: 'de-CH' },
+  CHF: { code: 'CHF', symbol: 'Fr',  label: 'Swiss Franc (CHF)',       locale: 'de-CH' },
   AOA: { code: 'AOA', symbol: 'Kz',  label: 'Kwanza Angolano (AOA)',   locale: 'pt-AO' },
 }
 
