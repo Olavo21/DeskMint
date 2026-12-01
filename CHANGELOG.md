@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [Próximo build] — por publicar
+## [1.8.0 (24)] — 2026-12-01
 
 Correções vistas no telemóvel com a 1.8.0 (23).
 
