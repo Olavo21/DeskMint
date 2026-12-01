@@ -75,7 +75,6 @@ Vault do Obsidian dentro do repositório. O Claude Code lê e edita estas notas.
 
 ## Bugs e armadilhas
 Abertos:
-- [[04-Bugs/anthropic-api-key-invalida]]
 - [[04-Bugs/i18n-veredito-semaforos]]
 - [[04-Bugs/expo-public-finnhub-key]]
 - [[04-Bugs/finnhub-plano-gratis-limites]]
@@ -86,6 +85,7 @@ Abertos:
 - [[04-Bugs/eas-build-exit-127]]
 
 Resolvidos, mas armadilhas para código novo:
+- [[04-Bugs/anthropic-api-key-invalida]]
 - [[04-Bugs/stock-fundamentals-cacheia-null]]
 - [[04-Bugs/fundamentals-chaves-finnhub-erradas]]
 - [[04-Bugs/sufixo-us-finnhub]]

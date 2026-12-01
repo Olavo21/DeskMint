@@ -81,7 +81,7 @@ Decisão e porquê da ordem: [[03-Decisoes/finnhub-proxy-pendente]]. Problema qu
 - [ ] "Sem cobertura" (ex.: `VWCE.DE`) não gera evento no Sentry
 - [ ] Cache verificada: duas aberturas seguidas do ticker bar = uma ida à Finnhub
 - [ ] Receita/Emp. com "$" no `FundamentalsModal` (código feito em `bf76e41`, falta ver no ecrã)
-- [x] Chave regenerada (1 dez 2026, antes da adoção completa — decisão de 30 nov, por a chave ter estado pública no site e nos APKs). `market-data` e `stock-fundamentals` testadas com a nova. O `investment-chat` não deu para testar: a chave da Anthropic está recusada ([[04-Bugs/anthropic-api-key-invalida]])
+- [x] Chave regenerada (1 dez 2026, antes da adoção completa — decisão de 30 nov, por a chave ter estado pública no site e nos APKs). `market-data` e `stock-fundamentals` testadas com a nova. `investment-chat` testado a seguir, depois de trocada também a chave da Anthropic ([[04-Bugs/anthropic-api-key-invalida]])
 
 ## Ligações
 - [[03-Decisoes/finnhub-proxy-pendente]]

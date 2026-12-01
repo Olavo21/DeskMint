@@ -1090,7 +1090,11 @@ verificação possível hoje é negativa: o deploy não partiu nada. **Quando
 a flag for ligada num build, o primeiro uso do Assistente tem de ser
 seguido de um `SELECT` a `dm_agent_usage` e `dm_rate_limits`, filtrado
 pelo utilizador, a confirmar uma linha nova em cada.** É a única prova de
-que o `await` está mesmo a escrever.
+que o `await` está mesmo a escrever. **Confirmado a 1 dez 2026** com o
+`tester@` (POST direto à função): uma linha em `dm_agent_usage` e outra em
+`dm_rate_limits`, com o mesmo instante. Também prova que a migração de 30 nov
+(sem INSERT de utilizadores em `dm_agent_usage`) não afeta a função, que
+escreve com `service_role`.
 
 **Pesquisa feita a 3 out 2026**, com o compilador de TypeScript e não com
 grep, porque as cadeias ocupam várias linhas: **61 escritas** (`insert`/
