@@ -5,9 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [Próximo build] — por publicar
+## [1.8.0 (24)] — 2026-12-01
+
+### Fixed
+- **Etiqueta "Investimentos" cortada na barra inferior** (aparecia
+  "Investimen…" no build 23). A barra passa a dizer **Investir** (en: Invest,
+  es: Invertir); o título do ecrã continua "Investimentos".
 
 ### Security
+- **Chaves rodadas a 1 dez (servidor, sem build):** chave da Finnhub
+  regenerada (a antiga, que esteve em APKs e no site, já é recusada) e
+  `EXPO_PUBLIC_FINNHUB_KEY` apagada do EAS. Chave da Anthropic do
+  `investment-chat` trocada (a anterior estava revogada).
 - **Founder só por atribuição manual** (base de dados, aplicado a 30 nov, depois
   do build 23; não precisa de build): retirado o trigger que dava Founder
   automaticamente a contas novas até 10. A versão web é pública, por isso

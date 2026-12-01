@@ -81,6 +81,8 @@ export default function TabsLayout() {
           name="investimentos"
           options={{
             title: t('navigation.investments'),
+            // "Investimentos" não cabe na barra a 11px (visto no build 23).
+            tabBarLabel: t('navigation.investmentsTab'),
             tabBarIcon: ({ color }) => <Ionicons name="trending-up-outline" size={22} color={color} />,
           }}
         />
