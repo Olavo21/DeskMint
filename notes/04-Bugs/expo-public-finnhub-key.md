@@ -13,4 +13,4 @@ criado: 2026-09-18
 
 **Também no site (confirmado a 22 nov 2026):** o bundle servido por `www.deskmint.app` (Vercel) tem a chave 3 vezes. Basta abrir o site e ver o JS: não é preciso descompilar nada. Sai quando o Vercel publicar o código sem a chave (commit `dd48fc5` em diante). A chave antiga continua válida até ao Regenerate.
 
-**1 dez 2026:** chave regenerada e secret `FINNHUB_KEY` atualizado; nenhuma cópia local da chave antiga. Falta apagar `EXPO_PUBLIC_FINNHUB_KEY` do EAS e do Vercel, e confirmar que a chave antiga deixou de responder. Ver [[02-Features/finnhub-proxy]].
+**1 dez 2026:** chave regenerada e secret `FINNHUB_KEY` atualizado; nenhuma cópia local da chave antiga. Mais tarde no mesmo dia: a chave antiga já dá "Invalid API key" e a variável saiu do EAS. Falta apagar `EXPO_PUBLIC_FINNHUB_KEY` do Vercel (não tem efeito: o código já não a lê); depois disso, fechar este bug. Ver [[02-Features/finnhub-proxy]].
