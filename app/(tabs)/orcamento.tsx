@@ -1,4 +1,4 @@
-import Header from '../../components/ui/Header'
+import Header, { HeaderAction } from '../../components/ui/Header'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
   ScrollView, View, Text, ActivityIndicator,
@@ -240,7 +240,7 @@ export default function OrcamentoScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <Header />
+      <Header title={t('navigation.budget')} rightElement={<HeaderAction label={t('budget.new')} onPress={() => setShowModal(true)} />} />
       <NovaDespesaModal visible={showModal} onClose={() => setShowModal(false)} month={REAL_MONTH} year={REAL_YEAR} />
       <NovoBucketModal
         visible={showBucketModal}
@@ -268,19 +268,9 @@ export default function OrcamentoScreen() {
           />
         }
       >
-        {/* Título e nova despesa. O resumo do mês (rendimento, despesas,
-            poupança, disponível) está no Início, no cartão "Este mês". */}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, marginBottom: 18 }}>
-          <Text style={{ fontSize: 24, fontWeight: '700', color: colors.ink, letterSpacing: -0.4 }}>{t('budget.title')}</Text>
-          <TouchableOpacity
-            onPress={() => setShowModal(true)}
-            accessibilityRole="button"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.accent, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 }}
-          >
-            <Ionicons name="add" size={16} color={colors.onBrand} />
-            <Text style={{ color: colors.onBrand, fontSize: 13, fontWeight: '600' }}>{t('budget.new')}</Text>
-          </TouchableOpacity>
-        </View>
+        {/* "Nova" despesa está no cabeçalho. O resumo do mês (rendimento,
+            despesas, poupança, disponível) está no Início, em "Este mês". */}
+        <View style={{ height: 8 }} />
 
         {isLoading ? <ActivityIndicator color={colors.accent} style={{ marginTop: 80 }} /> : (
           <>

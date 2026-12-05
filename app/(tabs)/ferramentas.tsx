@@ -89,16 +89,7 @@ export default function FerramentasScreen() {
     <SafeAreaView className="flex-1 bg-dark-900">
       <Header title={ferramenta?.label ?? 'Ferramentas'} showBack onBack={ativa ? () => setAtiva(null) : undefined} />
 
-      {/* Botão voltar quando está dentro de uma ferramenta */}
-      {ativa && (
-        <TouchableOpacity
-          onPress={() => setAtiva(null)}
-          className="flex-row items-center gap-2 px-4 py-2 border-b border-dark-600"
-        >
-          <Ionicons name="arrow-back-outline" size={16} color="#64748b" />
-          <Text className="text-dark-400 text-sm">{ferramenta?.label}</Text>
-        </TouchableOpacity>
-      )}
+      {/* Dentro de uma ferramenta, a seta do cabeçalho volta à lista. */}
 
       <ScrollView
         className="flex-1"

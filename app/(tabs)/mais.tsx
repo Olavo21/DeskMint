@@ -35,7 +35,7 @@ export default function MaisScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header />
+      <Header title={t('navigation.more')} />
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}

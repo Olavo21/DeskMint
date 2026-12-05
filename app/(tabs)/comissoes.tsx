@@ -1,6 +1,7 @@
 import Header from '../../components/ui/Header'
 import { useState } from 'react'
 import { ScrollView, View, Text, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useCommissions } from '../../hooks/useCommissions'
@@ -253,6 +254,7 @@ function BlocoNotas({
 }
 
 export default function ComissoesScreen() {
+  const { t } = useTranslation()
   const { data, isLoading, updateStatus, remove, totals } = useCommissions()
   const [showModal, setShowModal] = useState(false)
   const [editingCommission, setEditingCommission] = useState<DmCommission | null>(null)
@@ -303,16 +305,12 @@ export default function ComissoesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header showBack />
+      <Header title={t('navigation.commissions')} showBack />
       <NovaComissaoModal visible={showModal} onClose={closeModal} editing={editingCommission} />
 
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
 
-        {/* Título */}
-        <View className="mt-4 mb-5">
-          <Text className="text-dark-400 text-sm">Rastreio</Text>
-          <Text className="text-dark-50 text-2xl font-bold">Comissões</Text>
-        </View>
+        <View className="h-3" />
 
         {/* Totalizadores rápidos */}
         <View className="flex-row gap-2 mb-5">

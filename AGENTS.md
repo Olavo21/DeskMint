@@ -1823,6 +1823,19 @@ caminho) e, aberto por endereço, mostra "Ecrã Fiscal em revisão". Não ligar 
 nenhum perfil do EAS nem no Vercel antes da revisão do contabilista. Os textos
 fiscais do Investir (lotes, alerta da cripto, vista Imposto) continuam visíveis.
 
+**Cabeçalho compacto (passo 6, 5 dez 2026):** `components/ui/Header.tsx` passou a
+claro: seta de voltar, título do ecrã (`title` obrigatório), subtítulo opcional,
+sino. Sem logo, sem "Olá, nome" e sem roda dentada (Definições no "Mais"). A
+ação principal do ecrã vai em `rightElement` com `HeaderAction` (ex.: "Nova" no
+Orçamento, "Novo" nos Créditos); os títulos repetidos dentro dos ecrãs saíram.
+
+**Web local: o Metro não acompanha alterações (5 dez 2026).** Sem `CI=1`, a
+primeira alteração a um ficheiro rebenta o Metro (`Cannot read properties of
+undefined (reading 'addedFiles')` em `DependencyGraph._onHasteChange`, vindo do
+observador do Tailwind do NativeWind); com `CI=1` não há observação e o servidor
+continua a servir o código antigo. Depois de mudar código: parar o servidor e
+voltar a arrancar com `CI=1 npx expo start --web --clear`.
+
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).
 

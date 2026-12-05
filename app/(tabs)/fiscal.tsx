@@ -142,7 +142,7 @@ function FiscalContent() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header showBack />
+      <Header title="Fiscal" showBack />
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
 
         {/* Header */}

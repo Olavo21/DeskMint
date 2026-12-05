@@ -1,6 +1,7 @@
 import Header from '../../components/ui/Header'
 import { useState } from 'react'
 import { ScrollView, View, Text, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useMonthlyReport, useAllTimeReport } from '../../hooks/useReports'
@@ -266,6 +267,7 @@ function DesdeSempreTab() {
 
 // ─── ECRÃ PRINCIPAL ──────────────────────────────────────────────────────────
 export default function RelatoriosScreen() {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('mensal')
 
   const tabs: { key: Tab; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -275,9 +277,8 @@ export default function RelatoriosScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header showBack />
-      <View className="px-4 pt-4 pb-2">
-        <Text className="text-dark-50 text-2xl font-bold mb-4">Relatórios</Text>
+      <Header title={t('navigation.reports')} showBack />
+      <View className="px-4 pt-2 pb-2">
         <View className="flex-row bg-dark-800 border border-dark-600 rounded-xl p-1 mb-1">
           {tabs.map((t) => (
             <TouchableOpacity

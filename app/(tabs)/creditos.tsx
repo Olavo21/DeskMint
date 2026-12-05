@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ScrollView, View, Text, ActivityIndicator, TouchableOpacity, RefreshControl, Alert } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useQueryClient } from '@tanstack/react-query'
-import Header from '../../components/ui/Header'
+import Header, { HeaderAction } from '../../components/ui/Header'
 import { useCredits } from '../../hooks/useCredits'
 import { useIncome } from '../../hooks/useIncome'
 import { useSubscription } from '../../hooks/useSubscription'
@@ -14,6 +15,7 @@ import NovoCreditoModal from '../../components/creditos/NovoCreditoModal'
 import type { DmCredit } from '../../types/database'
 
 export default function CreditosScreen() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const { selectedMonth: MONTH, selectedYear: YEAR } = useDashboardStore()
   const { data: credits = [], isLoading, isFetching, remove } = useCredits()
@@ -50,7 +52,7 @@ export default function CreditosScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-900">
-      <Header showBack />
+      <Header title={t('navigation.credits')} showBack rightElement={<HeaderAction label="Novo" icon={canAddMoreCredits ? 'add' : 'lock-closed'} disabled={!canAddMoreCredits} onPress={handleNew} />} />
       <NovoCreditoModal visible={showModal} onClose={() => setShowModal(false)} credit={editing} />
       <ScrollView
         className="flex-1 px-4"
@@ -63,20 +65,7 @@ export default function CreditosScreen() {
           />
         }
       >
-        <View className="mt-4 mb-6 flex-row justify-between items-center">
-          <View>
-            <Text className="text-dark-400 text-sm">Passivos</Text>
-            <Text className="text-dark-50 text-2xl font-bold">Créditos</Text>
-          </View>
-          <TouchableOpacity
-            className="bg-mint-600 rounded-xl px-3 py-2 flex-row items-center gap-1"
-            style={{ opacity: canAddMoreCredits ? 1 : 0.5 }}
-            onPress={handleNew}
-          >
-            <Ionicons name={canAddMoreCredits ? 'add' : 'lock-closed'} size={16} color="white" />
-            <Text className="text-dark-50 font-medium text-xs">Novo</Text>
-          </TouchableOpacity>
-        </View>
+        <View className="h-3" />
 
         {isLoading ? (
           <ActivityIndicator color="#14b8a6" className="mt-20" />

@@ -18,7 +18,7 @@ export default function AssistenteScreen() {
   if (!ASSISTANT_CHAT_ENABLED) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
-        <Header />
+        <Header title={t('navigation.assistant')} />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 }}>
           <Text style={{ fontSize: 15, color: colors.inkSoft, textAlign: 'center' }}>{t('assistant.unavailable')}</Text>
           <TouchableOpacity
@@ -35,7 +35,7 @@ export default function AssistenteScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <Header />
+      <Header title={t('navigation.assistant')} />
       <InvestmentChatSheet inline visible onClose={() => {}} />
     </SafeAreaView>
   )
