@@ -1832,9 +1832,16 @@ Orçamento, "Novo" nos Créditos); os títulos repetidos dentro dos ecrãs saír
 **Web local: o Metro não acompanha alterações (5 dez 2026).** Sem `CI=1`, a
 primeira alteração a um ficheiro rebenta o Metro (`Cannot read properties of
 undefined (reading 'addedFiles')` em `DependencyGraph._onHasteChange`, vindo do
-observador do Tailwind do NativeWind); com `CI=1` não há observação e o servidor
-continua a servir o código antigo. Depois de mudar código: parar o servidor e
-voltar a arrancar com `CI=1 npx expo start --web --clear`.
+observador do Tailwind do NativeWind). Com `CI=1` também acontece (às vezes
+rebenta, às vezes continua a servir o código antigo). Depois de mudar código:
+parar o servidor (porta 8081) e voltar a arrancar com
+`CI=1 npx expo start --web --clear`. Não confiar numa captura sem reiniciar.
+
+**Comissões (passo 8, 5 dez 2026):** ecrã, calendário e modal sem cores hex. Tokens
+novos `warningSoft`, `wantsSoft`, `dangerSoft` (e as classes `bg-warning-soft`,
+`bg-wants-soft`, `bg-danger-soft`, `text-danger-text`). Nos blocos, o texto usa
+`textColor` (o âmbar sobre fundo claro não se lia). O botão flutuante "Nova"
+passou para o cabeçalho.
 
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).

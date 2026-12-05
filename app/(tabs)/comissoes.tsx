@@ -109,7 +109,7 @@ function CommissionCard({
           </View>
         </View>
         <View className="items-end gap-1.5">
-          <Text className="font-bold text-base" style={{ color: bloco.color }}>
+          <Text className="font-bold text-base" style={{ color: bloco.textColor }}>
             {fmt(c.amount)}
           </Text>
           <View className="flex-row items-center">
@@ -161,8 +161,8 @@ function CommissionCard({
               {isUpdating
                 ? <ActivityIndicator size="small" color={bloco.color} />
                 : <>
-                    <Ionicons name="arrow-forward-outline" size={12} color={bloco.color} />
-                    <Text className="text-xs font-semibold" style={{ color: bloco.color }}>
+                    <Ionicons name="arrow-forward-outline" size={12} color={bloco.textColor} />
+                    <Text className="text-xs font-semibold" style={{ color: bloco.textColor }}>
                       {bloco.nextLabel}
                     </Text>
                   </>
@@ -221,7 +221,7 @@ function BlocoNotas({
           </View>
         </View>
         <View className="items-end">
-          <Text className="font-bold text-base" style={{ color: bloco.color }}>{fmt(total)}</Text>
+          <Text className="font-bold text-base" style={{ color: bloco.textColor }}>{fmt(total)}</Text>
           <View className="flex-row items-center gap-1">
             <Text className="text-xs" style={{ color: colors.muted }}>{commissions.length} item(s)</Text>
             <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={12} color={colors.muted} />
