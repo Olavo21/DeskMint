@@ -1,3 +1,5 @@
+import { sectorColors } from './theme'
+
 export type Sector =
   | 'Tecnologia'
   | 'Diversificado'
@@ -10,17 +12,18 @@ export type Sector =
   | 'Imobiliário'
   | 'Outros'
 
+// Cores em theme/tokens.js (sectorColors).
 export const SECTOR_COLORS: Record<Sector, string> = {
-  Tecnologia:   '#6366f1',
-  Diversificado:'#14b8a6',
-  Criptoativos: '#f97316',
-  Saúde:        '#10b981',
-  Financeiro:   '#3b82f6',
-  Energia:      '#f59e0b',
-  Industrial:   '#8b5cf6',
-  Consumo:      '#ec4899',
-  Imobiliário:  '#84cc16',
-  Outros:       '#64748b',
+  Tecnologia:    sectorColors.tech,
+  Diversificado: sectorColors.diversified,
+  Criptoativos:  sectorColors.crypto,
+  Saúde:         sectorColors.health,
+  Financeiro:    sectorColors.finance,
+  Energia:       sectorColors.energy,
+  Industrial:    sectorColors.industrial,
+  Consumo:       sectorColors.consumer,
+  Imobiliário:   sectorColors.realEstate,
+  Outros:        sectorColors.other,
 }
 
 // ETFs globais / diversificados — mercado amplo

@@ -25,9 +25,32 @@ test('custo pelos lotes quando cobrem as unidades todas', () => {
   assert.deepEqual(costBasis(a, lots), { cost: 530, source: 'lots' })
 })
 
-test('lotes que cobrem só parte da posição → capital investido', () => {
+test('lotes que cobrem só parte da posição → custo desconhecido, nunca 0%', () => {
   const a = asset({ id: 'a', units: 10, capital_invested: 999 })
-  assert.deepEqual(costBasis(a, [{ asset_id: 'a', quantity: 5, unit_price: 100 }]), { cost: 999, source: 'capital' })
+  assert.deepEqual(costBasis(a, [{ asset_id: 'a', quantity: 5, unit_price: 100 }]), { cost: null, source: 'partial' })
+  const s = buildPortfolioGroups([asset({ id: 'a', units: 10, current_value: 999, capital_invested: 999 })], [{ asset_id: 'a', quantity: 5, unit_price: 100 }])
+  const it = s.groups[0].items[0]
+  assert.equal(it.result, null)
+  assert.equal(it.resultPct, null)
+  assert.equal(s.groups[0].result, null)
+  assert.equal(s.result, null)
+  assert.equal(s.partial, true)
+})
+
+test('grupo com uma posição sem custo: resultado só das conhecidas e marcado parcial', () => {
+  const s = buildPortfolioGroups([
+    asset({ id: 'nvda', asset_type: 'STOCK', current_value: 300, capital_invested: 200 }),
+    asset({ id: 'aapl', asset_type: 'STOCK', units: 10, current_value: 180, capital_invested: 180 }),
+    asset({ id: 'vwce', current_value: 100, capital_invested: 100 }),
+  ], [{ asset_id: 'aapl', quantity: 5, unit_price: 150 }])
+  const ind = s.groups.find((g) => g.key === 'individual')!
+  assert.equal(ind.partial, true)
+  assert.equal(ind.result, 100)
+  assert.equal(ind.resultPct, 0.5)
+  assert.equal(s.groups.find((g) => g.key === 'core')!.partial, false)
+  assert.equal(s.partial, true)
+  assert.equal(s.result, 100)
+  assert.equal(s.cost, 300)
 })
 
 test('sem lotes → capital investido; lotes de outro ativo não contam', () => {

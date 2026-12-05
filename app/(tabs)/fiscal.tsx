@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import SimuladorMaisValias from '../../components/fiscal/SimuladorMaisValias'
 import { colors } from '../../lib/theme'
+import { FISCAL_SCREEN_ENABLED } from '../../lib/config'
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 // "isento" só para o que está mesmo fora de imposto (cripto ≥ 365 dias).
@@ -108,6 +109,21 @@ const fmtCalc = (v: number) =>
 
 // ─── ECRÃ PRINCIPAL ──────────────────────────────────────────────────────────
 export default function FiscalScreen() {
+  return FISCAL_SCREEN_ENABLED ? <FiscalContent /> : <FiscalUnderReview />
+}
+
+// Com a flag desligada, quem chegar aqui por endereço vê só isto.
+function FiscalUnderReview() {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 10 }}>
+      <Ionicons name="receipt-outline" size={40} color={colors.subtle} />
+      <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '600', textAlign: 'center' }}>Ecrã Fiscal em revisão</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>Volta quando o texto estiver revisto por um contabilista.</Text>
+    </SafeAreaView>
+  )
+}
+
+function FiscalContent() {
   // Ano de entrega do IRS: declara-se em AAAA os rendimentos de AAAA−1.
   const anoEntrega = new Date().getFullYear()
   const [tipoAtivo, setTipoAtivo] = useState<TipoAtivo>('etf')

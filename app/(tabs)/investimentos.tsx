@@ -89,7 +89,7 @@ export default function InvestimentosScreen() {
       value: s.value,
       color: shadeColor(s.group, s.shade),
       label: s.label,
-      pl: s.result,
+      pl: s.result ?? undefined,
     })),
     [summary],
   )
@@ -208,7 +208,9 @@ export default function InvestimentosScreen() {
 function useResultText() {
   const fmt = useFmt()
   const pct = usePct()
-  return (result: number, resultPct: number | null, withAmount = true) => {
+  // result null = custo desconhecido (lotes parciais): "—", nunca 0,0%.
+  return (result: number | null, resultPct: number | null, withAmount = true) => {
+    if (result === null) return { text: '—', color: colors.muted }
     const abs = Math.abs(result)
     const zero = abs < 0.5
     const sign = zero ? '' : result > 0 ? '+' : '−'
@@ -230,6 +232,7 @@ function DonutCard({ summary, slices, size, thickness }: {
   const fmt = useFmt()
   const pct = usePct()
   const res = useResultText()(summary.result, summary.resultPct)
+  const centerNote = summary.result === null ? t('investments.missingLots') : summary.partial ? t('investments.partialResult') : null
   return (
     <View style={{ ...CARD, padding: 20, alignItems: 'center', gap: 16 }}>
       <DonutChart
@@ -237,12 +240,13 @@ function DonutCard({ summary, slices, size, thickness }: {
         size={size}
         thickness={thickness}
         center={
-          <View style={{ alignItems: 'center', gap: 2 }}>
+          <View style={{ alignItems: 'center', gap: 2, maxWidth: size - 2 * thickness - 20 }}>
             <Text style={{ color: colors.muted, fontSize: 12 }}>{t('investments.total')}</Text>
             <Text style={{ color: colors.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }} numberOfLines={1} adjustsFontSizeToFit>
               {fmt(summary.total)}
             </Text>
             <Text style={{ color: res.color, fontSize: 12, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>{res.text}</Text>
+            {centerNote && <Text style={{ color: colors.muted, fontSize: 11, textAlign: 'center' }} numberOfLines={2}>{centerNote}</Text>}
           </View>
         }
       />
@@ -278,7 +282,10 @@ function GroupedList({ summary, onEdit, onAnalysis }: {
               <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' }}>
                 {t(GROUP_LABEL_KEY[g.key])} · {pct(g.weight)}
               </Text>
-              <Text style={{ color: gr.color, fontSize: 12, fontWeight: '600' }}>{gr.text}</Text>
+              <Text style={{ color: gr.color, fontSize: 12, fontWeight: '600' }}>
+                {gr.text}
+                {g.partial && g.result !== null && <Text style={{ color: colors.muted, fontWeight: '400' }}> · {t('investments.partialShort')}</Text>}
+              </Text>
             </View>
             {g.items.map((it) => {
               const r = result(it.result, it.resultPct, false)
@@ -290,6 +297,9 @@ function GroupedList({ summary, onEdit, onAnalysis }: {
                     <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
                       {t('investments.ofPortfolio', { pct: pct(it.weight) })}
                     </Text>
+                    {it.costSource === 'partial' && (
+                      <Text style={{ color: colors.muted, fontSize: 11, fontStyle: 'italic' }} numberOfLines={1}>{t('investments.missingLots')}</Text>
+                    )}
                   </View>
                   <View style={{ alignItems: 'flex-end', gap: 2 }}>
                     <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '600' }}>{fmt(it.value)}</Text>

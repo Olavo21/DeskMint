@@ -1802,8 +1802,26 @@ agrupada com peso e resultado por grupo e por posição. **Resultado = valor −
 custo**; o custo vem dos lotes (`useAllPortfolioLots`) quando a soma das
 quantidades bate com as unidades do ativo, senão do `capital_invested`.
 **Saíram as abas Ativos/Tipo/Setor**: os grupos substituem o "Tipo", e a vista
-por setor deixou de existir neste ecrã. Token novo `scrim` (fundo atrás das
+por setor voltou como vista "Setores" da Análise do portfólio (cores em
+`sectorColors` de `theme/tokens.js`). Token novo `scrim` (fundo atrás das
 folhas). Testes: `lib/portfolioGroups.test.ts`.
+
+**Resultado desconhecido não é zero (5 dez 2026).** Lotes que cobrem só parte
+de uma posição → custo `null` (fonte `partial`): a posição mostra "—" e "Faltam
+lotes para calcular", nunca 0,0%. O grupo e o total somam só as posições com
+custo conhecido e dizem "parcial" / "Resultado parcial". Sem lotes nenhuns usa-se
+o capital investido. Por alinhar: as vistas da Análise do portfólio (Total, Tops,
+Imposto) ainda usam o capital investido de todas as posições.
+
+**Interruptores:** usar sempre `components/ui/ThemedSwitch.tsx`. O React Native
+Web pinta a bolinha ligada com `activeThumbColor` (verde-azulado próprio) e
+ignora o `thumbColor` nesse estado.
+
+**Ecrã Fiscal escondido:** `FISCAL_SCREEN_ENABLED` (`EXPO_PUBLIC_ENABLE_FISCAL`)
+em `lib/config.ts`, desligado por omissão. Tira a entrada do "Mais" (único
+caminho) e, aberto por endereço, mostra "Ecrã Fiscal em revisão". Não ligar em
+nenhum perfil do EAS nem no Vercel antes da revisão do contabilista. Os textos
+fiscais do Investir (lotes, alerta da cripto, vista Imposto) continuam visíveis.
 
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).

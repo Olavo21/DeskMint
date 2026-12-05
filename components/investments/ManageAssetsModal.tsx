@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import {
   Modal, View, Text, TouchableOpacity,
-  ScrollView, TextInput, ActivityIndicator, Switch,
+  ScrollView, TextInput, ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { usePortfolio } from '../../hooks/usePortfolio'
 import { getColor } from '../../lib/portfolioColors'
 import TickerLogo from '../ui/TickerLogo'
+import ThemedSwitch from '../ui/ThemedSwitch'
 import { useFmt } from '../../utils/format'
 import { colors } from '../../lib/theme'
 import { useTranslation } from 'react-i18next'
@@ -133,11 +134,9 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
                 <Text style={{ fontSize: 14, fontWeight: '500', color: colors.ink }}>{t('investments.satellite')}</Text>
                 <Text style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{t('investments.satelliteHint')}</Text>
               </View>
-              <Switch
+              <ThemedSwitch
                 value={editState.isSatellite}
                 onValueChange={(v) => setEditState((prev) => prev ? { ...prev, isSatellite: v } : prev)}
-                trackColor={{ false: colors.neutralBar, true: colors.accent }}
-                thumbColor={colors.surface}
                 accessibilityLabel={t('investments.satellite')}
               />
             </View>

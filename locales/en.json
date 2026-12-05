@@ -192,7 +192,10 @@
     "addNewAssetDesc": "ETF, stock, crypto or bond, by hand",
     "addImportXtb": "Import from XTB",
     "addImportXtbDesc": "From the XTB positions file",
-    "addBrokersDesc": "Connect Trading 212 or another broker"
+    "addBrokersDesc": "Connect Trading 212 or another broker",
+    "missingLots": "Missing lots to calculate",
+    "partialResult": "Partial result",
+    "partialShort": "partial"
   },
   "assistant": {
     "title": "Investment Assistant",

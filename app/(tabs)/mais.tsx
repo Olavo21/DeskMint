@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import Header from '../../components/ui/Header'
+import { FISCAL_SCREEN_ENABLED } from '../../lib/config'
 
 // Hub dos ecrãs que saíram da barra inferior. Créditos, Comissões, Relatórios,
 // Fiscal e Ferramentas continuam a ser separadores (escondidos, href: null),
@@ -17,7 +18,7 @@ type Entry = {
   color: string
 }
 
-const ENTRIES: Entry[] = [
+const ALL_ENTRIES: Entry[] = [
   { key: 'creditos',    route: '/(tabs)/creditos',    icon: 'card-outline',             titleKey: 'navigation.credits',     descKey: 'more.creditsDesc',     color: '#0ea5e9' },
   { key: 'comissoes',   route: '/(tabs)/comissoes',   icon: 'checkmark-circle-outline', titleKey: 'navigation.commissions', descKey: 'more.commissionsDesc', color: '#14b8a6' },
   { key: 'relatorios',  route: '/(tabs)/relatorios',  icon: 'bar-chart-outline',        titleKey: 'navigation.reports',     descKey: 'more.reportsDesc',     color: '#6366f1' },
@@ -25,6 +26,9 @@ const ENTRIES: Entry[] = [
   { key: 'ferramentas', route: '/(tabs)/ferramentas', icon: 'construct-outline',        titleKey: 'navigation.tools',       descKey: 'more.toolsDesc',       color: '#8b5cf6' },
   { key: 'definicoes',  route: '/definicoes',         icon: 'settings-outline',         titleKey: 'navigation.settings',    descKey: 'more.settingsDesc',    color: '#64748b' },
 ]
+
+// O Fiscal só aparece com a flag (ver lib/config.ts): texto por rever.
+const ENTRIES = ALL_ENTRIES.filter((e) => e.key !== 'fiscal' || FISCAL_SCREEN_ENABLED)
 
 export default function MaisScreen() {
   const { t } = useTranslation()

@@ -192,7 +192,10 @@
     "addNewAssetDesc": "ETF, acción, cripto o bono, a mano",
     "addImportXtb": "Importar de XTB",
     "addImportXtbDesc": "Desde el archivo de posiciones de XTB",
-    "addBrokersDesc": "Conectar Trading 212 u otro bróker"
+    "addBrokersDesc": "Conectar Trading 212 u otro bróker",
+    "missingLots": "Faltan lotes para calcular",
+    "partialResult": "Resultado parcial",
+    "partialShort": "parcial"
   },
   "assistant": {
     "title": "Asistente de Inversiones",

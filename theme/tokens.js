@@ -57,4 +57,20 @@ const groupShades = {
   other:      ['#64748B', '#94A3B8', '#CBD5E1', '#E2E8F0'], // Outros (cinzentos)
 }
 
-module.exports = { colors, groupShades }
+// Setores da vista "Setores" (Análise do portfólio, Investir). Nomes dos
+// setores: lib/assetSectors.ts.
+/** @type {import('./tokens').SectorColors} */
+const sectorColors = {
+  tech:        '#6366F1',
+  diversified: '#14B8A6',
+  crypto:      '#F97316',
+  health:      '#10B981',
+  finance:     '#3B82F6',
+  energy:      '#F59E0B',
+  industrial:  '#8B5CF6',
+  consumer:    '#EC4899',
+  realEstate:  '#84CC16',
+  other:       '#64748B',
+}
+
+module.exports = { colors, groupShades, sectorColors }

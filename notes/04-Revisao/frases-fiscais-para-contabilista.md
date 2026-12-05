@@ -29,7 +29,16 @@ Todos os ecrãs fiscais terminam com: *"Informação geral, não substitui um co
 5. **Contagem de prazos:** a app conta os 365 dias a partir da data de compra de cada lote e os
    anos pelo aniversário dessa data (29 de fevereiro passa a 1 de março). Está correto?
 
-## 1. Lotes de um ativo (Investir → ativo → Lotes)
+## O que os testadores veem (5 dez 2026)
+
+O ecrã Fiscal (secções 3 e 4) está escondido atrás de uma flag
+(`FISCAL_SCREEN_ENABLED`, em `lib/config.ts`) até esta revisão: sem ela não há
+entrada no "Mais", e aberto por endereço mostra só "Ecrã Fiscal em revisão".
+**Continuam visíveis aos testadores**, porque estão no Investir e não no Fiscal:
+a secção 1 (lotes), a 2 (notificação da cripto) e a 5 (vista Imposto). São
+estas as mais urgentes de rever.
+
+## 1. Lotes de um ativo (Investir → Análise detalhada → ativo → Lotes)
 
 Cada compra (lote) mostra uma etiqueta conforme o tipo de ativo:
 
@@ -46,6 +55,7 @@ Cada compra (lote) mostra uma etiqueta conforme o tipo de ativo:
 
 Resumo no topo: "Isentos x/y" (cripto) ou "Com exclusão parcial x/y" (ações e ETF).
 Botão de registo de compra (ações): "Regista o lote para controlo fiscal (dias e anos de detenção)".
+Rodapé da lista de lotes: "Informação geral, não substitui um contabilista."
 
 ## 2. Notificação automática (só cripto)
 

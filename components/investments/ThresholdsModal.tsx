@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Modal, View, Text, TouchableOpacity, ScrollView,
-  TextInput, Switch, Alert, ActivityIndicator,
+  TextInput, Alert, ActivityIndicator,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import {
@@ -10,6 +10,7 @@ import {
 } from '../../hooks/useThresholdAlerts'
 import type { DmPortfolioAsset } from '../../types/database'
 import type { LookThroughEntry } from '../../hooks/useEtfComposition'
+import ThemedSwitch from '../ui/ThemedSwitch'
 
 type Props = {
   visible: boolean
@@ -317,10 +318,8 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
                 {ticker.length > 0 && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
                     <Text style={{ color: '#94a3b8', fontSize: 12 }}>Incluir via ETFs (look-through)</Text>
-                    <Switch
+                    <ThemedSwitch
                       value={useLookThrough} onValueChange={setUseLookThrough}
-                      trackColor={{ false: '#334155', true: '#14b8a6' }}
-                      thumbColor="#f8faf9"
                     />
                   </View>
                 )}

@@ -12,10 +12,11 @@ import { useFmt, formatPercent } from '../../utils/format'
 import { colors } from '../../lib/theme'
 import i18n from '../../lib/i18n'
 import { RATE_BY_INVESTOR_TYPE } from '../../lib/projection'
+import { getSector, SECTOR_COLORS, type Sector } from '../../lib/assetSectors'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-type CardKey = 'total' | 'tops' | 'allocation' | 'projection' | 'tax' | 'goal'
+type CardKey = 'total' | 'tops' | 'allocation' | 'sectors' | 'projection' | 'tax' | 'goal'
 
 type Asset = {
   id: string; name: string; ticker: string; asset_type: string
@@ -29,6 +30,7 @@ const CARDS: { key: CardKey; icon: string; label: string }[] = [
   { key: 'total',      icon: 'wallet-outline',      label: 'Total'     },
   { key: 'tops',       icon: 'trending-up-outline',  label: 'Tops'      },
   { key: 'allocation', icon: 'pie-chart-outline',    label: 'Alocação'  },
+  { key: 'sectors',    icon: 'grid-outline',         label: 'Setores'   },
   { key: 'projection', icon: 'rocket-outline',       label: 'Projeção'  },
   { key: 'tax',        icon: 'receipt-outline',      label: 'Imposto'   },
   { key: 'goal',       icon: 'calculator-outline',   label: 'Objetivo'  },
@@ -168,6 +170,45 @@ function CardTops({ assets }: { assets: Asset[] }) {
           {flops.map((a, i) => <AssetRow key={a.id} a={a} rank={i + 1} />)}
         </>
       )}
+    </View>
+  )
+}
+
+// ── Card: Sectors ─────────────────────────────────────────────────────────────
+// Vista por setor (era o separador "Setor" do Investir até 5 dez 2026; voltou
+// aqui). O setor sai do ticker (lib/assetSectors.ts): um ETF de mercado amplo
+// conta como "Diversificado", sem decompor o que tem dentro.
+
+function CardSectors({ assets, totalValue }: { assets: Asset[]; totalValue: number }) {
+  const fmt = useFmt()
+  const rows = useMemo(() => {
+    const map = new Map<Sector, number>()
+    for (const a of assets) {
+      const s = getSector(a.ticker, a.asset_type)
+      map.set(s, (map.get(s) ?? 0) + a.current_value)
+    }
+    return [...map.entries()]
+      .map(([sector, valor]) => ({ sector, valor, pct: totalValue > 0 ? valor / totalValue : 0 }))
+      .sort((a, b) => b.valor - a.valor)
+  }, [assets, totalValue])
+  if (assets.length === 0) return <EmptyPortfolio />
+
+  return (
+    <View>
+      {rows.map(({ sector, valor, pct: p }) => (
+        <View key={sector} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line, gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SECTOR_COLORS[sector] }} />
+            <Text style={{ flex: 1, color: colors.ink, fontSize: 14 }}>{sector}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{fmt(valor)}</Text>
+            <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '600', minWidth: 52, textAlign: 'right' }}>{formatPercent(p, i18n.language)}</Text>
+          </View>
+          <View style={{ height: 6, backgroundColor: colors.track, borderRadius: 99, overflow: 'hidden' }}>
+            <View style={{ width: `${p * 100}%`, height: '100%', backgroundColor: SECTOR_COLORS[sector], borderRadius: 99 }} />
+          </View>
+        </View>
+      ))}
+      <InsightBox text={i18n.t('investments.sectorNote')} />
     </View>
   )
 }
@@ -444,6 +485,7 @@ export default function PortfolioInsights() {
       case 'total':      return <CardTotal assets={assets} totalValue={totalValue} totalCapital={totalCapital} totalPL={totalPL} totalPLPct={totalPLPct} />
       case 'tops':       return <CardTops assets={assets} />
       case 'allocation': return <CardAllocation assets={assets} totalValue={totalValue} />
+      case 'sectors':    return <CardSectors assets={assets} totalValue={totalValue} />
       case 'projection': return <CardProjection totalValue={totalValue} monthlyInvest={monthlyInvest} investorType={investorType} />
       case 'tax':        return <CardTax assets={assets} totalValue={totalValue} totalCapital={totalCapital} totalPL={totalPL} />
       case 'goal':       return <CardGoal totalValue={totalValue} investorType={investorType} />

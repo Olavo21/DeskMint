@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react'
 import {
   Modal, View, Text, TextInput, TouchableOpacity,
-  ScrollView, ActivityIndicator, Switch,
+  ScrollView, ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -11,6 +11,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { useTickerSearch } from '../../hooks/useTickerSearch'
 import { RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import { useFmt2 } from '../../utils/format'
+import ThemedSwitch from '../ui/ThemedSwitch'
 
 type AssetType = 'ETF' | 'STOCK' | 'CRYPTO' | 'BOND' | 'OTHER'
 
@@ -319,11 +320,9 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
               <Text className="text-dark-50 text-sm font-medium">Posição satélite</Text>
               <Text className="text-dark-500 text-xs mt-0.5">Fora da alocação principal do portfolio</Text>
             </View>
-            <Switch
+            <ThemedSwitch
               value={isSatellite}
               onValueChange={setIsSatellite}
-              trackColor={{ false: '#334155', true: '#0d9488' }}
-              thumbColor="white"
             />
           </View>
 

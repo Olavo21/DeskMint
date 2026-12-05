@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { ScrollView, View, Text, TouchableOpacity, Alert, ActivityIndicator, TextInput, Switch } from 'react-native'
+import { ScrollView, View, Text, TouchableOpacity, Alert, ActivityIndicator, TextInput } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
@@ -16,6 +16,7 @@ import i18n, { changeAppLanguage } from '../lib/i18n'
 import { CURRENCIES, getSavedCurrency, saveUserCurrency, type SupportedCurrency } from '../lib/currencies'
 import { usePreferencesStore } from '../stores/preferencesStore'
 import { saveTickerBarEnabled } from '../lib/tickerBarPref'
+import ThemedSwitch from '../components/ui/ThemedSwitch'
 
 type InvestorType = 'CONSERVATIVE' | 'MODERATE' | 'AGGRESSIVE' | 'SPECULATIVE'
 type TimeHorizon  = 'SHORT' | 'MEDIUM' | 'LONG'
@@ -448,11 +449,9 @@ export default function DefinicoesScreen() {
                 Faixa de cotações a deslizar no topo do Portfolio
               </Text>
             </View>
-            <Switch
+            <ThemedSwitch
               value={tickerBarEnabled}
               onValueChange={handleTickerBarToggle}
-              trackColor={{ false: '#334155', true: '#0d9488' }}
-              thumbColor="#f8fafc"
             />
           </View>
         </View>

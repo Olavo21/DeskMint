@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Modal, View, Text, TextInput, TouchableOpacity, Switch,
-  ScrollView, KeyboardAvoidingView, Platform,
+  Modal, View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +10,7 @@ import { confirmDestructive } from '../../lib/confirmDialog'
 import { netRate, parseDateOnly, toDateOnly, SAVINGS_WITHHOLDING_RATE } from '../../lib/savings'
 import { formatPct } from '../../utils/format'
 import type { DmSavingsAccount, Enums } from '../../types/database'
+import ThemedSwitch from '../ui/ThemedSwitch'
 
 type Kind = Enums<'dm_savings_kind'>
 const KINDS: Kind[] = ['term_deposit', 'savings_account', 'savings_certificate', 'other']
@@ -251,7 +251,7 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
 
             <View className="flex-row items-center justify-between bg-dark-800 border border-dark-600 rounded-xl px-4 py-3">
               <Text className="text-dark-200 text-sm font-medium flex-1 mr-3">{t('savingsProducts.fieldEmergency')}</Text>
-              <Switch value={isEmergency} onValueChange={setIsEmergency} trackColor={{ true: '#14b8a6' }} />
+              <ThemedSwitch value={isEmergency} onValueChange={setIsEmergency} />
             </View>
             <Text className="text-dark-500 text-xs mt-2 mb-4">{t('savingsProducts.emergencyHint')}</Text>
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Modal, View, Text, TextInput, TouchableOpacity,
-  ScrollView, ActivityIndicator, Switch, Platform, Pressable,
+  ScrollView, ActivityIndicator, Platform, Pressable,
   KeyboardAvoidingView,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -11,6 +11,7 @@ import { useExpenses } from '../../hooks/useExpenses'
 import { useExpenseCategories } from '../../hooks/useExpenseCategories'
 import { useCredits } from '../../hooks/useCredits'
 import type { DmCredit, DmExpenseCategory } from '../../types/database'
+import ThemedSwitch from '../ui/ThemedSwitch'
 
 interface Props {
   visible: boolean
@@ -260,11 +261,9 @@ export default function NovaDespesaModal({ visible, onClose, month, year }: Prop
                   {isFixed ? 'Permanente — aparece em todos os meses' : 'Pontual / única vez'}
                 </Text>
               </View>
-              <Switch
+              <ThemedSwitch
                 value={isFixed}
                 onValueChange={setIsFixed}
-                trackColor={{ false: '#334155', true: '#0d9488' }}
-                thumbColor="white"
               />
             </View>
           )}

@@ -39,13 +39,19 @@ export function groupOf(asset: Pick<GroupableAsset, 'asset_type' | 'is_extra'>):
 const UNITS_TOLERANCE = 1e-6
 const UNITS_TOLERANCE_REL = 0.001
 
+export type CostSource = 'lots' | 'capital' | 'partial'
+
 /**
- * Custo da posição. Usa os lotes (quantidade × preço de compra) quando a soma
- * das quantidades dos lotes coincide com as unidades da posição: aí os lotes
- * descrevem a posição inteira. Caso contrário (sem lotes, ou lotes que só
- * cobrem parte), usa o capital investido registado no ativo.
+ * Custo da posição.
+ * - Lotes que cobrem a posição inteira (soma das quantidades = unidades):
+ *   custo dos lotes (quantidade × preço de compra), fonte 'lots'.
+ * - Sem lotes: capital investido registado no ativo, fonte 'capital'.
+ * - Lotes que cobrem só parte: custo desconhecido (null), fonte 'partial'.
+ *   Nem o capital investido serve: se a pessoa começou a registar lotes, o
+ *   capital pode já não bater com eles, e um resultado inventado (ex.: 0,0%)
+ *   parece real. O ecrã mostra "—" e "Faltam lotes para calcular".
  */
-export function costBasis(asset: GroupableAsset, lots: GroupableLot[]): { cost: number; source: 'lots' | 'capital' } {
+export function costBasis(asset: GroupableAsset, lots: GroupableLot[]): { cost: number | null; source: CostSource } {
   const own = lots.filter((l) => l.asset_id === asset.id)
   if (own.length > 0 && asset.units > 0) {
     const qty = own.reduce((s, l) => s + Number(l.quantity), 0)
@@ -53,6 +59,7 @@ export function costBasis(asset: GroupableAsset, lots: GroupableLot[]): { cost: 
     if (diff <= UNITS_TOLERANCE || diff / asset.units <= UNITS_TOLERANCE_REL) {
       return { cost: own.reduce((s, l) => s + Number(l.quantity) * Number(l.unit_price), 0), source: 'lots' }
     }
+    return { cost: null, source: 'partial' }
   }
   return { cost: asset.capital_invested, source: 'capital' }
 }
@@ -62,20 +69,24 @@ export type PositionRow = {
   ticker: string
   name: string
   value: number
-  cost: number
-  costSource: 'lots' | 'capital'
-  result: number            // value − cost
-  resultPct: number | null  // result / cost (null sem custo)
+  cost: number | null       // null: lotes parciais, custo desconhecido
+  costSource: CostSource
+  result: number | null     // value − cost (null sem custo conhecido)
+  resultPct: number | null  // result / cost (null sem custo ou com custo 0)
   weight: number            // fração da carteira
   shade: number             // índice do tom dentro do grupo (0 = cor do grupo)
 }
 
+// Nos grupos e no total, `cost`/`result` somam só as posições com custo
+// conhecido; `partial` diz que ficou alguma de fora, e `result` é null quando
+// nenhuma tem custo conhecido.
 export type GroupRow = {
   key: PortfolioGroupKey
   value: number
   cost: number
-  result: number
+  result: number | null
   resultPct: number | null
+  partial: boolean
   weight: number
   items: PositionRow[]
 }
@@ -83,12 +94,21 @@ export type GroupRow = {
 export type PortfolioSummary = {
   total: number
   cost: number
-  result: number
+  result: number | null
   resultPct: number | null
+  partial: boolean
   groups: GroupRow[]
 }
 
 const pct = (result: number, cost: number) => (cost > 0 ? result / cost : null)
+
+function aggregate(items: Pick<PositionRow, 'value' | 'cost'>[]) {
+  const known = items.filter((i) => i.cost !== null)
+  const knownValue = known.reduce((s, i) => s + i.value, 0)
+  const cost = known.reduce((s, i) => s + (i.cost as number), 0)
+  const result = known.length > 0 ? knownValue - cost : null
+  return { cost, result, resultPct: result === null ? null : pct(result, cost), partial: known.length < items.length }
+}
 
 export function buildPortfolioGroups(assets: GroupableAsset[], lots: GroupableLot[], shadesPerGroup = 4): PortfolioSummary {
   const total = assets.reduce((s, a) => s + a.current_value, 0)
@@ -96,7 +116,7 @@ export function buildPortfolioGroups(assets: GroupableAsset[], lots: GroupableLo
 
   for (const a of assets) {
     const { cost, source } = costBasis(a, lots)
-    const result = a.current_value - cost
+    const result = cost === null ? null : a.current_value - cost
     const row: PositionRow = {
       id: a.id,
       ticker: a.ticker,
@@ -105,7 +125,7 @@ export function buildPortfolioGroups(assets: GroupableAsset[], lots: GroupableLo
       cost,
       costSource: source,
       result,
-      resultPct: pct(result, cost),
+      resultPct: result === null || cost === null ? null : pct(result, cost),
       weight: total > 0 ? a.current_value / total : 0,
       shade: 0,
     }
@@ -119,15 +139,13 @@ export function buildPortfolioGroups(assets: GroupableAsset[], lots: GroupableLo
     if (items.length === 0) continue // "Outros" (e qualquer grupo) só aparece se houver posições
     items.forEach((it, i) => { it.shade = Math.min(i, shadesPerGroup - 1) })
     const value = items.reduce((s, i) => s + i.value, 0)
-    const cost  = items.reduce((s, i) => s + i.cost, 0)
-    groups.push({ key, value, cost, result: value - cost, resultPct: pct(value - cost, cost), weight: total > 0 ? value / total : 0, items })
+    groups.push({ key, value, ...aggregate(items), weight: total > 0 ? value / total : 0, items })
   }
 
-  const cost = groups.reduce((s, g) => s + g.cost, 0)
-  return { total, cost, result: total - cost, resultPct: pct(total - cost, cost), groups }
+  return { total, ...aggregate(groups.flatMap((g) => g.items)), groups }
 }
 
-export type DonutSlice = { key: string; group: PortfolioGroupKey; shade: number; value: number; label: string; result: number }
+export type DonutSlice = { key: string; group: PortfolioGroupKey; shade: number; value: number; label: string; result: number | null }
 
 /**
  * Fatias do donut: uma por posição, com as posições pequenas (abaixo de
@@ -150,7 +168,7 @@ export function donutSlices(summary: PortfolioSummary, minWeight = 0.02): DonutS
         shade: small[0].shade,
         value: small.reduce((s, i) => s + i.value, 0),
         label: `+${small.length}`,
-        result: small.reduce((s, i) => s + i.result, 0),
+        result: aggregate(small).result,
       })
     }
   }
