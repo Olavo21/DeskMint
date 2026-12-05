@@ -9,6 +9,7 @@ import DateTimePicker from '../ui/CrossDateTimePicker'
 import { useCommissions } from '../../hooks/useCommissions'
 import { useCommissionTypes } from '../../hooks/useCommissionTypes'
 import type { DmCommission } from '../../types/database'
+import { colors } from '../../lib/theme'
 
 interface Props {
   visible: boolean
@@ -48,9 +49,9 @@ function timeToDbString(d: Date): string {
 function Field({ label, children, error }: { label: string; children: React.ReactNode; error?: string }) {
   return (
     <View className="mb-4">
-      <Text className="text-dark-300 text-xs mb-1.5 ml-1">{label}</Text>
+      <Text className="text-muted text-xs mb-1.5 ml-1">{label}</Text>
       {children}
-      {error ? <Text className="text-red-700 text-xs mt-1 ml-1">{error}</Text> : null}
+      {error ? <Text className="text-danger-text text-xs mt-1 ml-1">{error}</Text> : null}
     </View>
   )
 }
@@ -146,18 +147,18 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleClose}>
-      <SafeAreaView className="flex-1 bg-dark-900">
+      <SafeAreaView className="flex-1 bg-canvas">
 
         {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-4 border-b border-dark-700">
+        <View className="flex-row items-center justify-between px-4 py-4 border-b border-line">
           <TouchableOpacity onPress={handleClose}>
-            <Text className="text-dark-300 text-base">Cancelar</Text>
+            <Text className="text-muted text-base">Cancelar</Text>
           </TouchableOpacity>
-          <Text className="text-base font-semibold" style={{ color: '#0f172a' }}>{isEditing ? 'Editar Comissão' : 'Nova Comissão'}</Text>
+          <Text className="text-base font-semibold" style={{ color: colors.ink }}>{isEditing ? 'Editar Comissão' : 'Nova Comissão'}</Text>
           <TouchableOpacity onPress={handleSubmit} disabled={create.isPending || update.isPending}>
             {(create.isPending || update.isPending)
-              ? <ActivityIndicator color="#14b8a6" size="small" />
-              : <Text className="text-mint-800 text-base font-semibold">Guardar</Text>
+              ? <ActivityIndicator color={colors.accent} size="small" />
+              : <Text className="text-accent text-base font-semibold">Guardar</Text>
             }
           </TouchableOpacity>
         </View>
@@ -176,12 +177,12 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
                       onPress={() => setTypeId(selected ? null : t.id)}
                       className="flex-row items-center gap-1.5 rounded-xl px-3 py-2 border"
                       style={{
-                        backgroundColor: selected ? t.color + '33' : '#1e293b',
-                        borderColor: selected ? t.color : '#334155',
+                        backgroundColor: selected ? colors.accentSoft : colors.surface,
+                        borderColor: selected ? colors.accent : colors.neutralBar,
                       }}
                     >
                       {t.icon ? <Text>{t.icon}</Text> : null}
-                      <Text style={{ color: selected ? t.color : '#94a3b8' }} className="text-sm font-medium">
+                      <Text style={{ color: selected ? colors.accent : colors.inkSoft }} className="text-sm font-medium">
                         {t.name}
                       </Text>
                     </TouchableOpacity>
@@ -194,10 +195,10 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
           {/* Descrição */}
           <Field label="Descrição *" error={errors.description}>
             <TextInput
-              className="bg-dark-800 rounded-xl px-4 py-3.5 text-base border border-dark-700"
-              style={{ color: '#0f172a' }}
+              className="bg-surface rounded-xl px-4 py-3.5 text-base border border-line"
+              style={{ color: colors.ink }}
               placeholder="ex: Venda contrato Janeiro"
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               value={description}
               onChangeText={setDescription}
               maxLength={MAX_DESCRIPTION_LEN}
@@ -207,10 +208,10 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
           {/* Cliente */}
           <Field label="Cliente / Fonte">
             <TextInput
-              className="bg-dark-800 rounded-xl px-4 py-3.5 text-base border border-dark-700"
-              style={{ color: '#0f172a' }}
+              className="bg-surface rounded-xl px-4 py-3.5 text-base border border-line"
+              style={{ color: colors.ink }}
               placeholder="Nome do cliente (opcional)"
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               value={client}
               onChangeText={setClient}
               maxLength={MAX_CLIENT_LEN}
@@ -220,10 +221,10 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
           {/* Valor */}
           <Field label="Valor (€) *" error={errors.amount}>
             <TextInput
-              className="bg-dark-800 rounded-xl px-4 py-3.5 text-base border border-dark-700"
-              style={{ color: '#0f172a' }}
+              className="bg-surface rounded-xl px-4 py-3.5 text-base border border-line"
+              style={{ color: colors.ink }}
               placeholder="0.00"
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               value={amount}
               onChangeText={setAmount}
               keyboardType="decimal-pad"
@@ -233,33 +234,33 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
           {/* Data do serviço + hora (opcional) */}
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
-              <Text className="text-dark-300 text-xs mb-1.5 ml-1">Data do Serviço *</Text>
+              <Text className="text-muted text-xs mb-1.5 ml-1">Data do Serviço *</Text>
               <Pressable
-                className="bg-dark-800 rounded-xl px-4 py-3.5 border border-dark-700 flex-row items-center justify-between"
+                className="bg-surface rounded-xl px-4 py-3.5 border border-line flex-row items-center justify-between"
                 onPress={() => setShowService(true)}
               >
-                <Text className="text-base" style={{ color: '#0f172a' }}>{fmt(serviceDate)}</Text>
-                <Ionicons name="calendar-outline" size={16} color="#475569" />
+                <Text className="text-base" style={{ color: colors.ink }}>{fmt(serviceDate)}</Text>
+                <Ionicons name="calendar-outline" size={16} color={colors.muted} />
               </Pressable>
             </View>
             <View className="flex-1">
-              <Text className="text-dark-300 text-xs mb-1.5 ml-1">Hora</Text>
+              <Text className="text-muted text-xs mb-1.5 ml-1">Hora</Text>
               <Pressable
-                className="bg-dark-800 rounded-xl px-4 py-3.5 border border-dark-700 flex-row items-center justify-between"
+                className="bg-surface rounded-xl px-4 py-3.5 border border-line flex-row items-center justify-between"
                 onPress={() => setShowTime(true)}
               >
                 <Text
-                  className={scheduledTime ? 'text-base' : 'text-dark-300 text-base'}
-                  style={scheduledTime ? { color: '#0f172a' } : undefined}
+                  className={scheduledTime ? 'text-base' : 'text-muted text-base'}
+                  style={scheduledTime ? { color: colors.ink } : undefined}
                 >
                   {scheduledTime ? fmtTime(scheduledTime) : 'Opcional'}
                 </Text>
                 {scheduledTime ? (
                   <TouchableOpacity onPress={() => setScheduledTime(null)} hitSlop={8}>
-                    <Ionicons name="close-circle" size={16} color="#475569" />
+                    <Ionicons name="close-circle" size={16} color={colors.muted} />
                   </TouchableOpacity>
                 ) : (
-                  <Ionicons name="time-outline" size={16} color="#475569" />
+                  <Ionicons name="time-outline" size={16} color={colors.muted} />
                 )}
               </Pressable>
             </View>
@@ -268,28 +269,28 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
           {/* Datas */}
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
-              <Text className="text-dark-300 text-xs mb-1.5 ml-1">Data gerada *</Text>
+              <Text className="text-muted text-xs mb-1.5 ml-1">Data gerada *</Text>
               <Pressable
-                className="bg-dark-800 rounded-xl px-4 py-3.5 border border-dark-700 flex-row items-center justify-between"
+                className="bg-surface rounded-xl px-4 py-3.5 border border-line flex-row items-center justify-between"
                 onPress={() => setShowEarned(true)}
               >
-                <Text className="text-base" style={{ color: '#0f172a' }}>{fmt(earnedAt)}</Text>
-                <Ionicons name="calendar-outline" size={16} color="#475569" />
+                <Text className="text-base" style={{ color: colors.ink }}>{fmt(earnedAt)}</Text>
+                <Ionicons name="calendar-outline" size={16} color={colors.muted} />
               </Pressable>
             </View>
             <View className="flex-1">
-              <Text className="text-dark-300 text-xs mb-1.5 ml-1">Pagamento previsto</Text>
+              <Text className="text-muted text-xs mb-1.5 ml-1">Pagamento previsto</Text>
               <Pressable
-                className="bg-dark-800 rounded-xl px-4 py-3.5 border border-dark-700 flex-row items-center justify-between"
+                className="bg-surface rounded-xl px-4 py-3.5 border border-line flex-row items-center justify-between"
                 onPress={() => setShowExpected(true)}
               >
                 <Text
-                  className={expectedAt ? 'text-base' : 'text-dark-300 text-base'}
-                  style={expectedAt ? { color: '#0f172a' } : undefined}
+                  className={expectedAt ? 'text-base' : 'text-muted text-base'}
+                  style={expectedAt ? { color: colors.ink } : undefined}
                 >
                   {expectedAt ? fmt(expectedAt) : 'Opcional'}
                 </Text>
-                <Ionicons name="calendar-outline" size={16} color="#475569" />
+                <Ionicons name="calendar-outline" size={16} color={colors.muted} />
               </Pressable>
             </View>
           </View>
@@ -337,29 +338,29 @@ export default function NovaComissaoModal({ visible, onClose, editing = null }: 
           {/* Notas */}
           <Field label="Notas">
             <TextInput
-              className="bg-dark-800 rounded-xl px-4 py-3 text-base border border-dark-700"
+              className="bg-surface rounded-xl px-4 py-3 text-base border border-line"
               placeholder="Observações (opcional)"
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               value={notes}
               onChangeText={setNotes}
               maxLength={MAX_NOTES_LEN}
               multiline
               numberOfLines={3}
               textAlignVertical="top"
-              style={{ minHeight: 80, color: '#0f172a' }}
+              style={{ minHeight: 80, color: colors.ink }}
             />
           </Field>
 
           {/* Erro de submit */}
           {(create.isError || update.isError) && (
-            <View className="bg-red-100 border border-red-300 rounded-xl px-4 py-3 mb-4">
-              <Text className="text-red-800 text-sm">Erro ao guardar. Tenta novamente.</Text>
+            <View className="bg-danger-soft rounded-xl px-4 py-3 mb-4">
+              <Text className="text-danger-text text-sm">Erro ao guardar. Tenta novamente.</Text>
             </View>
           )}
 
           {/* Botão principal (alternativa ao header) */}
           <TouchableOpacity
-            className="bg-mint-700 rounded-xl py-4 items-center mt-2 mb-8"
+            className="bg-accent rounded-xl py-4 items-center mt-2 mb-8"
             onPress={handleSubmit}
             disabled={create.isPending || update.isPending}
           >

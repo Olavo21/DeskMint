@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import type { DmCommission } from '../../types/database'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 
@@ -85,15 +86,15 @@ export default function CommissionsCalendar({ commissions, selectedDay, onSelect
   }
 
   return (
-    <View className="bg-dark-800 rounded-2xl p-4 mb-5">
+    <View className="bg-surface border border-line rounded-2xl p-4 mb-5">
       {/* Navegação de mês */}
       <View className="flex-row items-center justify-between mb-3">
         <TouchableOpacity onPress={() => changeMonth(-1)} hitSlop={10}>
-          <Ionicons name="chevron-back" size={18} color="#94a3b8" />
+          <Ionicons name="chevron-back" size={18} color={colors.muted} />
         </TouchableOpacity>
-        <Text className="text-dark-50 font-semibold text-sm capitalize">{monthLabel}</Text>
+        <Text className="text-ink font-semibold text-sm capitalize">{monthLabel}</Text>
         <TouchableOpacity onPress={() => changeMonth(1)} hitSlop={10}>
-          <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </TouchableOpacity>
       </View>
 
@@ -101,7 +102,7 @@ export default function CommissionsCalendar({ commissions, selectedDay, onSelect
       <View className="flex-row mb-1.5">
         {WEEKDAYS.map((w) => (
           <View key={w} className="flex-1 items-center">
-            <Text className="text-dark-500 text-[10px]">{w}</Text>
+            <Text className="text-muted text-[10px]">{w}</Text>
           </View>
         ))}
       </View>
@@ -115,9 +116,9 @@ export default function CommissionsCalendar({ commissions, selectedDay, onSelect
             const isSelected = selectedDay === day.key
             const isProfit = day.received > 0
             const isLoss = !isProfit && day.hasCancelled
-            const bg = isProfit ? '#0d948833' : isLoss ? '#ef444433' : '#1e293b'
-            const borderColor = isSelected ? '#14b8a6' : isProfit ? '#0d948866' : isLoss ? '#ef444466' : '#334155'
-            const textColor = isProfit ? '#2dd4bf' : isLoss ? '#f87171' : '#94a3b8'
+            const bg = isProfit ? colors.accentSoft : isLoss ? colors.dangerSoft : colors.surfaceMuted
+            const borderColor = isSelected ? colors.accent : isProfit ? colors.accentSoft : isLoss ? colors.dangerSoft : colors.surfaceMuted
+            const textColor = isProfit ? colors.accent : isLoss ? colors.dangerText : colors.inkSoft
 
             return (
               <TouchableOpacity
@@ -148,16 +149,16 @@ export default function CommissionsCalendar({ commissions, selectedDay, onSelect
       {/* Legenda */}
       <View className="flex-row items-center justify-center gap-4 mt-2">
         <View className="flex-row items-center gap-1.5">
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#0d9488' }} />
-          <Text className="text-dark-500 text-[10px]">Recebido</Text>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />
+          <Text className="text-muted text-[10px]">Recebido</Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#ef4444' }} />
-          <Text className="text-dark-500 text-[10px]">Cancelada</Text>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger }} />
+          <Text className="text-muted text-[10px]">Cancelada</Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155' }} />
-          <Text className="text-dark-500 text-[10px]">Sem atividade</Text>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.line }} />
+          <Text className="text-muted text-[10px]">Sem atividade</Text>
         </View>
       </View>
     </View>

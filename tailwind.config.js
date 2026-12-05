@@ -23,9 +23,9 @@ module.exports = {
         'on-brand': c.onBrand,
         track: c.track,
         expense: c.expense,
-        wants: c.wants,
-        danger: c.danger,
-        warning: c.warning,
+        wants: { DEFAULT: c.wants, soft: c.wantsSoft },
+        danger: { DEFAULT: c.danger, text: c.dangerText, soft: c.dangerSoft },
+        warning: { DEFAULT: c.warning, soft: c.warningSoft },
 
         // DeskMint brand — teal/mint (escala antiga, mantém-se para os ecrãs
         // ainda não passados; mint-700 = accent).

@@ -1,4 +1,5 @@
-import Header from '../../components/ui/Header'
+import Header, { HeaderAction } from '../../components/ui/Header'
+import { colors } from '../../lib/theme'
 import { useState } from 'react'
 import { ScrollView, View, Text, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -24,9 +25,10 @@ const BLOCOS = [
     label:     'Pendentes',
     sublabel:  'Serviços efetuados, aguardam validação',
     icon:      'time-outline' as const,
-    color:     '#f59e0b',
-    bgColor:   '#fffbeb',
-    borderColor: '#fde68a',
+    color:     colors.warning,
+    textColor: colors.ink,
+    bgColor:   colors.warningSoft,
+    borderColor: colors.line,
     nextLabel: 'Validar →',
     nextStatus: 'TO_PAY' as Status,
   },
@@ -35,9 +37,10 @@ const BLOCOS = [
     label:     'Por Pagar',
     sublabel:  'Validadas, aguardam transferência',
     icon:      'card-outline' as const,
-    color:     '#6366f1',
-    bgColor:   '#eef2ff',
-    borderColor: '#c7d2fe',
+    color:     colors.wants,
+    textColor: colors.wants,
+    bgColor:   colors.wantsSoft,
+    borderColor: colors.line,
     nextLabel: 'Marcar paga ✓',
     nextStatus: 'PAID' as Status,
   },
@@ -46,9 +49,10 @@ const BLOCOS = [
     label:     'Pagas',
     sublabel:  'Dinheiro recebido',
     icon:      'checkmark-circle-outline' as const,
-    color:     '#14b8a6',
-    bgColor:   '#f0fdfa',
-    borderColor: '#99f6e4',
+    color:     colors.accent,
+    textColor: colors.accent,
+    bgColor:   colors.accentSoft,
+    borderColor: colors.line,
     nextLabel:  null,
     nextStatus: null,
   },
@@ -82,23 +86,23 @@ function CommissionCard({
     >
       <View className="flex-row justify-between items-start">
         <View className="flex-1 mr-2">
-          <Text className="font-semibold text-sm" style={{ color: '#1e293b' }} numberOfLines={1}>
+          <Text className="font-semibold text-sm" style={{ color: colors.ink }} numberOfLines={1}>
             {c.description}
           </Text>
           {c.client && (
-            <Text className="text-xs mt-0.5" style={{ color: '#64748b' }}>{c.client}</Text>
+            <Text className="text-xs mt-0.5" style={{ color: colors.muted }}>{c.client}</Text>
           )}
           <View className="flex-row items-center gap-2 mt-1 flex-wrap">
-            <Text className="text-xs" style={{ color: '#94a3b8' }}>
+            <Text className="text-xs" style={{ color: colors.muted }}>
               {fmtDate(c.earned_at)}
             </Text>
             {c.service_date && (
-              <Text className="text-xs" style={{ color: '#94a3b8' }}>
+              <Text className="text-xs" style={{ color: colors.muted }}>
                 · Serviço {fmtDate(c.service_date)}{c.scheduled_time ? ` · ${fmtTime(c.scheduled_time)}` : ''}
               </Text>
             )}
             {c.expected_at && (
-              <Text className="text-xs" style={{ color: isOverdue ? '#ef4444' : '#94a3b8' }}>
+              <Text className="text-xs" style={{ color: isOverdue ? colors.dangerText : colors.muted }}>
                 {isOverdue ? '⚠ Atrasada' : `Prevista ${fmtDate(c.expected_at)}`}
               </Text>
             )}
@@ -114,7 +118,7 @@ function CommissionCard({
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Ionicons name="pencil-outline" size={17} color="#64748b" />
+              <Ionicons name="pencil-outline" size={17} color={colors.muted} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => onDelete(c.id, c.description)}
@@ -123,8 +127,8 @@ function CommissionCard({
               style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
             >
               {isDeleting
-                ? <ActivityIndicator size="small" color="#ef4444" />
-                : <Ionicons name="trash-outline" size={17} color="#ef4444" />
+                ? <ActivityIndicator size="small" color={colors.dangerText} />
+                : <Ionicons name="trash-outline" size={17} color={colors.dangerText} />
               }
             </TouchableOpacity>
           </View>
@@ -139,11 +143,11 @@ function CommissionCard({
             <TouchableOpacity
               onPress={() => onRevert(c.id)}
               disabled={isUpdating}
-              className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dark-600"
-              style={{ backgroundColor: '#f1f5f9' }}
+              className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-lg border border-line"
+              style={{ backgroundColor: colors.surfaceMuted }}
             >
-              <Ionicons name="arrow-undo-outline" size={12} color="#94a3b8" />
-              <Text className="text-xs" style={{ color: '#94a3b8' }}>Reverter</Text>
+              <Ionicons name="arrow-undo-outline" size={12} color={colors.muted} />
+              <Text className="text-xs" style={{ color: colors.muted }}>Reverter</Text>
             </TouchableOpacity>
           )}
           {/* Avançar */}
@@ -212,25 +216,25 @@ function BlocoNotas({
             <Ionicons name={bloco.icon} size={16} color={bloco.color} />
           </View>
           <View>
-            <Text className="font-bold text-sm" style={{ color: bloco.color }}>{bloco.label}</Text>
-            <Text className="text-xs" style={{ color: '#94a3b8' }}>{bloco.sublabel}</Text>
+            <Text className="font-bold text-sm" style={{ color: bloco.textColor }}>{bloco.label}</Text>
+            <Text className="text-xs" style={{ color: colors.muted }}>{bloco.sublabel}</Text>
           </View>
         </View>
         <View className="items-end">
           <Text className="font-bold text-base" style={{ color: bloco.color }}>{fmt(total)}</Text>
           <View className="flex-row items-center gap-1">
-            <Text className="text-xs" style={{ color: '#94a3b8' }}>{commissions.length} item(s)</Text>
-            <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={12} color="#94a3b8" />
+            <Text className="text-xs" style={{ color: colors.muted }}>{commissions.length} item(s)</Text>
+            <Ionicons name={collapsed ? 'chevron-down' : 'chevron-up'} size={12} color={colors.muted} />
           </View>
         </View>
       </TouchableOpacity>
 
       {/* Items */}
       {!collapsed && (
-        <View className="px-3 pt-2 pb-3" style={{ backgroundColor: '#ffffff' }}>
+        <View className="px-3 pt-2 pb-3" style={{ backgroundColor: colors.surface }}>
           {commissions.length === 0 ? (
             <View className="py-6 items-center">
-              <Text className="text-xs" style={{ color: '#94a3b8' }}>Nenhuma comissão neste estado</Text>
+              <Text className="text-xs" style={{ color: colors.muted }}>Nenhuma comissão neste estado</Text>
             </View>
           ) : (
             commissions.map((c) => (
@@ -304,8 +308,8 @@ export default function ComissoesScreen() {
   const paid    = dayFiltered.filter((c) => c.status === 'PAID')
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
-      <Header title={t('navigation.commissions')} showBack />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <Header title={t('navigation.commissions')} showBack rightElement={<HeaderAction label="Nova" onPress={() => setShowModal(true)} />} />
       <NovaComissaoModal visible={showModal} onClose={closeModal} editing={editingCommission} />
 
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
@@ -314,17 +318,17 @@ export default function ComissoesScreen() {
 
         {/* Totalizadores rápidos */}
         <View className="flex-row gap-2 mb-5">
-          <View className="flex-1 bg-dark-800 border border-dark-600 rounded-2xl p-3 items-center">
-            <Text className="text-dark-400 text-xs mb-0.5">Pagas</Text>
-            <Text className="font-bold text-base" style={{ color: '#14b8a6' }}>{fmt(totals.paid)}</Text>
+          <View className="flex-1 bg-surface border border-line rounded-2xl p-3 items-center">
+            <Text className="text-muted text-xs mb-0.5">Pagas</Text>
+            <Text className="font-bold text-base" style={{ color: colors.accent }}>{fmt(totals.paid)}</Text>
           </View>
-          <View className="flex-1 bg-dark-800 border border-dark-600 rounded-2xl p-3 items-center">
-            <Text className="text-dark-400 text-xs mb-0.5">Por Pagar</Text>
-            <Text className="font-bold text-base" style={{ color: '#6366f1' }}>{fmt(totals.toPay)}</Text>
+          <View className="flex-1 bg-surface border border-line rounded-2xl p-3 items-center">
+            <Text className="text-muted text-xs mb-0.5">Por Pagar</Text>
+            <Text className="font-bold text-base" style={{ color: colors.wants }}>{fmt(totals.toPay)}</Text>
           </View>
-          <View className="flex-1 bg-dark-800 border border-dark-600 rounded-2xl p-3 items-center">
-            <Text className="text-dark-400 text-xs mb-0.5">Pendentes</Text>
-            <Text className="font-bold text-base" style={{ color: '#f59e0b' }}>{fmt(totals.pending)}</Text>
+          <View className="flex-1 bg-surface border border-line rounded-2xl p-3 items-center">
+            <Text className="text-muted text-xs mb-0.5">Pendentes</Text>
+            <Text className="font-bold text-base" style={{ color: colors.ink }}>{fmt(totals.pending)}</Text>
           </View>
         </View>
 
@@ -335,17 +339,17 @@ export default function ComissoesScreen() {
         {selectedDay && (
           <TouchableOpacity
             onPress={() => setSelectedDay(null)}
-            className="flex-row items-center gap-2 self-start bg-mint-900/40 border border-mint-700/50 rounded-full px-3 py-1.5 mb-4"
+            className="flex-row items-center gap-2 self-start bg-accent-soft rounded-full px-3 py-1.5 mb-4"
           >
-            <Text className="text-mint-800 text-xs font-medium">
+            <Text className="text-accent text-xs font-medium">
               A mostrar: {new Date(selectedDay).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' })}
             </Text>
-            <Ionicons name="close-circle" size={14} color="#2dd4bf" />
+            <Ionicons name="close-circle" size={14} color={colors.accent} />
           </TouchableOpacity>
         )}
 
         {isLoading ? (
-          <ActivityIndicator color="#14b8a6" className="mt-10" />
+          <ActivityIndicator color={colors.accent} className="mt-10" />
         ) : (
           <>
             <BlocoNotas
@@ -385,15 +389,6 @@ export default function ComissoesScreen() {
         <View className="h-24" />
       </ScrollView>
 
-      {/* FAB — posição mais baixa para não sobrepor os ícones de ação do último cartão visível */}
-      <TouchableOpacity
-        onPress={() => setShowModal(true)}
-        className="absolute bottom-2 right-4 flex-row items-center gap-2 bg-teal-500 rounded-full px-5 py-2"
-        style={{ shadowColor: '#14b8a6', shadowOpacity: 0.5, shadowRadius: 12, elevation: 8 }}
-      >
-        <Ionicons name="add" size={18} color="#fff" />
-        <Text className="text-white text-sm font-semibold">Nova</Text>
-      </TouchableOpacity>
     </SafeAreaView>
   )
 }
