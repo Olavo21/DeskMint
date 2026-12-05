@@ -25,6 +25,8 @@ export type Colors = {
   dangerText: string
   warning: string
   warningSoft: string
+  warningLine: string
+  warningText: string
   wantsSoft: string
   dangerSoft: string
   scrim: string

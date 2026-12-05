@@ -12,7 +12,7 @@ export function useMonthlyReport(month: number, year: number) {
     queryFn: async () => {
       const uid = session!.user.id
 
-      const [comRes, incRes, portRes, catRes] = await Promise.all([
+      const [comRes, incRes, catRes] = await Promise.all([
         supabase
           .from('dm_commissions')
           .select('*, dm_commission_types(id, name, icon, color)')
@@ -21,7 +21,6 @@ export function useMonthlyReport(month: number, year: number) {
           .lt('earned_at',  new Date(year, month, 1).toISOString())
           .order('earned_at', { ascending: false }),
         supabase.from('dm_income').select('*').eq('user_id', uid).eq('month', month).eq('year', year).maybeSingle(),
-        supabase.from('dm_portfolio_assets').select('*').eq('user_id', uid),
         supabase
           .from('dm_expenses')
           .select('*, dm_expense_categories(name, type, icon)')
@@ -30,16 +29,12 @@ export function useMonthlyReport(month: number, year: number) {
 
       const commissions = (comRes.data ?? []) as CommissionWithType[]
       const income = incRes.data
-      const portfolio = portRes.data ?? []
       const expenses = catRes.data ?? []
 
       // Top 5 despesas
       const topExpenses = [...expenses]
         .sort((a, b) => (b as { amount: number }).amount - (a as { amount: number }).amount)
         .slice(0, 5)
-
-      const totalPortfolio = portfolio.reduce((s, a) => s + (a as { current_value: number }).current_value, 0)
-      const totalCapital   = portfolio.reduce((s, a) => s + (a as { capital_invested: number }).capital_invested, 0)
 
       return {
         commissions,
@@ -49,7 +44,6 @@ export function useMonthlyReport(month: number, year: number) {
         commissionsByType: groupByType(commissions),
         income,
         topExpenses,
-        portfolio: { totalValue: totalPortfolio, totalPL: totalPortfolio - totalCapital },
       }
     },
   })

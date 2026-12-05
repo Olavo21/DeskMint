@@ -73,19 +73,15 @@ export function usePortfolio() {
       if (failed?.error) throw failed.error
 
       const raw = (portfolioRes.data ?? []) as DmPortfolioAsset[]
-      const totalValue   = raw.reduce((s, a) => s + a.current_value, 0)
-      const totalCapital = raw.reduce((s, a) => s + a.capital_invested, 0)
+      const totalValue = raw.reduce((s, a) => s + a.current_value, 0)
 
+      // Sem resultado (lucro/prejuízo) aqui de propósito: usa
+      // usePortfolioResults(), que segue a regra única dos lotes
+      // (lib/portfolioGroups.ts). `valor − capital_investido` dava 0,0% a
+      // posições com lotes parciais.
       return {
-        assets: raw.map((a) => ({
-          ...a,
-          pl:    a.current_value - a.capital_invested,
-          plPct: a.capital_invested > 0 ? (a.current_value - a.capital_invested) / a.capital_invested : 0,
-        })),
+        assets: raw,
         totalValue,
-        totalCapital,
-        totalPL:    totalValue - totalCapital,
-        totalPLPct: totalCapital > 0 ? (totalValue - totalCapital) / totalCapital : 0,
         // O fundo efetivo, igual ao da Dashboard (produto marcado ou valor editável).
         // Devolver a linha crua de dm_emergency_fund dava ao Triângulo Financeiro um
         // número diferente do da Dashboard quando há um produto marcado.

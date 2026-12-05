@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useMonthlyReport, useAllTimeReport } from '../../hooks/useReports'
+import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import type { DmCommissionType } from '../../types/database'
 
 type Tab = 'mensal' | 'sempre'
@@ -62,6 +63,7 @@ function MonthNav({ month, year, onPrev, onNext }: {
 
 // ─── TAB: MENSAL ─────────────────────────────────────────────────────────────
 function MensalTab() {
+  const { t } = useTranslation()
   const now = new Date()
   const [month, setMonth] = useState(now.getMonth() + 1)
   const [year, setYear]   = useState(now.getFullYear())
@@ -78,6 +80,9 @@ function MensalTab() {
   }
 
   const { data, isLoading } = useMonthlyReport(month, year)
+  // Resultado da carteira com a regra única (lib/portfolioGroups.ts): "—" quando
+  // nenhuma posição tem custo conhecido, "parcial" quando falta alguma.
+  const results = usePortfolioResults()
 
   if (isLoading) return (
     <>
@@ -87,8 +92,11 @@ function MensalTab() {
   )
 
   const totalIncome = (data?.income?.total_net ?? 0) + (data?.totalCommPaid ?? 0)
-  const portfolioPL = data?.portfolio.totalPL ?? 0
-  const plPositive  = portfolioPL >= 0
+  const portfolioPL = results.summary.result
+  const plPositive  = (portfolioPL ?? 0) >= 0
+  const plText = portfolioPL === null
+    ? '—'
+    : `${plPositive ? '+' : ''}${fmt(portfolioPL)}${results.summary.partial ? ` · ${t('investments.partialShort')}` : ''}`
 
   // Dias do serviço ao pagamento, em dias de calendário. service_date e não earned_at:
   // earned_at é a data de registo e chegou a ser posterior ao pagamento (−2 dias).
@@ -150,7 +158,7 @@ function MensalTab() {
       <View className="flex-row gap-2 mb-4">
         <KpiCard
           label="Portfolio P/L"
-          value={(plPositive ? '+' : '') + fmt(portfolioPL)}
+          value={plText}
           color={plPositive ? '#14b8a6' : '#ef4444'}
           icon="trending-up-outline"
         />
@@ -197,12 +205,12 @@ function MensalTab() {
         <Text className="text-dark-400 text-xs uppercase tracking-widest mb-3">Portfolio</Text>
         <View className="flex-row justify-between items-center">
           <Text className="text-dark-50 text-sm">Valor atual</Text>
-          <Text className="text-dark-50 font-semibold">{fmt(data?.portfolio.totalValue ?? 0)}</Text>
+          <Text className="text-dark-50 font-semibold">{fmt(results.portfolio.data?.totalValue ?? 0)}</Text>
         </View>
         <View className="flex-row justify-between items-center mt-2">
           <Text className="text-dark-50 text-sm">P/L total</Text>
           <Text className="font-semibold" style={{ color: plPositive ? '#14b8a6' : '#ef4444' }}>
-            {plPositive ? '+' : ''}{fmt(portfolioPL)}
+            {plText}
           </Text>
         </View>
       </View>

@@ -2,7 +2,7 @@
 /// <reference types="node" />
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groupOf, costBasis, buildPortfolioGroups, donutSlices, type GroupableAsset } from './portfolioGroups.ts'
+import { groupOf, costBasis, buildPortfolioGroups, donutSlices, positionResult, summarizeResults, type GroupableAsset } from './portfolioGroups.ts'
 
 const asset = (o: Partial<GroupableAsset> & { id: string }): GroupableAsset => ({
   ticker: o.id.toUpperCase(), asset_type: 'ETF', is_extra: false,
@@ -113,4 +113,64 @@ test('sem custo: percentagem do resultado é null', () => {
   const s = buildPortfolioGroups([asset({ id: 'gift', current_value: 50, capital_invested: 0 })], [])
   assert.equal(s.groups[0].items[0].resultPct, null)
   assert.equal(s.resultPct, null)
+})
+
+// ── A regra única (positionResult / summarizeResults) ──────────────────────
+
+test('positionResult: lotes completos → custo dos lotes', () => {
+  const a = asset({ id: 'x', units: 2, current_value: 300, capital_invested: 999 })
+  const r = positionResult(a, [{ asset_id: 'x', quantity: 2, unit_price: 100 }])
+  assert.equal(r.costSource, 'lots')
+  assert.equal(r.cost, 200)
+  assert.equal(r.result, 100)
+  assert.equal(r.resultPct, 0.5)
+})
+
+test('positionResult: lotes parciais → tudo null, nunca 0', () => {
+  const a = asset({ id: 'x', units: 10, current_value: 300, capital_invested: 300 })
+  const r = positionResult(a, [{ asset_id: 'x', quantity: 4, unit_price: 50 }])
+  assert.equal(r.costSource, 'partial')
+  assert.equal(r.cost, null)
+  assert.equal(r.result, null)
+  assert.equal(r.resultPct, null)
+})
+
+test('positionResult: sem lotes → capital investido', () => {
+  const a = asset({ id: 'x', units: 1, current_value: 90, capital_invested: 100 })
+  const r = positionResult(a, [])
+  assert.equal(r.costSource, 'capital')
+  assert.equal(r.result, -10)
+  assert.equal(r.resultPct, -0.1)
+})
+
+test('positionResult: capital 0 → resultado em € mas percentagem null', () => {
+  const r = positionResult(asset({ id: 'x', units: 1, current_value: 50, capital_invested: 0 }), [])
+  assert.equal(r.result, 50)
+  assert.equal(r.resultPct, null)
+})
+
+test('summarizeResults: soma só as conhecidas e marca parcial', () => {
+  const s = summarizeResults([
+    { value: 110, cost: 100 },
+    { value: 500, cost: null },
+    { value: 45, cost: 50 },
+  ])
+  assert.equal(s.cost, 150)
+  assert.equal(s.knownValue, 155)
+  assert.equal(s.result, 5)
+  assert.ok(Math.abs((s.resultPct ?? 0) - 5 / 150) < 1e-12)
+  assert.equal(s.partial, true)
+})
+
+test('summarizeResults: nenhuma conhecida → null (não 0) e parcial', () => {
+  const s = summarizeResults([{ value: 500, cost: null }])
+  assert.equal(s.result, null)
+  assert.equal(s.resultPct, null)
+  assert.equal(s.partial, true)
+})
+
+test('summarizeResults: carteira vazia → null, não parcial', () => {
+  const s = summarizeResults([])
+  assert.equal(s.result, null)
+  assert.equal(s.partial, false)
 })

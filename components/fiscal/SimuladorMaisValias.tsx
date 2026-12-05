@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { usePortfolio } from '../../hooks/usePortfolio'
+import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import CrossDateTimePicker from '../ui/CrossDateTimePicker'
 import { fmt2 as fmt } from '../../utils/format'
 import { lotTaxStatus } from '../../lib/irsLots'
@@ -31,7 +31,6 @@ const isoDate = (d: Date) =>
 type PortfolioPos = {
   id: string; ticker: string; name: string; asset_type: string
   units: number; avg_price: number; current_value: number
-  pl: number; plPct: number
 }
 
 // ── Utilitários ────────────────────────────────────────────────────────────
@@ -77,10 +76,10 @@ function calcularImpostoMaisValias(
 
 // ── PositionCard ───────────────────────────────────────────────────────────
 
-function PositionCard({ position, selected, onPress }: {
-  position: PortfolioPos; selected: boolean; onPress: () => void
+function PositionCard({ position, resultPct, selected, onPress }: {
+  position: PortfolioPos; resultPct: number | null; selected: boolean; onPress: () => void
 }) {
-  const pos = position.pl >= 0
+  const pos = (resultPct ?? 0) >= 0
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -101,8 +100,8 @@ function PositionCard({ position, selected, onPress }: {
       <Text style={{ color: '#475569', fontSize: 10, marginTop: 2 }} numberOfLines={1}>
         {position.name}
       </Text>
-      <Text style={{ color: pos ? '#34d399' : '#f87171', fontSize: 12, fontWeight: '600', marginTop: 10 }}>
-        {pos ? '+' : ''}{(position.plPct * 100).toFixed(1)}%
+      <Text style={{ color: resultPct === null ? '#94a3b8' : pos ? '#34d399' : '#f87171', fontSize: 12, fontWeight: '600', marginTop: 10 }}>
+        {resultPct === null ? '—' : `${pos ? '+' : ''}${(resultPct * 100).toFixed(1)}%`}
       </Text>
       <Text style={{ color: '#94a3b8', fontSize: 11, marginTop: 2 }}>
         {position.units.toLocaleString('pt-PT', { maximumFractionDigits: 3 })} un.
@@ -227,7 +226,10 @@ function ResultCard({ result }: { result: CalcResult }) {
 // ── Componente principal ───────────────────────────────────────────────────
 
 export default function SimuladorMaisValias() {
-  const { data, isLoading } = usePortfolio()
+  // Regra única do resultado (lib/portfolioGroups.ts): "—" quando desconhecido.
+  const results = usePortfolioResults()
+  const { data } = results.portfolio
+  const isLoading = results.isLoading
   const positions: PortfolioPos[] = (data?.assets ?? []) as PortfolioPos[]
 
   const [selectedId,      setSelectedId]      = useState<string | null>(null)
@@ -282,7 +284,7 @@ export default function SimuladorMaisValias() {
             contentContainerStyle={{ paddingRight: 4 }}
           >
             {positions.map((p) => (
-              <PositionCard key={p.id} position={p} selected={p.id === selectedId} onPress={() => selectPosition(p)} />
+              <PositionCard key={p.id} position={p} resultPct={results.byId.get(p.id)?.resultPct ?? null} selected={p.id === selectedId} onPress={() => selectPosition(p)} />
             ))}
           </ScrollView>
         </>

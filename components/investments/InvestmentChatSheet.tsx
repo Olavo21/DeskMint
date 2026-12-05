@@ -7,8 +7,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useInvestmentChat, type InvestMessage, type PendingAction } from '../../hooks/useInvestmentChat'
-import { usePortfolio } from '../../hooks/usePortfolio'
-import { useFmt } from '../../utils/format'
+import { usePortfolioResults } from '../../hooks/usePortfolioResults'
+import { useTranslation } from 'react-i18next'
+import { useFmt, usePct } from '../../utils/format'
 import { colors } from '../../lib/theme'
 
 const QUICK_ACTIONS = [
@@ -28,7 +29,9 @@ interface Props {
 export default function InvestmentChatSheet({ visible, onClose, inline = false }: Props) {
   const insets = useSafeAreaInsets()
   const { messages, isLoading, send, clearChat, confirmAction, rejectAction, confirmingId } = useInvestmentChat()
-  const { data: portfolio } = usePortfolio()
+  const { t } = useTranslation()
+  const results = usePortfolioResults()
+  const portfolio = results.portfolio.data
   const [input, setInput] = useState('')
   const scrollRef = useRef<ScrollView>(null)
 
@@ -45,8 +48,12 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
   }
 
   const fmt = useFmt()
+  const pctFmt = usePct()
 
-  const plPos = (portfolio?.totalPL ?? 0) >= 0
+  // Regra única do resultado (lib/portfolioGroups.ts): "—" quando desconhecido.
+  const { result: totalPL, resultPct: totalPLPct, partial } = results.summary
+  const plPos = (totalPL ?? 0) >= 0
+  const plColor = totalPL === null ? colors.muted : plPos ? colors.accent : colors.dangerText
 
   const panel = (
           <KeyboardAvoidingView
@@ -113,11 +120,12 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={{ color: colors.muted, fontSize: 10, marginBottom: 2 }}>P/L Total</Text>
-                  <Text style={{ fontWeight: '700', fontSize: 13, color: plPos ? colors.accent : colors.dangerText }}>
-                    {plPos ? '+' : ''}{fmt(portfolio.totalPL)}
+                  <Text style={{ fontWeight: '700', fontSize: 13, color: plColor }}>
+                    {totalPL === null ? '—' : `${plPos ? '+' : ''}${fmt(totalPL)}`}
                   </Text>
-                  <Text style={{ fontSize: 11, color: plPos ? colors.accent : colors.dangerText }}>
-                    {plPos ? '+' : ''}{(portfolio.totalPLPct * 100).toFixed(2)}%
+                  <Text style={{ fontSize: 11, color: plColor }}>
+                    {totalPLPct === null ? '' : `${plPos ? '+' : ''}${pctFmt(totalPLPct, 2)}`}
+                    {partial ? `${totalPLPct === null ? '' : ' · '}${t('investments.partialShort')}` : ''}
                   </Text>
                 </View>
               </View>

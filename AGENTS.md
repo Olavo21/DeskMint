@@ -1810,8 +1810,16 @@ folhas). Testes: `lib/portfolioGroups.test.ts`.
 de uma posição → custo `null` (fonte `partial`): a posição mostra "—" e "Faltam
 lotes para calcular", nunca 0,0%. O grupo e o total somam só as posições com
 custo conhecido e dizem "parcial" / "Resultado parcial". Sem lotes nenhuns usa-se
-o capital investido. Por alinhar: as vistas da Análise do portfólio (Total, Tops,
-Imposto) ainda usam o capital investido de todas as posições.
+o capital investido.
+
+**Uma só regra em todo o lado (5 dez 2026).** `positionResult` e
+`summarizeResults` (`lib/portfolioGroups.ts`) e o hook `usePortfolioResults()`
+são o único caminho para o resultado. Usam-nos a Carteira, as vistas Total, Tops
+e Imposto, a Análise, o resumo do Assistente, Gerir ativos, o "Portfolio P/L" dos
+Relatórios e o simulador do Fiscal. O `usePortfolio` deixou de devolver
+`pl`/`plPct`/`totalPL`/`totalCapital` de propósito, para ninguém voltar a fazer
+`valor − capital_investido` à mão. Os Tops ignoram posições sem resultado; o
+Imposto conta só as posições com custo conhecido e diz quais ficam de fora.
 
 **Interruptores:** usar sempre `components/ui/ThemedSwitch.tsx`. O React Native
 Web pinta a bolinha ligada com `activeThumbColor` (verde-azulado próprio) e

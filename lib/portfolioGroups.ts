@@ -102,12 +102,45 @@ export type PortfolioSummary = {
 
 const pct = (result: number, cost: number) => (cost > 0 ? result / cost : null)
 
-function aggregate(items: Pick<PositionRow, 'value' | 'cost'>[]) {
+// ── A regra única do resultado ────────────────────────────────────────────────
+// Usada em todo o lado onde a app mostra "lucro/prejuízo" de uma posição, de um
+// grupo ou da carteira (Carteira, vistas Total/Tops/Imposto, Análise, resumo do
+// Assistente, Gerir ativos, Relatórios, simulador do Fiscal). Ninguém calcula
+// `valor − capital_investido` à mão: um resultado desconhecido não é zero.
+
+export type PositionResult = {
+  cost: number | null       // null: lotes parciais, custo desconhecido
+  costSource: CostSource
+  result: number | null     // value − cost
+  resultPct: number | null  // result / cost (null sem custo ou com custo 0)
+}
+
+export function positionResult(asset: GroupableAsset, lots: GroupableLot[]): PositionResult {
+  const { cost, source } = costBasis(asset, lots)
+  const result = cost === null ? null : asset.current_value - cost
+  return { cost, costSource: source, result, resultPct: result === null || cost === null ? null : pct(result, cost) }
+}
+
+export type ResultSummary = {
+  cost: number              // soma dos custos conhecidos
+  knownValue: number        // valor das posições com custo conhecido
+  result: number | null     // null quando nenhuma posição tem custo conhecido
+  resultPct: number | null
+  partial: boolean          // alguma posição ficou de fora
+}
+
+/** Junta resultados: soma só as posições com custo conhecido e diz se ficou alguma de fora. */
+export function summarizeResults(items: { value: number; cost: number | null }[]): ResultSummary {
   const known = items.filter((i) => i.cost !== null)
   const knownValue = known.reduce((s, i) => s + i.value, 0)
   const cost = known.reduce((s, i) => s + (i.cost as number), 0)
   const result = known.length > 0 ? knownValue - cost : null
-  return { cost, result, resultPct: result === null ? null : pct(result, cost), partial: known.length < items.length }
+  return { cost, knownValue, result, resultPct: result === null ? null : pct(result, cost), partial: known.length < items.length }
+}
+
+function aggregate(items: Pick<PositionRow, 'value' | 'cost'>[]) {
+  const { cost, result, resultPct, partial } = summarizeResults(items)
+  return { cost, result, resultPct, partial }
 }
 
 export function buildPortfolioGroups(assets: GroupableAsset[], lots: GroupableLot[], shadesPerGroup = 4): PortfolioSummary {
@@ -115,17 +148,13 @@ export function buildPortfolioGroups(assets: GroupableAsset[], lots: GroupableLo
   const byGroup = new Map<PortfolioGroupKey, PositionRow[]>()
 
   for (const a of assets) {
-    const { cost, source } = costBasis(a, lots)
-    const result = cost === null ? null : a.current_value - cost
+    const r = positionResult(a, lots)
     const row: PositionRow = {
       id: a.id,
       ticker: a.ticker,
       name: a.name?.trim() || a.ticker,
       value: a.current_value,
-      cost,
-      costSource: source,
-      result,
-      resultPct: result === null || cost === null ? null : pct(result, cost),
+      ...r,
       weight: total > 0 ? a.current_value / total : 0,
       shade: 0,
     }

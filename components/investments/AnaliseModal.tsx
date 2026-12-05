@@ -4,7 +4,8 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
-import { usePortfolio } from '../../hooks/usePortfolio'
+import { usePortfolioResults } from '../../hooks/usePortfolioResults'
+import { useTranslation } from 'react-i18next'
 import { usePortfolioHistory } from '../../hooks/usePortfolioHistory'
 import PortfolioLineChart, { type Range } from './PortfolioLineChart'
 import LotsModal from './LotsModal'
@@ -13,7 +14,7 @@ import FundamentalsModal from './FundamentalsModal'
 import { useLookThrough } from '../../hooks/useEtfComposition'
 import { usePortfolioLimits, STATUS_COLOR } from '../../hooks/usePortfolioLimits'
 import { getColor } from '../../lib/portfolioColors'
-import { useFmt } from '../../utils/format'
+import { useFmt, usePct } from '../../utils/format'
 import { colors } from '../../lib/theme'
 
 interface Props {
@@ -26,7 +27,10 @@ export default function AnaliseModal({ visible, onClose }: Props) {
   const [lotsAsset, setLotsAsset]     = useState<{ id: string; ticker: string; assetType: string } | null>(null)
   const [compEtf, setCompEtf]         = useState<{ id: string; ticker: string } | null>(null)
   const [fundAsset, setFundAsset]     = useState<{ id: string; ticker: string; price?: number } | null>(null)
-  const { data }                      = usePortfolio()
+  const { t }                         = useTranslation()
+  const results                     = usePortfolioResults()
+  const data                        = results.portfolio.data
+  const pctFmt                      = usePct()
   const historyQuery                  = usePortfolioHistory(range)
   const fmt                           = useFmt()
   const lookThrough                   = useLookThrough(data?.assets ?? [])
@@ -48,15 +52,17 @@ export default function AnaliseModal({ visible, onClose }: Props) {
   const [showLimitForm, setShowLimitForm] = useState(false)
 
   const totalValue = data?.totalValue ?? 0
-  const totalPL    = data?.totalPL    ?? 0
-  const totalPLPct = data?.totalPLPct ?? 0
+  // Regra única do resultado (lib/portfolioGroups.ts): null = desconhecido.
+  const totalPL    = results.summary.result
+  const totalPLPct = results.summary.resultPct
+  const partial    = results.summary.partial
   const assets     = data?.assets     ?? []
 
   const hist           = historyQuery.data ?? []
   const periodDelta    = hist.length >= 2 ? hist[hist.length - 1].value - hist[0].value : 0
   const periodDeltaPct = hist.length >= 2 ? (hist[hist.length - 1].value / hist[0].value - 1) * 100 : 0
   const periodPos      = periodDelta >= 0
-  const overallPos     = totalPL >= 0
+  const overallPos     = (totalPL ?? 0) >= 0
 
   const sorted = [...assets].sort((a, b) => b.current_value - a.current_value)
   const maxVal = sorted[0]?.current_value ?? 1
@@ -160,12 +166,14 @@ export default function AnaliseModal({ visible, onClose }: Props) {
             }}>
               <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 8 }}>Desempenho</Text>
               <Text style={{
-                color: overallPos ? colors.accent : colors.dangerText,
+                color: totalPLPct === null ? colors.muted : overallPos ? colors.accent : colors.dangerText,
                 fontSize: 26, fontWeight: '800', marginBottom: 4,
               }}>
-                {overallPos ? '+' : ''}{(totalPLPct * 100).toFixed(2)}%
+                {totalPLPct === null ? '—' : `${overallPos ? '+' : ''}${pctFmt(totalPLPct, 2)}`}
               </Text>
-              <Text style={{ color: colors.subtle, fontSize: 11 }}>desde compra</Text>
+              <Text style={{ color: colors.subtle, fontSize: 11 }}>
+                {partial ? t('investments.partialResult') : 'desde compra'}
+              </Text>
             </View>
 
             {/* Lucros e Perdas */}
@@ -175,14 +183,15 @@ export default function AnaliseModal({ visible, onClose }: Props) {
             }}>
               <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 8 }}>Lucros e Perdas</Text>
               <Text style={{
-                color: overallPos ? colors.accent : colors.dangerText,
+                color: totalPL === null ? colors.muted : overallPos ? colors.accent : colors.dangerText,
                 fontSize: 22, fontWeight: '800', marginBottom: 8,
               }}>
-                {overallPos ? '+' : ''}{fmt(totalPL)}
+                {totalPL === null ? '—' : `${overallPos ? '+' : ''}${fmt(totalPL)}`}
               </Text>
               <Text style={{ color: colors.subtle, fontSize: 11 }}>Realizado: 0 €</Text>
               <Text style={{ color: colors.subtle, fontSize: 11, marginTop: 2 }}>
-                Não realizado: {overallPos ? '+' : ''}{fmt(totalPL)}
+                Não realizado: {totalPL === null ? '—' : `${overallPos ? '+' : ''}${fmt(totalPL)}`}
+                {partial && totalPL !== null ? ` · ${t('investments.partialShort')}` : ''}
               </Text>
             </View>
           </View>
@@ -215,7 +224,8 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                 const weight  = totalValue > 0 ? (asset.current_value / totalValue) * 100 : 0
                 const barFill = asset.current_value / maxVal
                 const color   = getColor(assets.findIndex((a) => a.id === asset.id))
-                const pos     = asset.pl >= 0
+                const pl      = results.byId.get(asset.id)?.result ?? null
+                const pos     = (pl ?? 0) >= 0
 
                 return (
                   <View key={asset.id} style={{ marginBottom: i < sorted.length - 1 ? 16 : 0 }}>
@@ -289,9 +299,13 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                     {/* Value + P&L */}
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ color: colors.muted, fontSize: 11 }}>{fmt(asset.current_value)}</Text>
-                      <Text style={{ color: pos ? colors.accent : colors.dangerText, fontSize: 11, fontWeight: '600' }}>
-                        {pos ? '+' : ''}{fmt(asset.pl)}
-                      </Text>
+                      {pl === null ? (
+                        <Text style={{ color: colors.muted, fontSize: 11 }}>— · {t('investments.missingLots')}</Text>
+                      ) : (
+                        <Text style={{ color: pos ? colors.accent : colors.dangerText, fontSize: 11, fontWeight: '600' }}>
+                          {pos ? '+' : ''}{fmt(pl)}
+                        </Text>
+                      )}
                     </View>
                   </View>
                 )

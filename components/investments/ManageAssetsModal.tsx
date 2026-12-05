@@ -9,14 +9,15 @@ import { usePortfolio } from '../../hooks/usePortfolio'
 import { getColor } from '../../lib/portfolioColors'
 import TickerLogo from '../ui/TickerLogo'
 import ThemedSwitch from '../ui/ThemedSwitch'
-import { useFmt } from '../../utils/format'
+import { useFmt, usePct } from '../../utils/format'
+import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import { colors } from '../../lib/theme'
 import { useTranslation } from 'react-i18next'
 
 type Asset = {
   id: string; name: string; ticker: string; broker: string; asset_type: string
   units: number; avg_price: number; capital_invested: number
-  current_value: number; pl: number; plPct: number; allocation: number | null
+  current_value: number; allocation: number | null
   is_extra: boolean
 }
 
@@ -43,7 +44,10 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
   const assets = (data?.assets ?? []) as Asset[]
 
   const fmt = useFmt()
+  const pctFmt = usePct()
   const { t } = useTranslation()
+  // Regra única do resultado (lib/portfolioGroups.ts): null = desconhecido.
+  const results = usePortfolioResults()
   const [editState, setEditState] = useState<EditState | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
@@ -221,7 +225,8 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
             )}
 
             {assets.map((asset, i) => {
-              const plPos = asset.pl >= 0
+              const plPct = results.byId.get(asset.id)?.resultPct ?? null
+              const plPos = (plPct ?? 0) >= 0
               const isConfirming = confirmDeleteId === asset.id
               return (
                 <View key={asset.id}>
@@ -238,8 +243,8 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
                     </View>
                     <View className="items-end mr-1">
                       <Text className="text-ink-soft text-sm font-semibold">{fmt(asset.current_value)}</Text>
-                      <Text className="text-xs" style={{ color: plPos ? colors.accent : colors.dangerText }}>
-                        {plPos ? '+' : ''}{(asset.plPct * 100).toFixed(1)}%
+                      <Text className="text-xs" style={{ color: plPct === null ? colors.muted : plPos ? colors.accent : colors.dangerText }}>
+                        {plPct === null ? '—' : `${plPos ? '+' : ''}${pctFmt(plPct)}`}
                       </Text>
                     </View>
                     <TouchableOpacity

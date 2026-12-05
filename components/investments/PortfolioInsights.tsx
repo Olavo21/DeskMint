@@ -1,12 +1,12 @@
-// Estatísticas do portfólio (Total, Tops, Alocação, Projeção, Imposto, Objetivo),
-// calculadas no cliente, sem chamadas à API. Estavam no separador Assistente; na
-// 1.9.0 passaram para o Investir (o Assistente passa a ser só a conversa com o
-// Sr. Mint, atrás de EXPO_PUBLIC_ENABLE_ASSISTANT). Ainda com cores antigas
-// dentro de cada vista: passam aos tokens no último passo da 1.9.0.
+// Estatísticas do portfólio (Total, Tops, Alocação, Setores, Projeção, Imposto,
+// Objetivo), calculadas no cliente, sem chamadas à API. Estavam no separador
+// Assistente; na 1.9.0 passaram para o Investir. O resultado (lucro/prejuízo)
+// vem de usePortfolioResults(), a regra única de lib/portfolioGroups.ts: lotes
+// completos → custo dos lotes; lotes parciais → "—"; sem lotes → capital.
 import { useState, useMemo } from 'react'
 import { View, Text, TouchableOpacity, ScrollView, TextInput, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { usePortfolio } from '../../hooks/usePortfolio'
+import { usePortfolioResults, type PositionResult, type ResultSummary } from '../../hooks/usePortfolioResults'
 import { useAuthStore } from '../../stores/authStore'
 import { useFmt, formatPercent } from '../../utils/format'
 import { colors } from '../../lib/theme'
@@ -21,8 +21,9 @@ type CardKey = 'total' | 'tops' | 'allocation' | 'sectors' | 'projection' | 'tax
 type Asset = {
   id: string; name: string; ticker: string; asset_type: string
   broker: string; capital_invested: number; current_value: number
-  pl: number; plPct: number
 }
+
+type Results = Map<string, PositionResult>
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -61,6 +62,13 @@ function pmt(pvVal: number, fvTarget: number, rAnnual: number, years: number): n
 
 // Com sinal, na língua da app ("+4,8%" em pt).
 function pct(v: number) { return `${v >= 0 ? '+' : ''}${formatPercent(v, i18n.language)}` }
+const pct0 = (v: number) => formatPercent(v, i18n.language, 0)
+const resultColor = (v: number | null) => (v === null ? colors.muted : v >= 0 ? colors.accent : colors.dangerText)
+
+// Tickers das posições sem custo conhecido (lotes parciais).
+function missingTickers(assets: Asset[], results: Results) {
+  return assets.filter((a) => results.get(a.id)?.result == null).map((a) => a.ticker)
+}
 
 // ── Shared UI ─────────────────────────────────────────────────────────────────
 
@@ -69,9 +77,8 @@ function Row({ label, value, sub, color }: {
 }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line }}>
-      <Text style={{ color: colors.muted, fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: colors.muted, fontSize: 14, flexShrink: 1, marginRight: 8 }}>{label}</Text>
       <View style={{ alignItems: 'flex-end' }}>
-        {/* Antes '#e2e8f0' por omissão: quase invisível no cartão branco. */}
         <Text style={{ color: color ?? colors.ink, fontWeight: '600', fontSize: 14 }}>{value}</Text>
         {sub ? <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{sub}</Text> : null}
       </View>
@@ -88,88 +95,123 @@ function InsightBox({ text }: { text: string }) {
   )
 }
 
+function WarningBox({ text }: { text: string }) {
+  return (
+    <View style={{ marginTop: 14, flexDirection: 'row', gap: 8, backgroundColor: colors.warningSoft, borderWidth: 1, borderColor: colors.warningLine, borderRadius: 12, padding: 12 }}>
+      <Ionicons name="information-circle-outline" size={14} color={colors.warningText} style={{ marginTop: 1 }} />
+      <Text style={{ color: colors.warningText, fontSize: 11, lineHeight: 17, flex: 1 }}>{text}</Text>
+    </View>
+  )
+}
+
+// Aviso das posições que ficam fora do resultado.
+function MissingLotsNote({ tickers }: { tickers: string[] }) {
+  if (tickers.length === 0) return null
+  return (
+    <WarningBox text={`${i18n.t('investments.missingLots')}: ${tickers.join(', ')}. O resultado conta só as outras posições.`} />
+  )
+}
+
 function EmptyPortfolio() {
   return (
-    <View className="items-center py-12 gap-3">
-      <Ionicons name="pie-chart-outline" size={40} color="#334155" />
-      <Text className="text-dark-500 text-sm text-center">
-        Sem ativos no portfólio.{'\n'}Adiciona ativos com o botão "Novo Ativo".
+    <View style={{ alignItems: 'center', paddingVertical: 48, gap: 12 }}>
+      <Ionicons name="pie-chart-outline" size={40} color={colors.subtle} />
+      <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>
+        Sem ativos no portfólio.{'\n'}Adiciona ativos com o botão "Adicionar".
       </Text>
     </View>
   )
 }
 
+const SectionLabel = ({ children, top = false }: { children: string; top?: boolean }) => (
+  <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8, marginTop: top ? 16 : 0, marginBottom: 4 }}>
+    {children}
+  </Text>
+)
+
 // ── Card: Total ───────────────────────────────────────────────────────────────
 
-function CardTotal({ assets, totalValue, totalCapital, totalPL, totalPLPct }: {
-  assets: Asset[]; totalValue: number; totalCapital: number
-  totalPL: number; totalPLPct: number
+function CardTotal({ assets, totalValue, summary, results }: {
+  assets: Asset[]; totalValue: number; summary: ResultSummary; results: Results
 }) {
   const fmt = useFmt()
   if (assets.length === 0) return <EmptyPortfolio />
 
-  const plColor = totalPL >= 0 ? colors.accent : colors.danger
+  const { result, resultPct, partial, cost } = summary
+  const missing = missingTickers(assets, results)
 
   return (
-    <View className="gap-0">
-      <Row label="Capital investido" value={fmt(totalCapital)} />
-      <Row label="Valor atual"       value={fmt(totalValue)} />
+    <View>
+      <Row label={partial ? 'Custo (posições com custo conhecido)' : 'Custo'} value={result === null ? '—' : fmt(cost)} />
+      <Row label="Valor atual" value={fmt(totalValue)} />
       <Row
         label="Lucro / Prejuízo"
-        value={`${totalPL >= 0 ? '+' : ''}${fmt(totalPL)}`}
-        sub={pct(totalPLPct)}
-        color={plColor}
+        value={result === null ? '—' : `${result >= 0 ? '+' : ''}${fmt(result)}`}
+        sub={result === null ? undefined : `${resultPct === null ? '' : pct(resultPct)}${partial ? ` · ${i18n.t('investments.partialShort')}` : ''}`}
+        color={resultColor(result)}
       />
       <Row label="Nº de ativos" value={String(assets.length)} />
-      <InsightBox
-        text={
-          totalPL >= 0
-            ? `O teu portfólio está ${pct(totalPLPct)} acima do capital investido.`
-            : `O teu portfólio está ${pct(totalPLPct)} abaixo do capital investido.`
-        }
-      />
+      {result !== null && resultPct !== null && (
+        <InsightBox
+          text={
+            Math.abs(result) < 0.005
+              ? `${partial ? 'As posições com custo conhecido estão' : 'O teu portfólio está'} ao nível do custo.`
+              : result > 0
+              ? `${partial ? 'As posições com custo conhecido estão' : 'O teu portfólio está'} ${pct(resultPct)} acima do custo.`
+              : `${partial ? 'As posições com custo conhecido estão' : 'O teu portfólio está'} ${pct(resultPct)} abaixo do custo.`
+          }
+        />
+      )}
+      <MissingLotsNote tickers={missing} />
     </View>
   )
 }
 
 // ── Card: Tops / Flops ────────────────────────────────────────────────────────
 
-function CardTops({ assets }: { assets: Asset[] }) {
+function CardTops({ assets, results }: { assets: Asset[]; results: Results }) {
   const fmt = useFmt()
   if (assets.length === 0) return <EmptyPortfolio />
 
-  const sorted = [...assets].sort((a, b) => b.plPct - a.plPct)
+  // Só entram posições com percentagem conhecida: um "—" não é melhor nem pior.
+  const known = assets
+    .map((a) => ({ a, r: results.get(a.id) }))
+    .filter((x): x is { a: Asset; r: PositionResult & { result: number; resultPct: number } } =>
+      x.r?.result != null && x.r.resultPct != null)
+  const sorted = [...known].sort((x, y) => y.r.resultPct - x.r.resultPct)
   const tops  = sorted.slice(0, 3)
-  const flops = [...sorted].reverse().slice(0, 3).filter((a) => a.plPct < tops[tops.length - 1]?.plPct)
+  const flops = [...sorted].reverse().slice(0, 3).filter((x) => x.r.resultPct < tops[tops.length - 1]?.r.resultPct)
+  const missing = missingTickers(assets, results)
 
-  function AssetRow({ a, rank }: { a: Asset; rank: number }) {
-    const color = a.plPct >= 0 ? '#34d399' : '#f87171'
+  function AssetRow({ a, r, rank }: { a: Asset; r: { result: number; resultPct: number }; rank: number }) {
+    const color = resultColor(r.result)
     return (
-      <View className="flex-row items-center gap-3 py-2.5 border-b border-dark-700">
-        <Text className="text-dark-500 text-xs w-4">{rank}</Text>
-        <View className="flex-1">
-          <Text className="text-dark-100 text-sm font-semibold">{a.ticker}</Text>
-          <Text className="text-dark-500 text-xs" numberOfLines={1}>{a.name}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+        <Text style={{ color: colors.subtle, fontSize: 12, width: 16 }}>{rank}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '600' }}>{a.ticker}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>{a.name}</Text>
         </View>
-        <View className="items-end">
-          <Text style={{ color, fontWeight: '700', fontSize: 13 }}>{pct(a.plPct)}</Text>
-          <Text className="text-dark-500 text-xs">{fmt(a.pl >= 0 ? a.pl : -a.pl)}</Text>
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text style={{ color, fontWeight: '700', fontSize: 13 }}>{pct(r.resultPct)}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }}>{`${r.result >= 0 ? '+' : '−'}${fmt(Math.abs(r.result))}`}</Text>
         </View>
       </View>
     )
   }
 
   return (
-    <View className="gap-0">
-      <Text className="text-dark-500 text-xs uppercase tracking-wider mb-1">Melhores</Text>
-      {tops.map((a, i) => <AssetRow key={a.id} a={a} rank={i + 1} />)}
+    <View>
+      {tops.length > 0 && <SectionLabel>Melhores</SectionLabel>}
+      {tops.map((x, i) => <AssetRow key={x.a.id} a={x.a} r={x.r} rank={i + 1} />)}
 
       {flops.length > 0 && (
         <>
-          <Text className="text-dark-500 text-xs uppercase tracking-wider mt-4 mb-1">Piores</Text>
-          {flops.map((a, i) => <AssetRow key={a.id} a={a} rank={i + 1} />)}
+          <SectionLabel top>Piores</SectionLabel>
+          {flops.map((x, i) => <AssetRow key={x.a.id} a={x.a} r={x.r} rank={i + 1} />)}
         </>
       )}
+      <MissingLotsNote tickers={missing} />
     </View>
   )
 }
@@ -217,7 +259,6 @@ function CardSectors({ assets, totalValue }: { assets: Asset[]; totalValue: numb
 
 function CardAllocation({ assets, totalValue }: { assets: Asset[]; totalValue: number }) {
   const fmt = useFmt()
-  if (assets.length === 0) return <EmptyPortfolio />
 
   const byType = useMemo(() => {
     const map: Record<string, number> = {}
@@ -239,38 +280,40 @@ function CardAllocation({ assets, totalValue }: { assets: Asset[]; totalValue: n
       .sort((a, b) => b.valor - a.valor)
   }, [assets, totalValue])
 
+  if (assets.length === 0) return <EmptyPortfolio />
+
   const biggest = assets.reduce((m, a) => a.current_value > m.current_value ? a : m, assets[0])
   const biggestPct = totalValue > 0 ? biggest.current_value / totalValue : 0
 
   return (
-    <View className="gap-0">
-      <Text className="text-dark-500 text-xs uppercase tracking-wider mb-1">Por Tipo</Text>
+    <View>
+      <SectionLabel>Por Tipo</SectionLabel>
       {byType.map(({ tipo, valor, pct: p }) => (
-        <View key={tipo} className="py-2 border-b border-dark-700">
-          <View className="flex-row justify-between mb-1.5">
-            <Text className="text-dark-200 text-sm">{tipo}</Text>
-            <Text className="text-dark-200 text-sm font-semibold">{(p * 100).toFixed(1)}%</Text>
+        <View key={tipo} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+            <Text style={{ color: colors.inkSoft, fontSize: 14 }}>{tipo}</Text>
+            <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '600' }}>{formatPercent(p, i18n.language)}</Text>
           </View>
-          <View className="h-1.5 bg-dark-700 rounded-full overflow-hidden">
-            <View style={{ width: `${p * 100}%`, height: '100%', backgroundColor: '#14b8a6', borderRadius: 99 }} />
+          <View style={{ height: 6, backgroundColor: colors.track, borderRadius: 99, overflow: 'hidden' }}>
+            <View style={{ width: `${p * 100}%`, height: '100%', backgroundColor: colors.accent, borderRadius: 99 }} />
           </View>
-          <Text className="text-dark-500 text-xs mt-1">{fmt(valor)}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{fmt(valor)}</Text>
         </View>
       ))}
 
-      <Text className="text-dark-500 text-xs uppercase tracking-wider mt-4 mb-1">Por Corretora</Text>
+      <SectionLabel top>Por Corretora</SectionLabel>
       {byBroker.map(({ broker, pct: p }) => (
-        <View key={broker} className="flex-row justify-between py-2 border-b border-dark-700">
-          <Text className="text-dark-300 text-sm">{broker}</Text>
-          <Text className="text-dark-200 text-sm font-semibold">{(p * 100).toFixed(1)}%</Text>
+        <View key={broker} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+          <Text style={{ color: colors.inkSoft, fontSize: 14 }}>{broker}</Text>
+          <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '600' }}>{formatPercent(p, i18n.language)}</Text>
         </View>
       ))}
 
       <InsightBox
         text={
           biggestPct > 0.5
-            ? `${biggest.ticker} representa ${(biggestPct * 100).toFixed(0)}% do portfólio — concentração elevada.`
-            : `Maior posição: ${biggest.ticker} com ${(biggestPct * 100).toFixed(0)}% — diversificação razoável.`
+            ? `${biggest.ticker} representa ${pct0(biggestPct)} do portfólio — concentração elevada.`
+            : `Maior posição: ${biggest.ticker} com ${pct0(biggestPct)} — diversificação razoável.`
         }
       />
     </View>
@@ -291,17 +334,18 @@ function CardProjection({ totalValue, monthlyInvest, investorType }: {
     fvVal: fv(totalValue, pmtAmt, rate, years),
   }))
 
+  const tile = { flex: 1, backgroundColor: colors.surfaceMuted, borderRadius: 12, padding: 12 } as const
 
   return (
-    <View className="gap-0">
-      <View className="flex-row gap-2 mb-4">
-        <View className="flex-1 bg-dark-700 rounded-xl p-3">
-          <Text className="text-dark-500 text-xs mb-1">Portfólio atual</Text>
-          <Text className="text-dark-100 text-base font-bold">{fmt(totalValue)}</Text>
+    <View>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
+        <View style={tile}>
+          <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 4 }}>Portfólio atual</Text>
+          <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '700' }}>{fmt(totalValue)}</Text>
         </View>
-        <View className="flex-1 bg-dark-700 rounded-xl p-3">
-          <Text className="text-dark-500 text-xs mb-1">Aporte mensal</Text>
-          <Text className="text-dark-100 text-base font-bold">
+        <View style={tile}>
+          <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 4 }}>Aporte mensal</Text>
+          <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '700' }}>
             {pmtAmt > 0 ? fmt(pmtAmt) : '—'}
           </Text>
         </View>
@@ -309,69 +353,78 @@ function CardProjection({ totalValue, monthlyInvest, investorType }: {
 
       <Row
         label="Taxa usada"
-        value={`${formatPercent(rate, i18n.language, 0)} a.a.`}
+        value={`${pct0(rate)} a.a.`}
         sub={i18n.t(`investorTypes.${(investorType ?? 'MODERATE').toLowerCase()}`)}
       />
 
       {scenarios.map(({ years, fvVal }) => (
-        <Row
-          key={years}
-          label={`Daqui a ${years} anos`}
-          value={fmt(fvVal)}
-          color="#2dd4bf"
-        />
+        <Row key={years} label={`Daqui a ${years} anos`} value={fmt(fvVal)} color={colors.accent} />
       ))}
 
       <InsightBox
-        text={`Com ${fmt(pmtAmt)}/mês e taxa ${(rate * 100).toFixed(0)}%, em 20 anos o teu portfólio pode valer ${fmt(scenarios[2].fvVal)}.`}
+        text={`Com ${fmt(pmtAmt)}/mês e taxa ${pct0(rate)}, em 20 anos o teu portfólio pode valer ${fmt(scenarios[2].fvVal)}.`}
       />
     </View>
   )
 }
 
 // ── Card: Tax ─────────────────────────────────────────────────────────────────
+// Só as posições com custo conhecido: a mais-valia de uma posição com lotes
+// parciais não se sabe, e estimar-lhe imposto seria inventar.
 
-function CardTax({ assets, totalValue, totalCapital, totalPL }: {
-  assets: Asset[]; totalValue: number; totalCapital: number; totalPL: number
+function CardTax({ assets, summary, results }: {
+  assets: Asset[]; summary: ResultSummary; results: Results
 }) {
   const fmt = useFmt()
   if (assets.length === 0) return <EmptyPortfolio />
 
-  const taxableGain  = Math.max(0, totalPL)
-  const taxEstimated = taxableGain * 0.28
-  const netGain      = totalPL - taxEstimated
+  const { result, partial, cost, knownValue } = summary
+  const missing = missingTickers(assets, results)
 
-  const plColor = totalPL >= 0 ? colors.accent : colors.danger
+  if (result === null) {
+    return (
+      <View>
+        <Row label="Mais-valias brutas" value="—" color={colors.muted} />
+        <Row label="Imposto estimado" value="—" color={colors.muted} />
+        <MissingLotsNote tickers={missing} />
+      </View>
+    )
+  }
+
+  const taxEstimated = Math.max(0, result) * 0.28
+  const netGain      = result - taxEstimated
 
   return (
-    <View className="gap-0">
-      <Row label="Capital investido"     value={fmt(totalCapital)} />
-      <Row label="Valor de venda atual"  value={fmt(totalValue)} />
+    <View>
+      <Row label={partial ? 'Custo (posições com custo conhecido)' : 'Custo'} value={fmt(cost)} />
+      <Row label={partial ? 'Valor de venda (mesmas posições)' : 'Valor de venda atual'} value={fmt(knownValue)} />
       <Row
         label="Mais-valias brutas"
-        value={`${totalPL >= 0 ? '+' : ''}${fmt(totalPL)}`}
-        color={plColor}
+        value={`${result >= 0 ? '+' : ''}${fmt(result)}`}
+        sub={partial ? i18n.t('investments.partialShort') : undefined}
+        color={resultColor(result)}
       />
-      {totalPL > 0 ? (
+      {result > 0 ? (
         <>
-          <Row label="Imposto estimado (28%)" value={`− ${fmt(taxEstimated)}`} color="#f87171" />
-          <Row label="Ganho líquido"           value={fmt(netGain)} color="#2dd4bf" />
+          <Row label="Imposto estimado (28%)" value={`− ${fmt(taxEstimated)}`} color={colors.dangerText} />
+          <Row label="Ganho líquido"           value={fmt(netGain)} color={colors.accent} />
         </>
       ) : (
-        <Row label="Imposto estimado" value="0,00 €" sub="Menos-valia — sem imposto" color="#34d399" />
+        <Row label="Imposto estimado" value={fmt(0)} sub={result < 0 ? 'Menos-valia — sem imposto' : 'Sem mais-valia — sem imposto'} color={colors.accent} />
       )}
 
-      <View style={{ marginTop: 14, flexDirection: 'row', gap: 8, backgroundColor: '#fffbeb', borderWidth: 1, borderColor: '#fde68a', borderRadius: 12, padding: 12 }}>
-        <Ionicons name="information-circle-outline" size={14} color="#d97706" style={{ marginTop: 1 }} />
-        <Text style={{ color: '#92400e', fontSize: 11, lineHeight: 17, flex: 1 }}>
-          Simulação com taxa de 28% sobre todo o ganho. Não considera a isenção da cripto detida 365 dias ou mais, a exclusão parcial de ações e ETF com 2 anos ou mais, nem o englobamento. Informação geral, não substitui um contabilista.
-        </Text>
-      </View>
+      <MissingLotsNote tickers={missing} />
+      <WarningBox text="Simulação com taxa de 28% sobre todo o ganho. Não considera a isenção da cripto detida 365 dias ou mais, a exclusão parcial de ações e ETF com 2 anos ou mais, nem o englobamento. Informação geral, não substitui um contabilista." />
     </View>
   )
 }
 
 // ── Card: Goal ────────────────────────────────────────────────────────────────
+
+const inputStyle = {
+  backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.line, borderRadius: 12,
+  paddingHorizontal: 12, paddingVertical: 12, color: colors.ink, fontSize: 14,
+} as const
 
 function CardGoal({ totalValue, investorType }: {
   totalValue: number; investorType: string | null
@@ -390,66 +443,68 @@ function CardGoal({ totalValue, investorType }: {
     return { pmtNeeded: pmt(totalValue, fvTarget, rate, y), fvTarget, years: y }
   }, [goal, years, totalValue, rate])
 
+  const highlight = { marginTop: 16, backgroundColor: colors.accentSoft, borderRadius: 16, padding: 16, alignItems: 'center' } as const
+
   return (
-    <View className="gap-4">
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 6 }}>Objetivo (€)</Text>
+    <View style={{ gap: 16 }}>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 6 }}>Objetivo (€)</Text>
           <TextInput
             value={goal}
             onChangeText={setGoal}
             placeholder="100.000"
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={colors.subtle}
             keyboardType="numeric"
-            style={{ backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12, color: '#0f172a', fontSize: 14 }}
+            style={inputStyle}
           />
         </View>
         <View style={{ width: 100 }}>
-          <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 6 }}>Prazo (anos)</Text>
+          <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 6 }}>Prazo (anos)</Text>
           <TextInput
             value={years}
             onChangeText={setYears}
             placeholder="10"
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={colors.subtle}
             keyboardType="numeric"
-            style={{ backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 12, color: '#0f172a', fontSize: 14 }}
+            style={inputStyle}
           />
         </View>
       </View>
 
       {result ? (
-        <View className="gap-0">
-          <Row label="Portfólio atual (PV)"  value={fmt(totalValue)}             color="#0f172a" />
-          <Row label="Objetivo (FV)"          value={fmt(result.fvTarget)}        color="#0f172a" />
-          <Row label="Taxa assumida"          value={`${(rate * 100).toFixed(0)}% a.a.`} sub={investorType ?? 'MODERATE'} color="#0f172a" />
-          <Row label="Prazo"                  value={`${result.years} anos`}      color="#0f172a" />
+        <View>
+          <Row label="Portfólio atual (PV)"  value={fmt(totalValue)} />
+          <Row label="Objetivo (FV)"          value={fmt(result.fvTarget)} />
+          <Row label="Taxa assumida"          value={`${pct0(rate)} a.a.`} sub={i18n.t(`investorTypes.${(investorType ?? 'MODERATE').toLowerCase()}`)} />
+          <Row label="Prazo"                  value={`${result.years} anos`} />
           {result.pmtNeeded > 0 ? (
             <>
-              <View style={{ marginTop: 16, backgroundColor: '#0f2a26', borderWidth: 1, borderColor: '#14b8a640', borderRadius: 16, padding: 16, alignItems: 'center' }}>
-                <Text style={{ color: '#5eead4', fontSize: 11, marginBottom: 4 }}>Aporte mensal necessário</Text>
-                <Text style={{ color: '#2dd4bf', fontSize: 28, fontWeight: '900' }}>
+              <View style={highlight}>
+                <Text style={{ color: colors.accent, fontSize: 11, marginBottom: 4 }}>Aporte mensal necessário</Text>
+                <Text style={{ color: colors.accent, fontSize: 28, fontWeight: '900' }}>
                   {fmt(result.pmtNeeded)}
                 </Text>
-                <Text style={{ color: '#64748b', fontSize: 11, marginTop: 4 }}>/ mês</Text>
+                <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>/ mês</Text>
               </View>
               <InsightBox
-                text={`Com ${fmt(result.pmtNeeded)}/mês durante ${result.years} anos a ${(rate * 100).toFixed(0)}% a.a., atinges ${fmt(result.fvTarget)}.`}
+                text={`Com ${fmt(result.pmtNeeded)}/mês durante ${result.years} anos a ${pct0(rate)} a.a., atinges ${fmt(result.fvTarget)}.`}
               />
             </>
           ) : (
-            <View style={{ marginTop: 16, backgroundColor: '#0f2a26', borderWidth: 1, borderColor: '#14b8a640', borderRadius: 16, padding: 16, alignItems: 'center' }}>
-              <Ionicons name="checkmark-circle" size={28} color="#34d399" />
-              <Text style={{ color: '#34d399', fontSize: 14, fontWeight: '600', marginTop: 8 }}>Objetivo já atingido!</Text>
-              <Text style={{ color: '#94a3b8', fontSize: 11, marginTop: 4, textAlign: 'center' }}>
+            <View style={highlight}>
+              <Ionicons name="checkmark-circle" size={28} color={colors.accent} />
+              <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600', marginTop: 8 }}>Objetivo já atingido!</Text>
+              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4, textAlign: 'center' }}>
                 O teu portfólio atual supera o objetivo definido.
               </Text>
             </View>
           )}
         </View>
       ) : (
-        <View className="items-center py-8 gap-2">
-          <Ionicons name="calculator-outline" size={36} color="#94a3b8" />
-          <Text style={{ color: '#64748b', fontSize: 13, textAlign: 'center' }}>
+        <View style={{ alignItems: 'center', paddingVertical: 32, gap: 8 }}>
+          <Ionicons name="calculator-outline" size={36} color={colors.subtle} />
+          <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>
             Introduz o objetivo e o prazo{'\n'}para calcular o aporte necessário.
           </Text>
         </View>
@@ -461,15 +516,13 @@ function CardGoal({ totalValue, investorType }: {
 // ── Secção para o Investir ───────────────────────────────────────────────────
 
 export default function PortfolioInsights() {
-  const { data, isLoading } = usePortfolio()
+  const { portfolio, byId, summary, isLoading } = usePortfolioResults()
+  const data = portfolio.data
   const profile = useAuthStore((s) => s.profile)
   const [active, setActive] = useState<CardKey>('total')
 
-  const assets       = (data?.assets ?? []) as Asset[]
-  const totalValue   = data?.totalValue   ?? 0
-  const totalCapital = data?.totalCapital ?? 0
-  const totalPL      = data?.totalPL      ?? 0
-  const totalPLPct   = data?.totalPLPct   ?? 0
+  const assets        = (data?.assets ?? []) as Asset[]
+  const totalValue    = data?.totalValue ?? 0
   const investorType  = (profile?.investor_type as string | null) ?? null
   const monthlyInvest = (profile?.monthly_invest as number | null) ?? 0
 
@@ -482,12 +535,12 @@ export default function PortfolioInsights() {
       )
     }
     switch (active) {
-      case 'total':      return <CardTotal assets={assets} totalValue={totalValue} totalCapital={totalCapital} totalPL={totalPL} totalPLPct={totalPLPct} />
-      case 'tops':       return <CardTops assets={assets} />
+      case 'total':      return <CardTotal assets={assets} totalValue={totalValue} summary={summary} results={byId} />
+      case 'tops':       return <CardTops assets={assets} results={byId} />
       case 'allocation': return <CardAllocation assets={assets} totalValue={totalValue} />
       case 'sectors':    return <CardSectors assets={assets} totalValue={totalValue} />
       case 'projection': return <CardProjection totalValue={totalValue} monthlyInvest={monthlyInvest} investorType={investorType} />
-      case 'tax':        return <CardTax assets={assets} totalValue={totalValue} totalCapital={totalCapital} totalPL={totalPL} />
+      case 'tax':        return <CardTax assets={assets} summary={summary} results={byId} />
       case 'goal':       return <CardGoal totalValue={totalValue} investorType={investorType} />
     }
   }

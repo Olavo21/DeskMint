@@ -40,9 +40,11 @@ const colors = {
   danger: '#EF4444',       // valores negativos, erros, apagar
   dangerText: '#DC2626',   // texto negativo pequeno (contraste >= 4,5:1 sobre branco)
   warning: '#F59E0B',      // metas, Founder, avisos
-  warningSoft: '#FFFBEB',  // fundo de blocos com warning (comissões pendentes)
-  wantsSoft: '#EEF2FF',
-  dangerSoft: '#FEF2F2',   // fundo de células/blocos negativos (dias com comissão cancelada)    // fundo de blocos com wants (comissões por pagar)
+  warningSoft: '#FFFBEB',  // fundo de blocos com warning (comissões pendentes, avisos)
+  warningLine: '#FDE68A',  // borda de blocos de aviso
+  warningText: '#92400E',  // texto dentro de blocos de aviso (contraste sobre warningSoft)
+  wantsSoft: '#EEF2FF',    // fundo de blocos com wants (comissões por pagar)
+  dangerSoft: '#FEF2F2',   // fundo de células/blocos negativos (dias com comissão cancelada)
 
   // Camadas
   scrim: 'rgba(15,23,42,0.35)', // fundo escurecido atrás de folhas e modais
