@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useInvestmentChat, type InvestMessage, type PendingAction } from '../../hooks/useInvestmentChat'
 import { usePortfolio } from '../../hooks/usePortfolio'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 const QUICK_ACTIONS = [
   { label: 'VWCE subiu 1,5% hoje',              icon: 'trending-up-outline'        },
@@ -59,22 +60,22 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
               flexDirection: 'row', alignItems: 'center',
               justifyContent: 'space-between',
               paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10,
-              borderBottomWidth: 1, borderBottomColor: '#1e293b',
+              borderBottomWidth: 1, borderBottomColor: colors.line,
             }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{
                   width: 34, height: 34, borderRadius: 17,
-                  backgroundColor: '#0d2137',
-                  borderWidth: 1, borderColor: '#14b8a640',
+                  backgroundColor: colors.surface,
+                  borderWidth: 1, borderColor: colors.accent,
                   alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <Ionicons name="trending-up" size={17} color="#14b8a6" />
+                  <Ionicons name="trending-up" size={17} color={colors.accent} />
                 </View>
                 <View>
-                  <Text style={{ color: '#f1f5f9', fontWeight: '700', fontSize: 14 }}>
+                  <Text style={{ color: colors.ink, fontWeight: '700', fontSize: 14 }}>
                     Assistente de Portefólio
                   </Text>
-                  <Text style={{ color: '#475569', fontSize: 11 }}>
+                  <Text style={{ color: colors.muted, fontSize: 11 }}>
                     Actualizações por linguagem natural · DeskMint
                   </Text>
                 </View>
@@ -82,12 +83,12 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {messages.length > 0 && (
                   <TouchableOpacity onPress={clearChat} hitSlop={8} style={{ padding: 4 }}>
-                    <Ionicons name="trash-outline" size={17} color="#475569" />
+                    <Ionicons name="trash-outline" size={17} color={colors.muted} />
                   </TouchableOpacity>
                 )}
                 {!inline && (
                   <TouchableOpacity onPress={onClose} hitSlop={8} style={{ padding: 4 }}>
-                    <Ionicons name="close" size={20} color="#64748b" />
+                    <Ionicons name="close" size={20} color={colors.muted} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -98,24 +99,24 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
               <View style={{
                 flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
                 marginHorizontal: 14, marginTop: 10, marginBottom: 2,
-                backgroundColor: '#0d2137',
-                borderRadius: 12, borderWidth: 1, borderColor: '#1e3a5f',
+                backgroundColor: colors.surface,
+                borderRadius: 12, borderWidth: 1, borderColor: colors.line,
                 paddingHorizontal: 14, paddingVertical: 9,
               }}>
                 <View>
-                  <Text style={{ color: '#475569', fontSize: 10, marginBottom: 2 }}>
+                  <Text style={{ color: colors.muted, fontSize: 10, marginBottom: 2 }}>
                     Portefólio actual
                   </Text>
-                  <Text style={{ color: '#f1f5f9', fontWeight: '700', fontSize: 16 }}>
+                  <Text style={{ color: colors.ink, fontWeight: '700', fontSize: 16 }}>
                     {fmt(portfolio.totalValue)}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={{ color: '#475569', fontSize: 10, marginBottom: 2 }}>P/L Total</Text>
-                  <Text style={{ fontWeight: '700', fontSize: 13, color: plPos ? '#14b8a6' : '#ef4444' }}>
+                  <Text style={{ color: colors.muted, fontSize: 10, marginBottom: 2 }}>P/L Total</Text>
+                  <Text style={{ fontWeight: '700', fontSize: 13, color: plPos ? colors.accent : colors.dangerText }}>
                     {plPos ? '+' : ''}{fmt(portfolio.totalPL)}
                   </Text>
-                  <Text style={{ fontSize: 11, color: plPos ? '#0d9488' : '#dc2626' }}>
+                  <Text style={{ fontSize: 11, color: plPos ? colors.accent : colors.dangerText }}>
                     {plPos ? '+' : ''}{(portfolio.totalPLPct * 100).toFixed(2)}%
                   </Text>
                 </View>
@@ -133,7 +134,7 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
               {/* Empty state — quick action suggestions */}
               {messages.length === 0 && (
                 <View style={{ gap: 8, marginTop: 4 }}>
-                  <Text style={{ color: '#334155', fontSize: 12, marginBottom: 2 }}>
+                  <Text style={{ color: colors.subtle, fontSize: 12, marginBottom: 2 }}>
                     Sugestões rápidas:
                   </Text>
                   {QUICK_ACTIONS.map((q) => (
@@ -143,13 +144,13 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
                       style={{
                         flexDirection: 'row', alignItems: 'center', gap: 10,
                         padding: 11, borderRadius: 12,
-                        backgroundColor: '#0d2137',
-                        borderWidth: 1, borderColor: '#1e3a5f',
+                        backgroundColor: colors.surface,
+                        borderWidth: 1, borderColor: colors.line,
                       }}
                     >
-                      <Ionicons name={q.icon} size={15} color="#14b8a6" />
-                      <Text style={{ color: '#94a3b8', fontSize: 13, flex: 1 }}>{q.label}</Text>
-                      <Ionicons name="arrow-forward" size={12} color="#334155" />
+                      <Ionicons name={q.icon} size={15} color={colors.accent} />
+                      <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }}>{q.label}</Text>
+                      <Ionicons name="arrow-forward" size={12} color={colors.subtle} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -170,12 +171,12 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
               {isLoading && (
                 <View style={{
                   alignSelf: 'flex-start',
-                  backgroundColor: '#0d2137',
+                  backgroundColor: colors.surface,
                   borderRadius: 16, borderTopLeftRadius: 4,
                   padding: 13, marginBottom: 10,
-                  borderWidth: 1, borderColor: '#1e3a5f',
+                  borderWidth: 1, borderColor: colors.line,
                 }}>
-                  <ActivityIndicator size="small" color="#14b8a6" />
+                  <ActivityIndicator size="small" color={colors.accent} />
                 </View>
               )}
             </ScrollView>
@@ -185,25 +186,25 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
               flexDirection: 'row', alignItems: 'flex-end', gap: 8,
               paddingHorizontal: 12, paddingTop: 10,
               paddingBottom: 12 + insets.bottom,
-              borderTopWidth: 1, borderTopColor: '#1e293b',
-              backgroundColor: '#080f1e',
+              borderTopWidth: 1, borderTopColor: colors.line,
+              backgroundColor: colors.canvas,
             }}>
               <TextInput
                 value={input}
                 onChangeText={setInput}
                 onSubmitEditing={handleSend}
                 placeholder="ex: VWCE caiu 2%, comprei 150 € de IS3R…"
-                placeholderTextColor="#334155"
+                placeholderTextColor={colors.subtle}
                 multiline
                 returnKeyType="send"
                 style={{
                   flex: 1,
-                  backgroundColor: '#0d2137',
+                  backgroundColor: colors.surface,
                   borderWidth: 1,
-                  borderColor: input.trim() ? '#14b8a640' : '#1e3a5f',
+                  borderColor: input.trim() ? colors.accent : colors.line,
                   borderRadius: 20,
                   paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10,
-                  color: '#e2e8f0', fontSize: 13,
+                  color: colors.ink, fontSize: 13,
                   maxHeight: 100,
                 }}
               />
@@ -213,13 +214,13 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
                 style={{
                   width: 40, height: 40, borderRadius: 20,
                   alignItems: 'center', justifyContent: 'center',
-                  backgroundColor: input.trim() && !isLoading ? '#14b8a6' : '#1e293b',
+                  backgroundColor: input.trim() && !isLoading ? colors.accent : colors.surfaceMuted,
                 }}
               >
                 <Ionicons
                   name="arrow-up"
                   size={18}
-                  color={input.trim() && !isLoading ? '#ffffff' : '#334155'}
+                  color={input.trim() && !isLoading ? colors.onBrand : colors.subtle}
                 />
               </TouchableOpacity>
             </View>
@@ -229,7 +230,7 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
 
   // Embutido: o separador Assistente abre direto na conversa (sem modal).
   if (inline) {
-    return <View style={{ flex: 1, backgroundColor: '#080f1e' }}>{panel}</View>
+    return <View style={{ flex: 1, backgroundColor: colors.canvas }}>{panel}</View>
   }
 
   return (
@@ -242,7 +243,7 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
     >
       {/* Overlay — tap to close */}
       <Pressable
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' }}
+        style={{ flex: 1, backgroundColor: colors.scrim }}
         onPress={onClose}
       >
         {/* Sheet — stop propagation */}
@@ -252,14 +253,14 @@ export default function InvestmentChatSheet({ visible, onClose, inline = false }
             position: 'absolute',
             bottom: 0, left: 0, right: 0,
             height: '72%',
-            backgroundColor: '#080f1e',
+            backgroundColor: colors.canvas,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
             overflow: 'hidden',
             borderTopWidth: 1,
             borderLeftWidth: 1,
             borderRightWidth: 1,
-            borderColor: '#14b8a620',
+            borderColor: colors.accentSoft,
           }}
         >
           {panel}
@@ -290,8 +291,8 @@ function Bubble({
     }}>
       {!isUser && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 3 }}>
-          <Ionicons name="trending-up" size={11} color="#14b8a6" />
-          <Text style={{ color: '#14b8a6', fontSize: 11, fontWeight: '600' }}>
+          <Ionicons name="trending-up" size={11} color={colors.accent} />
+          <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '600' }}>
             {message.isAction ? 'Portefólio actualizado' : 'Assistente'}
           </Text>
         </View>
@@ -303,15 +304,15 @@ function Bubble({
         paddingHorizontal: 13,
         paddingVertical: 9,
         backgroundColor: isUser
-          ? '#0d9488'
+          ? colors.accent
           : message.isAction
-          ? '#042f2e'
-          : '#1e293b',
+          ? colors.accentSoft
+          : colors.surfaceMuted,
         borderWidth: message.isAction ? 1 : 0,
-        borderColor: message.isAction ? '#14b8a630' : 'transparent',
+        borderColor: message.isAction ? colors.accentSoft : 'transparent',
       }}>
         <Text style={{
-          color: isUser ? '#ffffff' : '#cbd5e1',
+          color: isUser ? colors.onBrand : colors.ink,
           fontSize: 13, lineHeight: 19,
         }}>
           {message.text}
@@ -351,19 +352,19 @@ function PendingActionCard({
   return (
     <View style={{
       marginTop: 8,
-      backgroundColor: '#0d2137',
+      backgroundColor: colors.surface,
       borderRadius: 12,
       borderWidth: 1,
-      borderColor: '#f9731640',
+      borderColor: colors.expense,
       padding: 11,
     }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-        <Ionicons name="alert-circle-outline" size={13} color="#f97316" />
-        <Text style={{ color: '#f97316', fontSize: 10, fontWeight: '700' }}>
+        <Ionicons name="alert-circle-outline" size={13} color={colors.expense} />
+        <Text style={{ color: colors.expense, fontSize: 10, fontWeight: '700' }}>
           POR CONFIRMAR
         </Text>
       </View>
-      <Text style={{ color: '#e2e8f0', fontSize: 13, marginBottom: 10 }}>
+      <Text style={{ color: colors.ink, fontSize: 13, marginBottom: 10 }}>
         {summary}
       </Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -372,25 +373,25 @@ function PendingActionCard({
           disabled={isConfirming}
           style={{
             flex: 1, paddingVertical: 8, borderRadius: 10,
-            alignItems: 'center', backgroundColor: '#1e293b',
-            borderWidth: 1, borderColor: '#334155',
+            alignItems: 'center', backgroundColor: colors.surfaceMuted,
+            borderWidth: 1, borderColor: colors.line,
             opacity: isConfirming ? 0.5 : 1,
           }}
         >
-          <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: '600' }}>Cancelar</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>Cancelar</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onConfirm}
           disabled={isConfirming}
           style={{
             flex: 1, paddingVertical: 8, borderRadius: 10,
-            alignItems: 'center', backgroundColor: '#14b8a6',
+            alignItems: 'center', backgroundColor: colors.accent,
             opacity: isConfirming ? 0.7 : 1,
           }}
         >
           {isConfirming
-            ? <ActivityIndicator size="small" color="#ffffff" />
-            : <Text style={{ color: '#ffffff', fontSize: 12, fontWeight: '700' }}>Confirmar</Text>}
+            ? <ActivityIndicator size="small" color={colors.onBrand} />
+            : <Text style={{ color: colors.onBrand, fontSize: 12, fontWeight: '700' }}>Confirmar</Text>}
         </TouchableOpacity>
       </View>
     </View>
