@@ -1781,6 +1781,17 @@ na decisão das taxas (backlog).
 para a taxa de poupança do Orçamento se atualizar (o editor antigo do
 Orçamento fazia-o).
 
+**Investir (passo seguinte), referência de desenho:** maqueta "Carteira — proposta"
+no mesmo canvas do Início (https://claude.ai/artifact/5oSuXAA1Q6pHxf8DMCtavG,
+artboard "Carteira"). Pontos: cores por grupo (azuis Núcleo, laranjas Temáticos,
+verde-azulados Individuais, roxo Cripto) no donut e na lista; total e resultado
+(€ e %) no centro do donut; lista agrupada com peso e resultado por grupo;
+resultados com cor e seta (▲/▼); formato "4474,79 €"; sem cêntimos na tabela;
+fatias pequenas agrupadas; barra com 4 separadores (chat desligado). Os
+resultados por grupo da maqueta foram estimados: na app calculam-se com os custos
+reais dos lotes. Antes de começar, confirmar de onde vêm os grupos nos dados
+(tipo de ativo e "Posição satélite"?), sem inventar uma classificação nova.
+
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).
 
