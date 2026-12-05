@@ -11,7 +11,15 @@ Registar e autenticar utilizadores, recolher o perfil de investidor e configurar
 
 ## Comportamento esperado
 - Login/registo com Supabase Auth (email + password)
-- Onboarding 4 passos: dados básicos, perfil de investidor (Conservador/Moderado/Agressivo/Especulativo), objectivo financeiro, configuração inicial
+- **Onboarding num só ecrã (1.9.0, 5 dez 2026):** nome, rendimento líquido mensal (grava em
+  `dm_income` do mês, como o lápis do Início) e "Investes?" (XTB / Trading 212 / outra / ainda
+  não). Perfil de investidor e horizonte ficam Moderado e > 10 anos (os valores pré-selecionados
+  do onboarding antigo) e mudam-se nas Definições. Saiu o "objetivo" (`invest_goal`), que não era
+  usado, também das Definições.
+- A resposta a "Investes?" fica no dispositivo (`lib/onboardingAnswers.ts`, AsyncStorage): quem
+  investe vê o passo "Adiciona os teus investimentos" na lista do Início (`useTutorial`).
+- Antes (até à 1.8.0): 4 passos — nome, perfil, objetivo, horizonte + aporte; o aporte era gravado
+  também como primeiro património líquido (`dm_net_worth_snapshots`), o que estava errado e saiu.
 - `fetchProfile` em `_layout.tsx` é a única autoridade de routing — decide entre Dashboard, Onboarding e Auth
 - `PASSWORD_RECOVERY` não navega; flag `recovering` em `authStore` garante que o `USER_UPDATED` seguinte encaminha para a Dashboard
 

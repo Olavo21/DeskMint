@@ -18,7 +18,6 @@ import { usePreferencesStore } from '../stores/preferencesStore'
 import { saveTickerBarEnabled } from '../lib/tickerBarPref'
 
 type InvestorType = 'CONSERVATIVE' | 'MODERATE' | 'AGGRESSIVE' | 'SPECULATIVE'
-type InvestGoal   = 'RETIREMENT' | 'WEALTH' | 'INCOME' | 'EDUCATION' | 'EMERGENCY' | 'OTHER'
 type TimeHorizon  = 'SHORT' | 'MEDIUM' | 'LONG'
 
 const INVESTOR_TYPES: { key: InvestorType; label: string; color: string }[] = [
@@ -26,15 +25,6 @@ const INVESTOR_TYPES: { key: InvestorType; label: string; color: string }[] = [
   { key: 'MODERATE',     label: 'Moderado',     color: '#3b82f6' },
   { key: 'AGGRESSIVE',   label: 'Agressivo',    color: '#f59e0b' },
   { key: 'SPECULATIVE',  label: 'Especulativo', color: '#ef4444' },
-]
-
-const GOALS: { key: InvestGoal; label: string; icon: string }[] = [
-  { key: 'RETIREMENT', label: 'Reforma',     icon: '🏖️' },
-  { key: 'WEALTH',     label: 'Riqueza',     icon: '💎' },
-  { key: 'INCOME',     label: 'Rendimento',  icon: '💰' },
-  { key: 'EDUCATION',  label: 'Educação',    icon: '🎓' },
-  { key: 'EMERGENCY',  label: 'Emergência',  icon: '🛡️' },
-  { key: 'OTHER',      label: 'Outro',       icon: '✨' },
 ]
 
 const HORIZONS: { key: TimeHorizon; label: string; sub: string }[] = [
@@ -74,7 +64,6 @@ export default function DefinicoesScreen() {
   const [wants,         setWants]         = useState(profile?.target_wants   ?? 30)
   const [savings,       setSavings]       = useState(profile?.target_savings ?? 20)
   const [investorType,  setInvestorType]  = useState<InvestorType | null>((profile?.investor_type as InvestorType) ?? null)
-  const [investGoal,    setInvestGoal]    = useState<InvestGoal   | null>((profile?.invest_goal   as InvestGoal)   ?? null)
   const [timeHorizon,   setTimeHorizon]   = useState<TimeHorizon  | null>((profile?.time_horizon  as TimeHorizon)  ?? null)
   const [monthlyInvest, setMonthlyInvest] = useState<string>(
     profile?.monthly_invest != null ? String(profile.monthly_invest) : ''
@@ -160,7 +149,6 @@ export default function DefinicoesScreen() {
         target_wants:   wants,
         target_savings: savings,
         investor_type:  investorType,
-        invest_goal:    investGoal,
         time_horizon:   timeHorizon,
         monthly_invest: monthlyInvest.length > 0
           ? Number(monthlyInvest.replace(',', '.'))
@@ -235,33 +223,7 @@ export default function DefinicoesScreen() {
             })}
           </View>
 
-          {/* Objetivo */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>Objetivo</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
-            {GOALS.map((g) => {
-              const active = investGoal === g.key
-              return (
-                <TouchableOpacity
-                  key={g.key}
-                  onPress={() => setInvestGoal(g.key)}
-                  activeOpacity={0.75}
-                  style={{
-                    flexDirection: 'row', alignItems: 'center', gap: 5,
-                    paddingHorizontal: 12, paddingVertical: 7,
-                    borderRadius: 10, borderWidth: 1.5,
-                    borderColor: active ? '#14b8a6' : '#334155',
-                    backgroundColor: active ? '#14b8a618' : 'transparent',
-                  }}
-                >
-                  <Text style={{ fontSize: 13 }}>{g.icon}</Text>
-                  <Text style={{ color: active ? '#14b8a6' : '#64748b', fontSize: 12, fontWeight: active ? '700' : '500' }}>
-                    {g.label}
-                  </Text>
-                </TouchableOpacity>
-              )
-            })}
-          </View>
-
+          {/* O "Objetivo" (invest_goal) saiu na 1.9.0: não era usado em lado nenhum. */}
           {/* Horizonte temporal */}
           <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>Horizonte Temporal</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>

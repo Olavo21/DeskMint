@@ -438,5 +438,22 @@
   },
   "tax": {
     "disclaimer": "Información general, no sustituye a un asesor fiscal."
+  },
+  "onboarding": {
+    "title": "Bienvenido a DeskMint",
+    "subtitle": "Tres respuestas y el Inicio muestra tus números.",
+    "nameLabel": "¿Cómo te llamamos?",
+    "namePlaceholder": "Tu nombre",
+    "incomeLabel": "Ingresos netos al mes",
+    "incomePlaceholder": "ej.: 1500",
+    "incomeHint": "Lo que entra en tu cuenta. Puedes cambiarlo luego en Inicio.",
+    "incomeInvalid": "Importe no válido.",
+    "investsLabel": "¿Inviertes?",
+    "investsXtb": "Sí, en XTB",
+    "investsT212": "Sí, en Trading 212",
+    "investsOther": "Sí, en otra",
+    "investsNo": "Todavía no",
+    "investsHint": "En Inicio tendrás un atajo para añadir tus inversiones.",
+    "finish": "Entrar en DeskMint"
   }
 }

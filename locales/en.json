@@ -438,5 +438,22 @@
   },
   "tax": {
     "disclaimer": "General information, not a substitute for an accountant."
+  },
+  "onboarding": {
+    "title": "Welcome to DeskMint",
+    "subtitle": "Three answers and your Home shows your own numbers.",
+    "nameLabel": "What should we call you?",
+    "namePlaceholder": "Your name",
+    "incomeLabel": "Monthly net income",
+    "incomePlaceholder": "e.g. 1500",
+    "incomeHint": "What lands in your account. You can change it later on Home.",
+    "incomeInvalid": "Invalid amount.",
+    "investsLabel": "Do you invest?",
+    "investsXtb": "Yes, with XTB",
+    "investsT212": "Yes, with Trading 212",
+    "investsOther": "Yes, elsewhere",
+    "investsNo": "Not yet",
+    "investsHint": "Home will show a shortcut to add your investments.",
+    "finish": "Enter DeskMint"
   }
 }

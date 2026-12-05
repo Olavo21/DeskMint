@@ -438,5 +438,22 @@
   },
   "tax": {
     "disclaimer": "Informação geral, não substitui um contabilista."
+  },
+  "onboarding": {
+    "title": "Bem-vindo à DeskMint",
+    "subtitle": "Três respostas e o Início fica com os teus números.",
+    "nameLabel": "Como te chamamos?",
+    "namePlaceholder": "O teu nome",
+    "incomeLabel": "Rendimento líquido por mês",
+    "incomePlaceholder": "ex.: 1500",
+    "incomeHint": "O que entra na conta. Podes mudar depois no Início.",
+    "incomeInvalid": "Valor inválido.",
+    "investsLabel": "Investes?",
+    "investsXtb": "Sim, na XTB",
+    "investsT212": "Sim, na Trading 212",
+    "investsOther": "Sim, noutra",
+    "investsNo": "Ainda não",
+    "investsHint": "No Início vais ter um atalho para adicionar os teus investimentos.",
+    "finish": "Entrar na DeskMint"
   }
 }
