@@ -74,3 +74,6 @@ backups/
 notes/.obsidian/workspace*.json
 notes/.obsidian/cache
 notes/.trash/
+
+# Capturas dos testes na web (Playwright)
+.screenshots/
