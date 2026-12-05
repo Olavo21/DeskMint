@@ -7,13 +7,14 @@ import { Ionicons } from '@expo/vector-icons'
 import { useMonthlyReport, useAllTimeReport } from '../../hooks/useReports'
 import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import type { DmCommissionType } from '../../types/database'
+import { colors } from '../../lib/theme'
 
 type Tab = 'mensal' | 'sempre'
 
 function fmt(n: number) { return n.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }) }
 
 function TypeBadge({ type }: { type: DmCommissionType | null }) {
-  const color = type?.color ?? '#64748b'
+  const color = type?.color ?? colors.muted
   return (
     <View className="flex-row items-center gap-1 rounded-full px-2.5 py-0.5" style={{ backgroundColor: color + '22', borderWidth: 1, borderColor: color + '66' }}>
       {type?.icon ? <Text style={{ fontSize: 11 }}>{type.icon}</Text> : null}
@@ -30,11 +31,11 @@ function KpiCard({ label, value, color, icon }: {
   icon: keyof typeof Ionicons.glyphMap
 }) {
   return (
-    <View className="flex-1 bg-dark-800 border border-dark-600 rounded-2xl p-3 items-center">
+    <View className="flex-1 bg-surface border border-line rounded-2xl p-3 items-center">
       <View className="w-8 h-8 rounded-full items-center justify-center mb-1.5" style={{ backgroundColor: color + '20' }}>
         <Ionicons name={icon} size={16} color={color} />
       </View>
-      <Text className="text-dark-400 text-xs text-center mb-0.5">{label}</Text>
+      <Text className="text-muted text-xs text-center mb-0.5">{label}</Text>
       <Text className="font-bold text-sm text-center" style={{ color }}>{value}</Text>
     </View>
   )
@@ -49,13 +50,13 @@ function MonthNav({ month, year, onPrev, onNext }: {
   const label = new Date(year, month - 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' })
 
   return (
-    <View className="flex-row items-center justify-between bg-dark-800 border border-dark-600 rounded-2xl px-4 py-2.5 mb-4">
+    <View className="flex-row items-center justify-between bg-surface border border-line rounded-2xl px-4 py-2.5 mb-4">
       <TouchableOpacity onPress={onPrev} hitSlop={8}>
-        <Ionicons name="chevron-back" size={20} color="#14b8a6" />
+        <Ionicons name="chevron-back" size={20} color={colors.accent} />
       </TouchableOpacity>
-      <Text className="text-dark-50 font-semibold capitalize">{label}</Text>
+      <Text className="text-ink font-semibold capitalize">{label}</Text>
       <TouchableOpacity onPress={onNext} disabled={isCurrentMonth} hitSlop={8}>
-        <Ionicons name="chevron-forward" size={20} color={isCurrentMonth ? '#c9d4cf' : '#14b8a6'} />
+        <Ionicons name="chevron-forward" size={20} color={isCurrentMonth ? colors.subtle : colors.accent} />
       </TouchableOpacity>
     </View>
   )
@@ -87,7 +88,7 @@ function MensalTab() {
   if (isLoading) return (
     <>
       <MonthNav month={month} year={year} onPrev={prevMonth} onNext={nextMonth} />
-      <ActivityIndicator color="#14b8a6" className="mt-16" />
+      <ActivityIndicator color={colors.accent} className="mt-16" />
     </>
   )
 
@@ -118,22 +119,22 @@ function MensalTab() {
       {/* HERO — rendimento total do mês */}
       <View
         className="rounded-2xl p-5 mb-4"
-        style={{ backgroundColor: '#f0fdfa', borderWidth: 1.5, borderColor: '#99f6e4' }}
+        style={{ backgroundColor: colors.accentSoft, borderWidth: 1.5, borderColor: colors.line }}
       >
-        <Text className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: '#14b8a6' }}>
+        <Text className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: colors.accent }}>
           Este mês já faturaste
         </Text>
-        <Text className="font-bold mb-1" style={{ fontSize: 36, color: '#0f172a', lineHeight: 42 }}>
+        <Text className="font-bold mb-1" style={{ fontSize: 36, color: colors.ink, lineHeight: 42 }}>
           {fmt(totalIncome)}
         </Text>
         <View className="flex-row gap-3">
           {data?.income && (
-            <Text className="text-xs" style={{ color: '#64748b' }}>
+            <Text className="text-xs" style={{ color: colors.muted }}>
               Salário {fmt(data.income.total_net)}
             </Text>
           )}
           {(data?.totalCommPaid ?? 0) > 0 && (
-            <Text className="text-xs" style={{ color: '#64748b' }}>
+            <Text className="text-xs" style={{ color: colors.muted }}>
               + Comissões {fmt(data!.totalCommPaid)}
             </Text>
           )}
@@ -145,13 +146,13 @@ function MensalTab() {
         <KpiCard
           label="Pagas neste mês"
           value={fmt(data?.totalCommPaid ?? 0)}
-          color="#14b8a6"
+          color={colors.accent}
           icon="cash-outline"
         />
         <KpiCard
           label="A receber deste mês"
           value={fmt((data?.totalCommToPay ?? 0) + (data?.totalCommPending ?? 0))}
-          color="#f59e0b"
+          color={colors.warning}
           icon="time-outline"
         />
       </View>
@@ -159,23 +160,23 @@ function MensalTab() {
         <KpiCard
           label="Portfolio P/L"
           value={plText}
-          color={plPositive ? '#14b8a6' : '#ef4444'}
+          color={portfolioPL === null ? colors.muted : plPositive ? colors.accent : colors.dangerText}
           icon="trending-up-outline"
         />
         <KpiCard
           label="Média dias a receber"
           value={avgDays !== null ? `${avgDays} ${avgDays === 1 ? 'dia' : 'dias'}` : '—'}
-          color="#6366f1"
+          color={colors.wants}
           icon="hourglass-outline"
         />
       </View>
 
       {/* Comissões por tipo */}
       {(data?.commissionsByType?.length ?? 0) > 0 && (
-        <View className="bg-dark-800 border border-dark-600 rounded-2xl p-4 mb-4">
-          <Text className="text-dark-400 text-xs uppercase tracking-widest mb-3">Comissões por Serviço</Text>
+        <View className="bg-surface border border-line rounded-2xl p-4 mb-4">
+          <Text className="text-muted text-xs uppercase tracking-widest mb-3">Comissões por Serviço</Text>
           {data!.commissionsByType.map((g, i) => (
-            <View key={i} className="flex-row justify-between items-center py-2 border-t border-dark-600">
+            <View key={i} className="flex-row justify-between items-center py-2 border-t border-line">
               <View className="flex-1 mr-3">
                 <TypeBadge type={g.type} />
               </View>
@@ -183,33 +184,33 @@ function MensalTab() {
                   entra no count tem de aparecer no dinheiro. */}
               <View className="flex-row gap-3 items-center">
                 {g.pending > 0 && (
-                  <Text className="text-xs font-medium" style={{ color: '#f59e0b' }}>{fmt(g.pending)}</Text>
+                  <Text className="text-xs font-medium" style={{ color: colors.warning }}>{fmt(g.pending)}</Text>
                 )}
                 {g.toPay > 0 && (
-                  <Text className="text-xs font-medium" style={{ color: '#6366f1' }}>{fmt(g.toPay)}</Text>
+                  <Text className="text-xs font-medium" style={{ color: colors.wants }}>{fmt(g.toPay)}</Text>
                 )}
-                <Text className="text-sm font-semibold" style={{ color: '#14b8a6' }}>{fmt(g.paid)}</Text>
+                <Text className="text-sm font-semibold" style={{ color: colors.accent }}>{fmt(g.paid)}</Text>
               </View>
             </View>
           ))}
-          <View className="flex-row gap-3 justify-end mt-2 pt-2 border-t border-dark-600">
-            <Text className="text-[10px]" style={{ color: '#f59e0b' }}>Por validar</Text>
-            <Text className="text-[10px]" style={{ color: '#6366f1' }}>Validadas</Text>
-            <Text className="text-[10px]" style={{ color: '#14b8a6' }}>Pagas</Text>
+          <View className="flex-row gap-3 justify-end mt-2 pt-2 border-t border-line">
+            <Text className="text-[10px]" style={{ color: colors.warning }}>Por validar</Text>
+            <Text className="text-[10px]" style={{ color: colors.wants }}>Validadas</Text>
+            <Text className="text-[10px]" style={{ color: colors.accent }}>Pagas</Text>
           </View>
         </View>
       )}
 
       {/* Portfolio resumo */}
-      <View className="bg-dark-800 border border-dark-600 rounded-2xl p-4 mb-4">
-        <Text className="text-dark-400 text-xs uppercase tracking-widest mb-3">Portfolio</Text>
+      <View className="bg-surface border border-line rounded-2xl p-4 mb-4">
+        <Text className="text-muted text-xs uppercase tracking-widest mb-3">Portfolio</Text>
         <View className="flex-row justify-between items-center">
-          <Text className="text-dark-50 text-sm">Valor atual</Text>
-          <Text className="text-dark-50 font-semibold">{fmt(results.portfolio.data?.totalValue ?? 0)}</Text>
+          <Text className="text-ink text-sm">Valor atual</Text>
+          <Text className="text-ink font-semibold">{fmt(results.portfolio.data?.totalValue ?? 0)}</Text>
         </View>
         <View className="flex-row justify-between items-center mt-2">
-          <Text className="text-dark-50 text-sm">P/L total</Text>
-          <Text className="font-semibold" style={{ color: plPositive ? '#14b8a6' : '#ef4444' }}>
+          <Text className="text-ink text-sm">P/L total</Text>
+          <Text className="font-semibold" style={{ color: portfolioPL === null ? colors.muted : plPositive ? colors.accent : colors.dangerText }}>
             {plText}
           </Text>
         </View>
@@ -217,17 +218,17 @@ function MensalTab() {
 
       {/* Top despesas */}
       {(data?.topExpenses?.length ?? 0) > 0 && (
-        <View className="bg-dark-800 border border-dark-600 rounded-2xl p-4 mb-4">
-          <Text className="text-dark-400 text-xs uppercase tracking-widest mb-3">Top Despesas</Text>
+        <View className="bg-surface border border-line rounded-2xl p-4 mb-4">
+          <Text className="text-muted text-xs uppercase tracking-widest mb-3">Top Despesas</Text>
           {(data?.topExpenses ?? []).map((e: any, i: number) => (
-            <View key={e.id ?? i} className="flex-row justify-between items-center py-2 border-t border-dark-600">
+            <View key={e.id ?? i} className="flex-row justify-between items-center py-2 border-t border-line">
               <View className="flex-1 mr-3">
-                <Text className="text-dark-50 text-sm" numberOfLines={1}>{e.description}</Text>
+                <Text className="text-ink text-sm" numberOfLines={1}>{e.description}</Text>
                 {e.dm_expense_categories?.name && (
-                  <Text className="text-dark-400 text-xs">{e.dm_expense_categories.name}</Text>
+                  <Text className="text-muted text-xs">{e.dm_expense_categories.name}</Text>
                 )}
               </View>
-              <Text className="text-dark-50 font-semibold">{fmt(e.amount)}</Text>
+              <Text className="text-ink font-semibold">{fmt(e.amount)}</Text>
             </View>
           ))}
         </View>
@@ -235,7 +236,7 @@ function MensalTab() {
 
       {!data && (
         <View className="items-center py-12">
-          <Text className="text-dark-400 text-sm">Sem dados para este mês</Text>
+          <Text className="text-muted text-sm">Sem dados para este mês</Text>
         </View>
       )}
 
@@ -248,12 +249,12 @@ function MensalTab() {
 function DesdeSempreTab() {
   const { data, isLoading, isError } = useAllTimeReport()
 
-  if (isLoading) return <ActivityIndicator color="#14b8a6" className="mt-20" />
+  if (isLoading) return <ActivityIndicator color={colors.accent} className="mt-20" />
   // Em erro não mostrar 0,00 € — seria uma conclusão errada, não um número em falta.
   if (isError || !data) {
     return (
       <View className="items-center mt-20">
-        <Text className="text-dark-400 text-sm">Não foi possível carregar o total.</Text>
+        <Text className="text-muted text-sm">Não foi possível carregar o total.</Text>
       </View>
     )
   }
@@ -261,12 +262,12 @@ function DesdeSempreTab() {
   return (
     <View
       className="rounded-2xl p-5 mt-2"
-      style={{ backgroundColor: '#f0fdfa', borderWidth: 1.5, borderColor: '#99f6e4' }}
+      style={{ backgroundColor: colors.accentSoft, borderWidth: 1.5, borderColor: colors.line }}
     >
-      <Text className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: '#14b8a6' }}>
+      <Text className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: colors.accent }}>
         Comissões faturadas desde sempre
       </Text>
-      <Text className="font-bold" style={{ fontSize: 36, color: '#0f172a', lineHeight: 42 }}>
+      <Text className="font-bold" style={{ fontSize: 36, color: colors.ink, lineHeight: 42 }}>
         {fmt(data.total)}
       </Text>
     </View>
@@ -284,18 +285,18 @@ export default function RelatoriosScreen() {
   ]
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
+    <SafeAreaView className="flex-1 bg-canvas">
       <Header title={t('navigation.reports')} showBack />
       <View className="px-4 pt-2 pb-2">
-        <View className="flex-row bg-dark-800 border border-dark-600 rounded-xl p-1 mb-1">
+        <View className="flex-row bg-surface border border-line rounded-xl p-1 mb-1">
           {tabs.map((t) => (
             <TouchableOpacity
               key={t.key}
-              className={`flex-1 flex-row items-center justify-center gap-1.5 py-2 rounded-lg ${tab === t.key ? 'bg-mint-600' : ''}`}
+              className={`flex-1 flex-row items-center justify-center gap-1.5 py-2 rounded-lg ${tab === t.key ? 'bg-accent' : ''}`}
               onPress={() => setTab(t.key)}
             >
-              <Ionicons name={t.icon} size={14} color={tab === t.key ? 'white' : '#475569'} />
-              <Text className={`text-xs font-medium ${tab === t.key ? 'text-dark-50' : 'text-dark-400'}`}>
+              <Ionicons name={t.icon} size={14} color={tab === t.key ? colors.onBrand : colors.inkSoft} />
+              <Text className={`text-xs font-medium ${tab === t.key ? 'text-on-brand' : 'text-muted'}`}>
                 {t.label}
               </Text>
             </TouchableOpacity>
