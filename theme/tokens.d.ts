@@ -31,6 +31,7 @@ export type Colors = {
   wantsSoft: string
   dangerSoft: string
   shadow: string
+  tooltip: string
   scrim: string
 }
 
@@ -47,3 +48,8 @@ export declare const goalColors: string[]
 
 export type AssetClassColors = { equities: string; emerging: string; bonds: string; cash: string }
 export declare const assetClassColors: AssetClassColors
+export declare const chartPalette: string[]
+export declare const newsColors: Record<string, string>
+export declare const regionColors: Record<'EUA' | 'Europa' | 'Asia' | 'Resto', string>
+export declare const brokerColors: Record<'trading212' | 'degiro' | 'xtb' | 'traderepublic' | 'ibkr' | 'revolut', [string, string]>
+export declare const etfProviderColors: Record<'Vanguard' | 'iShares' | 'VanEck' | 'LGIM' | 'Direxion' | 'Amundi' | 'Invesco' | 'Xtrackers', string>

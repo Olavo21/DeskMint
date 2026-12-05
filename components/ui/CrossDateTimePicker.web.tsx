@@ -1,3 +1,4 @@
+import { colors } from '../../lib/theme'
 // Fallback para Web: @react-native-community/datetimepicker não tem implementação
 // para esta plataforma (devolve null + warning). Usa o <input type="date"> nativo
 // do browser, mantendo a mesma assinatura de props/onChange do componente real.
@@ -28,9 +29,9 @@ const inputStyle = {
   fontSize: 16,
   padding: '10px 12px',
   borderRadius: 10,
-  border: '1px solid #c9d4cf',
-  color: '#0f172a',
-  background: '#f8faf9',
+  border: `1px solid ${colors.line}`,
+  color: colors.ink,
+  background: colors.surface,
   marginTop: 4,
   width: '100%',
   boxSizing: 'border-box' as const,

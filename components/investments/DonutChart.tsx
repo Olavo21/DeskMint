@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from 'react'
 import { useFmt } from '../../utils/format'
 import { View, Text, Animated, PanResponder, type GestureResponderEvent } from 'react-native'
 import Svg, { Path, Circle, Text as SvgText } from 'react-native-svg'
+import { colors } from '../../lib/theme'
 
 const AnimatedPath = Animated.createAnimatedComponent(Path)
 
@@ -182,9 +183,9 @@ export default function DonutChart({
             cy={cy}
             r={ringR}
             fill="none"
-            stroke="#d1fae5"
+            stroke={colors.track}
             strokeWidth={thickness}
-            opacity={0.35}
+            opacity={1}
           />
           {arcs.map((arc) => {
             const d = ringArcPath(cx, cy, ringR, arc.start, arc.end)
@@ -215,7 +216,7 @@ export default function DonutChart({
                 key={`lbl-${arc.i}`}
                 x={lp.x}
                 y={lp.y}
-                fill="#ffffff"
+                fill={colors.onBrand}
                 fontSize={labelFontSize}
                 fontWeight="700"
                 textAnchor="middle"
@@ -250,7 +251,7 @@ export default function DonutChart({
             {center}
             {!center && centerLabel && (
               <Text
-                style={{ color: '#134e4a', fontSize: 16, fontWeight: '800', textAlign: 'center' }}
+                style={{ color: colors.ink, fontSize: 16, fontWeight: '800', textAlign: 'center' }}
                 numberOfLines={2}
                 adjustsFontSizeToFit
               >
@@ -258,7 +259,7 @@ export default function DonutChart({
               </Text>
             )}
             {!center && centerSub && (
-              <Text style={{ color: '#64748b', fontSize: 11, textAlign: 'center', marginTop: 3, fontWeight: '500' }}>
+              <Text style={{ color: colors.muted, fontSize: 11, textAlign: 'center', marginTop: 3, fontWeight: '500' }}>
                 {centerSub}
               </Text>
             )}
@@ -274,22 +275,22 @@ export default function DonutChart({
               width: TOOLTIP_W,
               left: tooltipPos.left,
               top: tooltipPos.top,
-              backgroundColor: 'rgba(15,23,42,0.92)',
+              backgroundColor: colors.tooltip,
               borderRadius: 12,
               paddingVertical: 8,
               paddingHorizontal: 10,
-              shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
+              shadowColor: colors.shadow, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6,
             }}
           >
-            <Text style={{ color: '#ffffff', fontSize: 13, fontWeight: '800' }} numberOfLines={1}>
+            <Text style={{ color: colors.onBrand, fontSize: 13, fontWeight: '800' }} numberOfLines={1}>
               {active.label}
             </Text>
-            <Text style={{ color: '#cbd5e1', fontSize: 11, marginTop: 3 }}>
+            <Text style={{ color: colors.onBrandMuted, fontSize: 11, marginTop: 3 }}>
               Alocação: {(active.pct * 100).toFixed(1)}%
             </Text>
             {active.pl !== undefined && (
               <Text
-                style={{ color: active.pl >= 0 ? '#34d399' : '#f87171', fontSize: 11, marginTop: 2, fontWeight: '700' }}
+                style={{ color: active.pl >= 0 ? colors.onBrandSoft : colors.onBrandNegative, fontSize: 11, marginTop: 2, fontWeight: '700' }}
                 numberOfLines={1}
               >
                 Lucro/Perda: {active.pl >= 0 ? '+' : ''}{fmt(active.pl)}

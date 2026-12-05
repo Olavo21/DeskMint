@@ -11,6 +11,7 @@ import { useTickerBarQuotes, type TickerQuote } from '../hooks/useTickerBarQuote
 import { useTickerSparklines } from '../hooks/useYahooChart'
 import { usePreferencesStore } from '../stores/preferencesStore'
 import { isRateLimited, RATE_LIMIT_MESSAGE } from '../lib/marketData'
+import { colors } from '../lib/theme'
 
 const SPEED_PX_PER_SEC = 50
 const SPARK_W = 40
@@ -31,7 +32,7 @@ function Sparkline({ points }: { points: number[] }) {
 
   return (
     <Svg width={SPARK_W} height={SPARK_H}>
-      <Path d={d} stroke={positive ? '#00c48c' : '#ff4d4f'} strokeWidth={1.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <Path d={d} stroke={positive ? colors.accent : colors.danger} strokeWidth={1.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
     </Svg>
   )
 }
@@ -41,17 +42,17 @@ function TickerItem({ quote, sparkline, onPress }: { quote: TickerQuote; sparkli
   const positive = changePct >= 0
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.6} style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 24 }}>
-      <TickerLogo ticker={ticker} color="#64748b" size={28} />
-      <Text style={{ marginLeft: 8, fontSize: 13, fontWeight: '700', color: '#0f172a' }}>
+      <TickerLogo ticker={ticker} color={colors.muted} size={28} />
+      <Text style={{ marginLeft: 8, fontSize: 13, fontWeight: '700', color: colors.ink }}>
         {ticker.split('.')[0].toUpperCase()}
       </Text>
-      <Text style={{ marginLeft: 6, fontSize: 12, color: '#475569' }}>
+      <Text style={{ marginLeft: 6, fontSize: 12, color: colors.inkSoft }}>
         {price.toFixed(2)}$
       </Text>
       <Text
         style={{
           marginLeft: 6, fontSize: 12, fontWeight: '600',
-          color: positive ? '#00c48c' : '#ff4d4f',
+          color: positive ? colors.accent : colors.dangerText,
         }}
       >
         {positive ? '+' : ''}{changePct.toFixed(1)}%
@@ -59,7 +60,7 @@ function TickerItem({ quote, sparkline, onPress }: { quote: TickerQuote; sparkli
       <View style={{ marginLeft: 8 }}>
         <Sparkline points={sparkline} />
       </View>
-      <Text style={{ marginLeft: 14, color: '#cbd5c9' }}>·</Text>
+      <Text style={{ marginLeft: 14, color: colors.subtle }}>·</Text>
     </TouchableOpacity>
   )
 }
@@ -111,7 +112,7 @@ export default function TickerBar() {
     if (!isRateLimited(quotesError)) return null
     return (
       <View style={{ height: 48, justifyContent: 'center', paddingHorizontal: 16 }}>
-        <Text style={{ color: '#64748b', fontSize: 12 }} numberOfLines={1}>
+        <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
           Cotações: {RATE_LIMIT_MESSAGE.charAt(0).toLowerCase() + RATE_LIMIT_MESSAGE.slice(1)}
         </Text>
       </View>

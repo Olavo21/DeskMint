@@ -1,15 +1,16 @@
 import Svg, { Rect, Text as SvgText, Path, Defs, LinearGradient, Stop } from 'react-native-svg'
 import type { BrokerId } from '../../lib/csvParsers'
+import { colors, brokerColors } from '../../lib/theme'
 
 // Brand-accurate colours + marks for each supported broker
 const LOGOS: Record<BrokerId, { bg: string; bg2?: string; text: string; label: string; fontSize?: number }> = {
-  trading212:    { bg: '#0FCC77', bg2: '#0EA669', text: '#fff', label: '212' },
-  degiro:        { bg: '#FF5400', bg2: '#D94600', text: '#fff', label: 'D',   fontSize: 0.48 },
-  xtb:           { bg: '#003FA5', bg2: '#002E7A', text: '#fff', label: 'XTB', fontSize: 0.26 },
-  traderepublic: { bg: '#1A1A1A', bg2: '#101010', text: '#fff', label: 'TR',  fontSize: 0.30 },
-  ibkr:          { bg: '#C8212B', bg2: '#A41B23', text: '#fff', label: 'IB',  fontSize: 0.33 },
-  revolut:       { bg: '#141414', bg2: '#0A0A0A', text: '#fff', label: 'R',   fontSize: 0.48 },
-  other:         { bg: '#334155', bg2: '#1e293b', text: '#94a3b8', label: '···', fontSize: 0.28 },
+  trading212:    { bg: brokerColors.trading212[0], bg2: brokerColors.trading212[1], text: colors.onBrand, label: '212' },
+  degiro:        { bg: brokerColors.degiro[0], bg2: brokerColors.degiro[1], text: colors.onBrand, label: 'D',   fontSize: 0.48 },
+  xtb:           { bg: brokerColors.xtb[0], bg2: brokerColors.xtb[1], text: colors.onBrand, label: 'XTB', fontSize: 0.26 },
+  traderepublic: { bg: brokerColors.traderepublic[0], bg2: brokerColors.traderepublic[1], text: colors.onBrand, label: 'TR',  fontSize: 0.30 },
+  ibkr:          { bg: brokerColors.ibkr[0], bg2: brokerColors.ibkr[1], text: colors.onBrand, label: 'IB',  fontSize: 0.33 },
+  revolut:       { bg: brokerColors.revolut[0], bg2: brokerColors.revolut[1], text: colors.onBrand, label: 'R',   fontSize: 0.48 },
+  other:         { bg: colors.surfaceMuted, bg2: colors.line, text: colors.muted, label: '···', fontSize: 0.28 },
 }
 
 type Props = { id: BrokerId; size?: number }
@@ -36,7 +37,7 @@ export default function BrokerLogo({ id, size = 40 }: Props) {
       <Rect
         x={1} y={1} width={size - 2} height={size * 0.45}
         rx={r - 1} ry={r - 1}
-        fill="#ffffff" fillOpacity={0.08}
+        fill={colors.onBrand} fillOpacity={0.08}
       />
 
       {/* Brand text */}

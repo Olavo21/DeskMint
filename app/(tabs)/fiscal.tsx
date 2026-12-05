@@ -37,14 +37,14 @@ function Section({ title, icon, children, defaultOpen = false }:
   { title: string; icon: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <View className="bg-dark-800 rounded-2xl mb-3 overflow-hidden">
+    <View className="bg-surface rounded-2xl mb-3 overflow-hidden">
       <TouchableOpacity
         className="flex-row items-center justify-between px-4 py-4"
         onPress={() => setOpen(!open)}
       >
         <View className="flex-row items-center gap-2">
           <Text className="text-lg">{icon}</Text>
-          <Text className="text-dark-50 font-semibold text-sm">{title}</Text>
+          <Text className="text-ink font-semibold text-sm">{title}</Text>
         </View>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color="#475569" />
       </TouchableOpacity>
@@ -56,15 +56,15 @@ function Section({ title, icon, children, defaultOpen = false }:
 function Row({ label, value, status, note }:
   { label: string; value: string; status?: Status; note?: string }) {
   return (
-    <View className="py-2.5 border-t border-dark-600">
+    <View className="py-2.5 border-t border-line">
       <View className="flex-row justify-between items-center gap-2">
-        <Text className="text-dark-300 text-sm flex-1">{label}</Text>
+        <Text className="text-ink-soft text-sm flex-1">{label}</Text>
         <View className="flex-row items-center gap-2">
-          <Text className="text-dark-50 text-sm font-medium">{value}</Text>
+          <Text className="text-ink text-sm font-medium">{value}</Text>
           {status && <Tag status={status} />}
         </View>
       </View>
-      {note && <Text className="text-dark-500 text-xs mt-1 leading-4">{note}</Text>}
+      {note && <Text className="text-subtle text-xs mt-1 leading-4">{note}</Text>}
     </View>
   )
 }
@@ -72,14 +72,14 @@ function Row({ label, value, status, note }:
 function CalcInput({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <View>
-      <Text className="text-dark-400 text-xs mb-1">{label}</Text>
+      <Text className="text-muted text-xs mb-1">{label}</Text>
       <TextInput
         value={value}
         onChangeText={onChange}
         keyboardType="decimal-pad"
         placeholder={placeholder ?? '0,00'}
         placeholderTextColor="#475569"
-        className="bg-dark-700 border border-dark-600 rounded-xl px-3 py-2.5 text-dark-50 text-sm"
+        className="bg-surface-muted border border-line rounded-xl px-3 py-2.5 text-ink text-sm"
       />
     </View>
   )
@@ -141,20 +141,20 @@ function FiscalContent() {
   const liquido     = maisValia - imposto
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
+    <SafeAreaView className="flex-1 bg-canvas">
       <Header title="Fiscal" showBack />
       <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
 
         {/* Header */}
         <View className="mt-4 mb-4">
-          <Text className="text-dark-400 text-sm">Portugal · IRS</Text>
-          <Text className="text-dark-50 text-2xl font-bold">Fiscalidade</Text>
+          <Text className="text-muted text-sm">Portugal · IRS</Text>
+          <Text className="text-ink text-2xl font-bold">Fiscalidade</Text>
         </View>
 
         {/* Aviso legal — topo */}
-        <View className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 mb-5 flex-row gap-3 items-start">
+        <View className="bg-warning-soft border border-warning-line rounded-2xl px-4 py-3 mb-5 flex-row gap-3 items-start">
           <Text className="text-lg">⚠️</Text>
-          <Text className="text-amber-700 text-xs leading-5 flex-1">
+          <Text className="text-warning-text text-xs leading-5 flex-1">
             Informação geral, não substitui um contabilista. As regras fiscais mudam
             com frequência: confirma sempre a tua situação com um profissional.
           </Text>
@@ -162,13 +162,13 @@ function FiscalContent() {
 
         {/* KPIs rápidos */}
         <View className="flex-row gap-3 mb-4">
-          <View className="bg-dark-800 rounded-2xl p-4 flex-1 items-center">
-            <Text className="text-dark-50 text-2xl font-bold">28%</Text>
-            <Text className="text-dark-400 text-xs text-center mt-1">Taxa liberatória sobre mais-valias e dividendos</Text>
+          <View className="bg-surface rounded-2xl p-4 flex-1 items-center">
+            <Text className="text-ink text-2xl font-bold">28%</Text>
+            <Text className="text-muted text-xs text-center mt-1">Taxa liberatória sobre mais-valias e dividendos</Text>
           </View>
-          <View className="bg-dark-800 rounded-2xl p-4 flex-1 items-center">
-            <Text className="text-dark-50 text-2xl font-bold">365</Text>
-            <Text className="text-dark-400 text-xs text-center mt-1">Dias para isenção de cripto (+ de 1 ano)</Text>
+          <View className="bg-surface rounded-2xl p-4 flex-1 items-center">
+            <Text className="text-ink text-2xl font-bold">365</Text>
+            <Text className="text-muted text-xs text-center mt-1">Dias para isenção de cripto (+ de 1 ano)</Text>
           </View>
         </View>
 
@@ -366,9 +366,9 @@ function FiscalContent() {
               <TouchableOpacity
                 key={t.key}
                 onPress={() => setTipoAtivo(t.key)}
-                className={`flex-1 py-2 rounded-xl border items-center ${tipoAtivo === t.key ? 'border-teal-500/50 bg-teal-500/10' : 'border-dark-600 bg-dark-700'}`}
+                className={`flex-1 py-2 rounded-xl border items-center ${tipoAtivo === t.key ? 'border-accent/50 bg-accent-soft' : 'border-line bg-surface-muted'}`}
               >
-                <Text className={`text-xs font-semibold ${tipoAtivo === t.key ? 'text-teal-400' : 'text-dark-400'}`}>
+                <Text className={`text-xs font-semibold ${tipoAtivo === t.key ? 'text-accent' : 'text-muted'}`}>
                   {t.label}
                 </Text>
               </TouchableOpacity>
@@ -390,7 +390,7 @@ function FiscalContent() {
                 ? { borderColor: '#34d39933', backgroundColor: '#34d3990d' }
                 : { borderColor: '#f8717133', backgroundColor: '#f871710d' }}
             >
-              <Text className="text-dark-400 text-xs uppercase tracking-widest mb-3">Resultado estimado</Text>
+              <Text className="text-muted text-xs uppercase tracking-widest mb-3">Resultado estimado</Text>
               <View className="flex-row flex-wrap gap-3">
                 {[
                   { label: 'Mais-Valia Bruta', value: fmtCalc(maisValia),    color: maisValia >= 0 ? '#34d399' : '#f87171' },
@@ -399,20 +399,20 @@ function FiscalContent() {
                   { label: 'Ganho Líquido',    value: fmtCalc(liquido),      color: liquido >= 0 ? '#34d399' : '#f87171' },
                 ].map(({ label, value, color }) => (
                   <View key={label} style={{ width: '45%' }} className="items-center py-2">
-                    <Text className="text-dark-500 text-xs mb-1 text-center">{label}</Text>
+                    <Text className="text-subtle text-xs mb-1 text-center">{label}</Text>
                     <Text className="text-base font-bold" style={{ color }}>{value}</Text>
                   </View>
                 ))}
               </View>
               {maisValia < 0 && (
-                <Text className="text-dark-500 text-xs mt-3 leading-5">
+                <Text className="text-subtle text-xs mt-3 leading-5">
                   Menos-valia: podes compensar com ganhos do mesmo ano ou nos 5 anos seguintes.
                 </Text>
               )}
             </View>
           )}
 
-          <Text className="text-dark-300 text-xs leading-5">
+          <Text className="text-ink-soft text-xs leading-5">
             * Estimativa simplificada. Não considera custos de transação, englobamento nem a exclusão parcial por anos de detenção (ações e ETF com 2 anos ou mais). Informação geral, não substitui um contabilista.
           </Text>
         </Section>

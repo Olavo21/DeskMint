@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { simulateExtraAmortization } from '../../lib/creditMath'
 import { sanitizeMoneyInput, parseMoneyInput, moneyMaxLength } from '../../lib/moneyInput'
 import { useFmt2 } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 interface Props {
   balance: number
@@ -32,47 +33,47 @@ export default function AmortizacaoPanel({ balance, annualRatePct, monthlyPaymen
   const monthsLabel = (n: number) => t(n === 1 ? 'amortization.monthOne' : 'amortization.monthsOther', { n })
 
   return (
-    <View className="bg-dark-700 rounded-xl p-3">
-      <Text className="text-dark-400 text-xs uppercase tracking-wider mb-2">
+    <View className="bg-surface-muted rounded-xl p-3">
+      <Text className="text-muted text-xs uppercase tracking-wider mb-2">
         {t('amortization.title')}
       </Text>
       <View className="flex-row items-center gap-2 mb-3">
-        <Text className="text-dark-300 text-sm">€</Text>
+        <Text className="text-ink-soft text-sm">€</Text>
         <TextInput
-          className="bg-dark-800 rounded-lg px-3 py-2 text-sm flex-1 border border-dark-600"
-          style={{ color: '#0f172a', minWidth: 0 }}
+          className="bg-surface rounded-lg px-3 py-2 text-sm flex-1 border border-line"
+          style={{ color: colors.ink, minWidth: 0 }}
           value={extra}
           onChangeText={(text) => setExtra(sanitizeMoneyInput(text, maxExtra))}
           maxLength={moneyMaxLength(maxExtra)}
           keyboardType="decimal-pad"
           placeholder="100"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={colors.subtle}
           autoCorrect={false}
           autoComplete="off"
           importantForAutofill="no"
         />
-        <Text className="text-dark-300 text-sm">{t('amortization.perMonth')}</Text>
+        <Text className="text-ink-soft text-sm">{t('amortization.perMonth')}</Text>
       </View>
 
       {/* Prestação + extra cobrem a dívida e os juros do 1.º mês: os cartões
           "reduzes o prazo" deixariam de dizer alguma coisa útil. */}
       {sim.paidOffFirstMonth ? (
-        <View className="bg-mint-900/40 rounded-lg p-3">
-          <Text className="text-mint-800 text-sm font-semibold text-center">
+        <View className="bg-accent-soft/40 rounded-lg p-3">
+          <Text className="text-accent text-sm font-semibold text-center">
             {t('amortization.paidOffFirstMonth', { amount: fmt(sim.interestSaved) })}
           </Text>
         </View>
       ) : (
         <View className="flex-row gap-3">
-          <View className="flex-1 bg-mint-900/40 rounded-lg p-3 items-center">
-            <Text className="text-mint-800 text-xs mb-1">{t('amortization.interestSaved')}</Text>
-            <Text className="text-mint-800 text-lg font-bold" numberOfLines={1} adjustsFontSizeToFit>
+          <View className="flex-1 bg-accent-soft/40 rounded-lg p-3 items-center">
+            <Text className="text-accent text-xs mb-1">{t('amortization.interestSaved')}</Text>
+            <Text className="text-accent text-lg font-bold" numberOfLines={1} adjustsFontSizeToFit>
               {fmt(sim.interestSaved)}
             </Text>
           </View>
-          <View className="flex-1 bg-mint-900/40 rounded-lg p-3 items-center">
-            <Text className="text-mint-800 text-xs mb-1">{t('amortization.termReduced')}</Text>
-            <Text className="text-mint-800 text-lg font-bold" numberOfLines={1} adjustsFontSizeToFit>
+          <View className="flex-1 bg-accent-soft/40 rounded-lg p-3 items-center">
+            <Text className="text-accent text-xs mb-1">{t('amortization.termReduced')}</Text>
+            <Text className="text-accent text-lg font-bold" numberOfLines={1} adjustsFontSizeToFit>
               {monthsLabel(sim.monthsSaved)}
             </Text>
           </View>
@@ -82,11 +83,11 @@ export default function AmortizacaoPanel({ balance, annualRatePct, monthlyPaymen
       {/* Pagar tudo de uma vez não é um extra mensal: linha à parte, com os juros
           que faltam (o máximo que alguma amortização pode poupar). */}
       {showPayoffToday && (
-        <View className="mt-3 border-t border-dark-600 pt-3">
-          <Text className="text-dark-200 text-sm">
+        <View className="mt-3 border-t border-line pt-3">
+          <Text className="text-ink-soft text-sm">
             {t('amortization.payoffToday', { balance: fmt(balance), interest: fmt(sim.baselineInterest) })}
           </Text>
-          <Text className="text-dark-500 text-xs mt-1">{t('amortization.earlyFeeNote')}</Text>
+          <Text className="text-subtle text-xs mt-1">{t('amortization.earlyFeeNote')}</Text>
         </View>
       )}
     </View>

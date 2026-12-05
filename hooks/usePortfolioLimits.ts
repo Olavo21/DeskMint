@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../stores/authStore'
 import type { DmPortfolioLimit } from '../types/database'
+import { colors } from '../lib/theme'
 
 export type LimitWithStatus = DmPortfolioLimit & {
   currentPct: number
@@ -16,9 +17,9 @@ function getStatus(currentPct: number, maxPct: number): 'ok' | 'warning' | 'exce
 }
 
 const STATUS_COLOR = {
-  ok:       '#14b8a6',
-  warning:  '#f97316',
-  exceeded: '#ef4444',
+  ok:       colors.accent,
+  warning:  colors.expense,
+  exceeded: colors.danger,
 } as const
 
 export { STATUS_COLOR }

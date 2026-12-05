@@ -8,6 +8,7 @@ import Svg, {
   Text as SvgText, Circle, Rect,
 } from 'react-native-svg'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 export type HistoryPoint = { date: string; value: number }
 export type Range = '1M' | '3M' | 'YTD' | '1A' | '5A' | 'Max'
@@ -97,7 +98,7 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
   }, [linePath, points, h])
 
   const isPos = data.length > 1 ? data[data.length - 1].value >= data[0].value : true
-  const clr   = isPos ? '#14b8a6' : '#ef4444'
+  const clr   = isPos ? colors.accent : colors.danger
 
   const gridTs = [0, 0.33, 0.66, 1]
   const xIdxs  = data.length <= 4
@@ -147,14 +148,14 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
               paddingHorizontal: 10,
               paddingVertical: 6,
               borderRadius: 8,
-              backgroundColor: range === r ? 'rgba(20,184,166,0.15)' : 'transparent',
+              backgroundColor: range === r ? colors.accentSoft : 'transparent',
               borderWidth: 1,
-              borderColor: range === r ? 'rgba(20,184,166,0.35)' : 'transparent',
+              borderColor: range === r ? colors.accentSoft : 'transparent',
             }}
           >
             <Text style={{
               fontSize: 12, fontWeight: '600',
-              color: range === r ? '#14b8a6' : '#64748b',
+              color: range === r ? colors.accent : colors.muted,
             }}>
               {r}
             </Text>
@@ -170,11 +171,11 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
       >
         {isLoading ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <ActivityIndicator color="#14b8a6" />
+            <ActivityIndicator color={colors.accent} />
           </View>
         ) : data.length < 2 ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#475569', fontSize: 13 }}>Sem dados para este período</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>Sem dados para este período</Text>
           </View>
         ) : (
           <Svg width={svgWidth} height={H} pointerEvents="none">
@@ -195,11 +196,11 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
                   <Line
                     x1={PAD.left} y1={gy}
                     x2={svgWidth - PAD.right} y2={gy}
-                    stroke="#1e293b" strokeWidth="1"
+                    stroke={colors.line} strokeWidth="1"
                   />
                   <SvgText
                     x={PAD.left - 4} y={gy + 4}
-                    fill="#475569" fontSize="8.5" textAnchor="end"
+                    fill={colors.subtle} fontSize="8.5" textAnchor="end"
                   >
                     {fmtAxis(gv)}
                   </SvgText>
@@ -241,25 +242,25 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
                   {/* Dot */}
                   <Circle
                     cx={tip.x} cy={tip.y}
-                    r={5} fill={clr} stroke="#0f172a" strokeWidth="2.5"
+                    r={5} fill={clr} stroke={colors.surface} strokeWidth="2.5"
                   />
                   {/* Bubble */}
                   <Rect
                     x={tipX} y={tipY}
                     width={TIP_W} height={TIP_H}
                     rx="7" ry="7"
-                    fill="#0f172a"
+                    fill={colors.tooltip}
                     stroke={clr} strokeWidth="1" strokeOpacity="0.45"
                   />
                   <SvgText
                     x={tipX + TIP_W / 2} y={tipY + 15}
-                    fill="#f8fafc" fontSize="11" fontWeight="700" textAnchor="middle"
+                    fill={colors.onBrand} fontSize="11" fontWeight="700" textAnchor="middle"
                   >
                     {fmtCur(tip.value)}
                   </SvgText>
                   <SvgText
                     x={tipX + TIP_W / 2} y={tipY + 30}
-                    fill="#64748b" fontSize="9" textAnchor="middle"
+                    fill={colors.onBrandMuted} fontSize="9" textAnchor="middle"
                   >
                     {fmtTooltipDate(tip.date)}
                   </SvgText>
@@ -272,7 +273,7 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
               <SvgText
                 key={i}
                 x={points[i].x} y={PAD.top + h + 22}
-                fill="#475569" fontSize="9" textAnchor="middle"
+                fill={colors.subtle} fontSize="9" textAnchor="middle"
               >
                 {fmtXLabel(data[i].date, range)}
               </SvgText>
@@ -288,19 +289,19 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
           alignItems: 'center', marginTop: 8, paddingHorizontal: 4,
         }}>
           <View>
-            <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 2 }}>Início</Text>
-            <Text style={{ color: '#94a3b8', fontSize: 13, fontWeight: '600' }}>
+            <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 2 }}>Início</Text>
+            <Text style={{ color: colors.inkSoft, fontSize: 13, fontWeight: '600' }}>
               {fmtCur(data[0].value)}
             </Text>
           </View>
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 2 }}>Atual</Text>
-            <Text style={{ color: '#e2e8f0', fontSize: 13, fontWeight: '600' }}>
+            <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 2 }}>Atual</Text>
+            <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '600' }}>
               {fmtCur(data[data.length - 1].value)}
             </Text>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 2 }}>Variação</Text>
+            <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 2 }}>Variação</Text>
             <Text style={{ color: clr, fontSize: 13, fontWeight: '700' }}>
               {isPos ? '+' : ''}
               {((data[data.length - 1].value / data[0].value - 1) * 100).toFixed(2)}%

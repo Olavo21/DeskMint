@@ -5,6 +5,7 @@ import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import Header from '../../components/ui/Header'
 import { FISCAL_SCREEN_ENABLED } from '../../lib/config'
+import { colors, sectorColors } from '../../lib/theme'
 
 // Hub dos ecrãs que saíram da barra inferior. Créditos, Comissões, Relatórios,
 // Fiscal e Ferramentas continuam a ser separadores (escondidos, href: null),
@@ -19,12 +20,12 @@ type Entry = {
 }
 
 const ALL_ENTRIES: Entry[] = [
-  { key: 'creditos',    route: '/(tabs)/creditos',    icon: 'card-outline',             titleKey: 'navigation.credits',     descKey: 'more.creditsDesc',     color: '#0ea5e9' },
-  { key: 'comissoes',   route: '/(tabs)/comissoes',   icon: 'checkmark-circle-outline', titleKey: 'navigation.commissions', descKey: 'more.commissionsDesc', color: '#14b8a6' },
-  { key: 'relatorios',  route: '/(tabs)/relatorios',  icon: 'bar-chart-outline',        titleKey: 'navigation.reports',     descKey: 'more.reportsDesc',     color: '#6366f1' },
-  { key: 'fiscal',      route: '/(tabs)/fiscal',      icon: 'receipt-outline',          titleKey: 'navigation.tax',         descKey: 'more.taxDesc',         color: '#f59e0b' },
-  { key: 'ferramentas', route: '/(tabs)/ferramentas', icon: 'construct-outline',        titleKey: 'navigation.tools',       descKey: 'more.toolsDesc',       color: '#8b5cf6' },
-  { key: 'definicoes',  route: '/definicoes',         icon: 'settings-outline',         titleKey: 'navigation.settings',    descKey: 'more.settingsDesc',    color: '#64748b' },
+  { key: 'creditos',    route: '/(tabs)/creditos',    icon: 'card-outline',             titleKey: 'navigation.credits',     descKey: 'more.creditsDesc',     color: sectorColors.finance },
+  { key: 'comissoes',   route: '/(tabs)/comissoes',   icon: 'checkmark-circle-outline', titleKey: 'navigation.commissions', descKey: 'more.commissionsDesc', color: colors.accent },
+  { key: 'relatorios',  route: '/(tabs)/relatorios',  icon: 'bar-chart-outline',        titleKey: 'navigation.reports',     descKey: 'more.reportsDesc',     color: colors.wants },
+  { key: 'fiscal',      route: '/(tabs)/fiscal',      icon: 'receipt-outline',          titleKey: 'navigation.tax',         descKey: 'more.taxDesc',         color: colors.warning },
+  { key: 'ferramentas', route: '/(tabs)/ferramentas', icon: 'construct-outline',        titleKey: 'navigation.tools',       descKey: 'more.toolsDesc',       color: sectorColors.industrial },
+  { key: 'definicoes',  route: '/definicoes',         icon: 'settings-outline',         titleKey: 'navigation.settings',    descKey: 'more.settingsDesc',    color: colors.muted },
 ]
 
 // O Fiscal só aparece com a flag (ver lib/config.ts): texto por rever.
@@ -34,7 +35,7 @@ export default function MaisScreen() {
   const { t } = useTranslation()
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
+    <SafeAreaView className="flex-1 bg-canvas">
       <Header title={t('navigation.more')} />
       <ScrollView
         className="flex-1"
@@ -48,7 +49,7 @@ export default function MaisScreen() {
               onPress={() => router.push(e.route as any)}
               accessibilityRole="button"
               accessibilityLabel={t(e.titleKey)}
-              className="flex-row items-center gap-4 bg-dark-800 border border-dark-600 rounded-2xl p-4"
+              className="flex-row items-center gap-4 bg-surface border border-line rounded-2xl p-4"
             >
               <View
                 className="w-12 h-12 rounded-2xl items-center justify-center flex-shrink-0"
@@ -57,10 +58,10 @@ export default function MaisScreen() {
                 <Ionicons name={e.icon} size={22} color={e.color} />
               </View>
               <View className="flex-1">
-                <Text className="text-dark-200 font-semibold">{t(e.titleKey)}</Text>
-                <Text className="text-dark-400 text-sm mt-0.5">{t(e.descKey)}</Text>
+                <Text className="text-ink-soft font-semibold">{t(e.titleKey)}</Text>
+                <Text className="text-muted text-sm mt-0.5">{t(e.descKey)}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="#475569" />
+              <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
             </TouchableOpacity>
           ))}
         </View>

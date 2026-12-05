@@ -13,6 +13,7 @@ import CreditoCard from '../../components/creditos/CreditoCard'
 import DicasFinanceiras from '../../components/creditos/DicasFinanceiras'
 import NovoCreditoModal from '../../components/creditos/NovoCreditoModal'
 import type { DmCredit } from '../../types/database'
+import { colors } from '../../lib/theme'
 
 export default function CreditosScreen() {
   const { t } = useTranslation()
@@ -51,7 +52,7 @@ export default function CreditosScreen() {
   const totalMonthlyPayments = credits.reduce((s, c) => s + c.monthly_payment, 0)
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
+    <SafeAreaView className="flex-1 bg-canvas">
       <Header title={t('navigation.credits')} showBack rightElement={<HeaderAction label="Novo" icon={canAddMoreCredits ? 'add' : 'lock-closed'} disabled={!canAddMoreCredits} onPress={handleNew} />} />
       <NovoCreditoModal visible={showModal} onClose={() => setShowModal(false)} credit={editing} />
       <ScrollView
@@ -61,21 +62,21 @@ export default function CreditosScreen() {
           <RefreshControl
             refreshing={isFetching && !isLoading}
             onRefresh={() => qc.invalidateQueries({ queryKey: ['credits'] })}
-            tintColor="#14b8a6"
+            tintColor={colors.accent}
           />
         }
       >
         <View className="h-3" />
 
         {isLoading ? (
-          <ActivityIndicator color="#14b8a6" className="mt-20" />
+          <ActivityIndicator color={colors.accent} className="mt-20" />
         ) : (
           <>
             {credits.length === 0 ? (
-              <View className="bg-dark-800 rounded-2xl p-6 mb-4 items-center">
+              <View className="bg-surface rounded-2xl p-6 mb-4 items-center">
                 <Text className="text-3xl mb-2">🏦</Text>
-                <Text className="text-dark-50 font-semibold mb-1">Ainda não tens créditos registados</Text>
-                <Text className="text-dark-400 text-sm text-center">
+                <Text className="text-ink font-semibold mb-1">Ainda não tens créditos registados</Text>
+                <Text className="text-muted text-sm text-center">
                   Adiciona o teu crédito automóvel ou habitação para acompanhares a dívida em falta automaticamente.
                 </Text>
               </View>
@@ -91,7 +92,7 @@ export default function CreditosScreen() {
               ))
             )}
 
-            <View className="h-px bg-dark-700 my-2" />
+            <View className="h-px bg-surface-muted my-2" />
 
             <View className="mt-4 mb-8">
               <DicasFinanceiras

@@ -1,3 +1,4 @@
+import { colors } from './theme'
 export type MetricKey =
   | 'pe' | 'peg' | 'roe' | 'roic' | 'evEbitda'
   | 'opMargin' | 'beta' | 'debtEquity' | 'revenuePerEmployee'
@@ -202,9 +203,9 @@ export function computeVerdict(values: Partial<Record<MetricKey, number>>): Verd
   const base = { score, greens, reds, total, redMetrics }
 
   // A regra não muda: ver notes/03-Decisoes/veredito-texto-antes-da-regra.md.
-  if (score >= 0.7 && reds === 0) return { ...base, level: 'high', color: '#14b8a6' }
-  if (score >= 0.5) return { ...base, level: 'moderate', color: '#f97316' }
-  return { ...base, level: 'fragile', color: '#ef4444' }
+  if (score >= 0.7 && reds === 0) return { ...base, level: 'high', color: colors.accent }
+  if (score >= 0.5) return { ...base, level: 'moderate', color: colors.expense }
+  return { ...base, level: 'fragile', color: colors.danger }
 }
 
 export function verdictLabel(v: VerdictResult, t: TFn): string {
@@ -233,10 +234,10 @@ export function verdictReasons(v: VerdictResult, t: TFn, locale?: string): strin
 }
 
 export const LIGHT_COLORS: Record<TrafficLight, string> = {
-  green:   '#14b8a6',
-  yellow:  '#f97316',
-  red:     '#ef4444',
-  neutral: '#94a3b8',
+  green:   colors.accent,
+  yellow:  colors.expense,
+  red:     colors.danger,
+  neutral: colors.subtle,
 }
 
 export function fmtMetricValue(key: MetricKey, value: number): string {

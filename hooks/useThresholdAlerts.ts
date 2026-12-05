@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../stores/authStore'
 import type { DmPortfolioAsset, DmPortfolioThreshold } from '../types/database'
 import type { LookThroughEntry } from './useEtfComposition'
+import { colors } from '../lib/theme'
 
 export type ThresholdStatus = 'ok' | 'warning' | 'breached'
 
@@ -13,9 +14,9 @@ export type ThresholdAlert = DmPortfolioThreshold & {
 }
 
 export const THRESHOLD_COLOR: Record<ThresholdStatus, string> = {
-  ok:      '#14b8a6',
-  warning: '#f97316',
-  breached: '#ef4444',
+  ok:      colors.accent,
+  warning: colors.expense,
+  breached: colors.danger,
 }
 
 function computeStatus(

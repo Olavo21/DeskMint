@@ -6,6 +6,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { isRateLimited } from '../lib/marketData'
 import { useAuthStore } from '../stores/authStore'
+import { newsColors } from '../lib/theme'
 
 export type NewsCategory =
   | 'portfolio'
@@ -19,15 +20,15 @@ export type NewsCategory =
   | 'industry'
 
 export const NEWS_CATEGORIES: { key: NewsCategory; label: string; icon: string; color: string }[] = [
-  { key: 'portfolio', label: 'Portfolio',      icon: '⭐', color: '#14b8a6' },
-  { key: 'geral',    label: 'Mercado',         icon: '🌍', color: '#6366f1' },
-  { key: 'tech',     label: 'Tecnologia',      icon: '💻', color: '#3b82f6' },
-  { key: 'semi',     label: 'Semicondutores',  icon: '🔬', color: '#f59e0b' },
-  { key: 'finance',  label: 'Financeiro',      icon: '🏦', color: '#10b981' },
-  { key: 'health',   label: 'Saúde',           icon: '💊', color: '#ec4899' },
-  { key: 'energy',   label: 'Energia',         icon: '⚡', color: '#f97316' },
-  { key: 'consumer', label: 'Consumo',         icon: '🛒', color: '#8b5cf6' },
-  { key: 'industry', label: 'Industrial',      icon: '🏭', color: '#64748b' },
+  { key: 'portfolio', label: 'Portfolio',      icon: '⭐', color: newsColors.portfolio },
+  { key: 'geral',    label: 'Mercado',         icon: '🌍', color: newsColors.geral },
+  { key: 'tech',     label: 'Tecnologia',      icon: '💻', color: newsColors.tech },
+  { key: 'semi',     label: 'Semicondutores',  icon: '🔬', color: newsColors.semi },
+  { key: 'finance',  label: 'Financeiro',      icon: '🏦', color: newsColors.finance },
+  { key: 'health',   label: 'Saúde',           icon: '💊', color: newsColors.health },
+  { key: 'energy',   label: 'Energia',         icon: '⚡', color: newsColors.energy },
+  { key: 'consumer', label: 'Consumo',         icon: '🛒', color: newsColors.consumer },
+  { key: 'industry', label: 'Industrial',      icon: '🏭', color: newsColors.industry },
 ]
 
 const FETCHERS: Record<Exclude<NewsCategory, 'portfolio'>, () => Promise<NewsItem[]>> = {

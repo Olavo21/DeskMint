@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { View, Text, Image } from 'react-native'
+import { colors } from '../../lib/theme'
 
 interface Props {
   ticker: string
@@ -40,8 +41,8 @@ export default function TickerLogo({ ticker, color, size = 40, providerDomain, p
       {failed ? fallback : (
         <View style={{
           width: size, height: size, borderRadius: radius,
-          backgroundColor: '#ffffff',
-          borderWidth: 1, borderColor: '#e2e8e5',
+          backgroundColor: colors.surface,
+          borderWidth: 1, borderColor: colors.line,
           overflow: 'hidden',
           alignItems: 'center', justifyContent: 'center',
         }}>
@@ -60,8 +61,8 @@ export default function TickerLogo({ ticker, color, size = 40, providerDomain, p
           position: 'absolute', bottom: -1, right: -1,
           width: badgeSize, height: badgeSize,
           borderRadius: badgeSize / 2,
-          backgroundColor: '#1e293b',
-          borderWidth: 1, borderColor: '#334155',
+          backgroundColor: colors.surface,
+          borderWidth: 1, borderColor: colors.line,
           alignItems: 'center', justifyContent: 'center',
           overflow: 'hidden',
         }}>

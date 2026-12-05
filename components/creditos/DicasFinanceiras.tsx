@@ -1,4 +1,5 @@
 import { View, Text } from 'react-native'
+import { colors } from '../../lib/theme'
 
 const fmtPct = (v: number) => `${(v * 100).toFixed(1)}%`
 
@@ -36,23 +37,23 @@ export default function DicasFinanceiras({ totalMonthlyPayments, income }: Props
 
   return (
     <View className="gap-3">
-      <Text className="text-dark-50 font-semibold text-base mb-1">Saúde Financeira</Text>
+      <Text className="text-ink font-semibold text-base mb-1">Saúde Financeira</Text>
 
       {income > 0 && (
         <View
           className="rounded-2xl p-4 border"
           style={{
-            backgroundColor: isHealthy ? '#14332a' : '#3f1d1d',
-            borderColor: isHealthy ? '#16a34a' : '#ef4444',
+            backgroundColor: isHealthy ? colors.accentSoft : colors.dangerSoft,
+            borderColor: isHealthy ? colors.accent : colors.danger,
           }}
         >
-          <Text className="text-xs mb-1" style={{ color: isHealthy ? '#86efac' : '#fca5a5' }}>
+          <Text className="text-xs mb-1" style={{ color: isHealthy ? colors.accent : colors.dangerText }}>
             Taxa de Esforço (prestações / rendimento líquido)
           </Text>
-          <Text className="text-2xl font-bold mb-1" style={{ color: isHealthy ? '#86efac' : '#fca5a5' }}>
+          <Text className="text-2xl font-bold mb-1" style={{ color: isHealthy ? colors.accent : colors.dangerText }}>
             {fmtPct(effortRate)}
           </Text>
-          <Text className="text-xs" style={{ color: isHealthy ? '#86efac' : '#fca5a5' }}>
+          <Text className="text-xs" style={{ color: isHealthy ? colors.accent : colors.dangerText }}>
             {isHealthy
               ? 'Dentro do recomendado (abaixo de 33%). Continua assim.'
               : 'Acima dos 33% recomendados — considera renegociar ou consolidar créditos.'}
@@ -61,11 +62,11 @@ export default function DicasFinanceiras({ totalMonthlyPayments, income }: Props
       )}
 
       {TIPS.map((tip) => (
-        <View key={tip.title} className="bg-dark-800 rounded-2xl p-4 border border-dark-700 flex-row gap-3">
+        <View key={tip.title} className="bg-surface rounded-2xl p-4 border border-line flex-row gap-3">
           <Text className="text-2xl">{tip.icon}</Text>
           <View className="flex-1">
-            <Text className="text-dark-50 font-semibold text-sm mb-1">{tip.title}</Text>
-            <Text className="text-dark-400 text-xs leading-5">{tip.text}</Text>
+            <Text className="text-ink font-semibold text-sm mb-1">{tip.title}</Text>
+            <Text className="text-muted text-xs leading-5">{tip.text}</Text>
           </View>
         </View>
       ))}

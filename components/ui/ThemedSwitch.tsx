@@ -3,7 +3,7 @@ import { colors } from '../../lib/theme'
 
 // Interruptor com as cores do tema. No Android/iOS chegam `trackColor` e
 // `thumbColor`; o React Native Web pinta a bolinha ligada com
-// `activeThumbColor` (por omissão um verde-azulado próprio, #009688) e ignora
+// `activeThumbColor` (por omissão um verde-azulado próprio, diferente do accent) e ignora
 // o `thumbColor` nesse estado, por isso passam-se também as props da web.
 const WEB_PROPS = Platform.OS === 'web'
   ? ({ activeThumbColor: colors.surface, activeTrackColor: colors.accent } as object)

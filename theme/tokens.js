@@ -49,6 +49,7 @@ const colors = {
 
   // Camadas
   shadow: '#0F172A',       // sombras (shadowColor)
+  tooltip: 'rgba(15,23,42,0.92)', // fundo das dicas flutuantes dos gráficos (texto onBrand)
   scrim: 'rgba(15,23,42,0.35)', // fundo escurecido atrás de folhas e modais
 }
 
@@ -94,4 +95,39 @@ const assetClassColors = {
   cash:     '#94A3B8', // liquidez / depósitos
 }
 
-module.exports = { colors, groupShades, sectorColors, goalColors, assetClassColors }
+// Paleta de séries sem significado próprio (uma cor por ativo na Análise,
+// Gerir ativos…), pela ordem em que se atribuem: lib/portfolioColors.ts.
+const chartPalette = [
+  '#14b8a6', '#6366f1', '#f59e0b', '#10b981', '#3b82f6', '#ec4899',
+  '#8b5cf6', '#f97316', '#06b6d4', '#ef4444', '#84cc16', '#a855f7',
+]
+
+// Categorias das notícias de mercado (hooks/useMarketNews.ts).
+/** @type {Record<string, string>} */
+const newsColors = {
+  portfolio: '#14b8a6', geral: '#6366f1', tech: '#3b82f6', semi: '#f59e0b', finance: '#10b981',
+  health: '#ec4899', energy: '#f97316', consumer: '#8b5cf6', industry: '#64748b',
+}
+
+// Regiões da exposição geográfica (lib/assetRegions.ts).
+const regionColors = { EUA: '#3b82f6', Europa: '#6366f1', Asia: '#f59e0b', Resto: '#14b8a6' }
+
+// Cores de marca de terceiros: corretoras (BrokerLogo, [cor de cima, de baixo])
+// e emitentes de ETF (lib/etfDatabase.ts). São das marcas, não do tema.
+const brokerColors = {
+  trading212:    ['#0FCC77', '#0EA669'],
+  degiro:        ['#FF5400', '#D94600'],
+  xtb:           ['#003FA5', '#002E7A'],
+  traderepublic: ['#1A1A1A', '#101010'],
+  ibkr:          ['#C8212B', '#A41B23'],
+  revolut:       ['#141414', '#0A0A0A'],
+}
+const etfProviderColors = {
+  Vanguard: '#8b1a1a', iShares: '#1a1a1a', VanEck: '#2c3e7c', LGIM: '#00a651',
+  Direxion: '#c82020', Amundi: '#007b40', Invesco: '#005eb8', Xtrackers: '#007cc3',
+}
+
+module.exports = {
+  colors, groupShades, sectorColors, goalColors, assetClassColors,
+  chartPalette, newsColors, regionColors, brokerColors, etfProviderColors,
+}

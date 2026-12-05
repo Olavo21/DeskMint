@@ -8,6 +8,7 @@ import Svg, {
   Text as SvgText, Circle, Rect,
 } from 'react-native-svg'
 import type { ChartPeriod } from '../../lib/yahooFinance'
+import { colors } from '../../lib/theme'
 
 export type ChartPoint = { time: number; value: number }
 
@@ -83,7 +84,7 @@ function StockLineChart({ data, period, onPeriodChange, isLoading, currency = 'U
   }, [linePath, points, h])
 
   const isPos = data.length > 1 ? data[data.length - 1].value >= data[0].value : true
-  const clr   = isPos ? '#00c48c' : '#ff4d4f'
+  const clr   = isPos ? colors.accent : colors.danger
 
   function handleTouch(lx: number) {
     const d  = dataRef.current
@@ -124,10 +125,10 @@ function StockLineChart({ data, period, onPeriodChange, isLoading, currency = 'U
             onPress={() => onPeriodChange(p)}
             style={{
               paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8,
-              backgroundColor: period === p ? 'rgba(0,196,140,0.15)' : 'transparent',
+              backgroundColor: period === p ? colors.accentSoft : 'transparent',
             }}
           >
-            <Text style={{ fontSize: 13, fontWeight: '700', color: period === p ? '#00c48c' : '#64748b' }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: period === p ? colors.accent : colors.muted }}>
               {p}
             </Text>
           </TouchableOpacity>
@@ -137,12 +138,12 @@ function StockLineChart({ data, period, onPeriodChange, isLoading, currency = 'U
       {/* ── Skeleton loader ── */}
       {isLoading ? (
         <View style={{ height: H, paddingHorizontal: 4, justifyContent: 'flex-end' }}>
-          <View style={{ height: h, borderRadius: 12, backgroundColor: '#e2e8e5', opacity: 0.6 }} />
-          <ActivityIndicator style={{ position: 'absolute', top: h / 2 - 10, alignSelf: 'center' }} color="#94a3b8" />
+          <View style={{ height: h, borderRadius: 12, backgroundColor: colors.surfaceMuted, opacity: 0.6 }} />
+          <ActivityIndicator style={{ position: 'absolute', top: h / 2 - 10, alignSelf: 'center' }} color={colors.subtle} />
         </View>
       ) : data.length < 2 ? (
         <View style={{ height: H, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: '#94a3b8', fontSize: 13 }}>Sem dados para este período</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>Sem dados para este período</Text>
         </View>
       ) : (
         <View
@@ -168,12 +169,12 @@ function StockLineChart({ data, period, onPeriodChange, isLoading, currency = 'U
               return (
                 <>
                   <Line x1={tip.x} y1={PAD.top} x2={tip.x} y2={PAD.top + h} stroke={clr} strokeWidth="1" strokeDasharray="4 3" strokeOpacity="0.65" />
-                  <Circle cx={tip.x} cy={tip.y} r={5} fill={clr} stroke="#ffffff" strokeWidth="2.5" />
-                  <Rect x={tipX} y={tipY} width={TIP_W} height={TIP_H} rx="7" ry="7" fill="#0f172a" stroke={clr} strokeWidth="1" strokeOpacity="0.5" />
-                  <SvgText x={tipX + TIP_W / 2} y={tipY + 15} fill="#f8fafc" fontSize="11" fontWeight="700" textAnchor="middle">
+                  <Circle cx={tip.x} cy={tip.y} r={5} fill={clr} stroke={colors.surface} strokeWidth="2.5" />
+                  <Rect x={tipX} y={tipY} width={TIP_W} height={TIP_H} rx="7" ry="7" fill={colors.tooltip} stroke={clr} strokeWidth="1" strokeOpacity="0.5" />
+                  <SvgText x={tipX + TIP_W / 2} y={tipY + 15} fill={colors.onBrand} fontSize="11" fontWeight="700" textAnchor="middle">
                     {fmtPrice(tip.value, currency)}
                   </SvgText>
-                  <SvgText x={tipX + TIP_W / 2} y={tipY + 29} fill="#94a3b8" fontSize="9" textAnchor="middle">
+                  <SvgText x={tipX + TIP_W / 2} y={tipY + 29} fill={colors.onBrandMuted} fontSize="9" textAnchor="middle">
                     {fmtTipLabel(tip.time, period)}
                   </SvgText>
                 </>

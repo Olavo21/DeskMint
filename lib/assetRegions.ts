@@ -1,11 +1,7 @@
+import { regionColors } from './theme'
 export type Region = 'EUA' | 'Europa' | 'Asia' | 'Resto'
 
-export const REGION_COLORS: Record<Region, string> = {
-  EUA:    '#3b82f6',
-  Europa: '#6366f1',
-  Asia:   '#f59e0b',
-  Resto:  '#14b8a6',
-}
+export const REGION_COLORS: Record<Region, string> = regionColors
 
 const TICKER_MAP: Record<string, Region> = {
   // ── EUA ───────────────────────────────────────────────────────────────────
