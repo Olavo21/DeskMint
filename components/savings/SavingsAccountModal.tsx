@@ -112,7 +112,7 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
       >
         <View className="flex-1" />
         <View className="bg-dark-900 rounded-t-3xl p-6" style={{ maxHeight: '92%' }}>
-          <View className="w-10 h-1 bg-dark-600 rounded-full self-center mb-5" />
+          <View className="w-10 h-1 bg-subtle rounded-full self-center mb-5" />
 
           <View className="flex-row items-center justify-between mb-5">
             <Text className="text-dark-50 text-lg font-bold">

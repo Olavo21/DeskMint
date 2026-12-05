@@ -1,4 +1,7 @@
 /** @type {import('tailwindcss').Config} */
+// As cores vêm de theme/tokens.js (o único sítio onde se definem).
+const { colors: c } = require('./theme/tokens')
+
 module.exports = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './components/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
@@ -6,7 +9,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // DeskMint brand — teal/mint
+        // Nomes com função — usar estes em código novo:
+        // bg-canvas, bg-surface, border-line, text-ink, text-muted, bg-accent…
+        brand: c.brand,
+        accent: { DEFAULT: c.accent, soft: c.accentSoft },
+        canvas: c.canvas,
+        surface: { DEFAULT: c.surface, muted: c.surfaceMuted },
+        pressed: c.pressed,
+        line: c.line,
+        ink: { DEFAULT: c.ink, soft: c.inkSoft },
+        muted: c.muted,
+        subtle: c.subtle,
+        'on-brand': c.onBrand,
+        expense: c.expense,
+        danger: c.danger,
+        warning: c.warning,
+
+        // DeskMint brand — teal/mint (escala antiga, mantém-se para os ecrãs
+        // ainda não passados; mint-700 = accent).
         mint: {
           50:  '#f0fdf9',
           100: '#ccfbef',
@@ -15,23 +35,25 @@ module.exports = {
           400: '#2dd4bf',
           500: '#14b8a6',
           600: '#0d9488',
-          700: '#0f766e',
+          700: c.accent,
           800: '#115e59',
           900: '#134e4a',
         },
-        // Surface palette — sage-mint, slightly dark, not too heavy
+        // ANTIGA: escala "dark-*" invertida (dark-50 é o texto escuro, dark-900 o
+        // fundo claro). Mantém-se para as 600 classes existentes, mas aponta para
+        // as cores novas. Não usar em código novo; desaparece ecrã a ecrã.
         dark: {
-          50:  '#0f172a', // near-black text
-          100: '#1e293b', // very dark text
-          200: '#334155', // dark text
-          300: '#475569', // medium text
-          400: '#64748b', // secondary text
-          500: '#94a3b8', // muted / placeholder text
-          600: '#c9d4cf', // borders & dividers
-          700: '#edf1ee', // input / inner surface
-          800: '#f8faf9', // card surface
-          900: '#dfe8e3', // page background
-          950: '#d3dfd9', // pressed / hover state
+          50:  c.ink,          // texto principal
+          100: '#1e293b',      // texto muito escuro
+          200: c.inkSoft,      // texto forte secundário
+          300: '#475569',      // texto médio
+          400: c.muted,        // texto secundário
+          500: c.subtle,       // texto apagado / placeholder
+          600: c.line,         // bordas e divisórias
+          700: c.surfaceMuted, // campos / superfície interior
+          800: c.surface,      // cartões
+          900: c.canvas,       // fundo dos ecrãs
+          950: c.pressed,      // premido
         },
       },
       fontFamily: {

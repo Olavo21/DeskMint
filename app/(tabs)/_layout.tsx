@@ -2,10 +2,11 @@ import { View, Text, type ColorValue } from 'react-native'
 import { Tabs, useSegments } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next'
+import { colors } from '../../lib/theme'
 
-const TAB_COLOR_ACTIVE   = '#0d9488'
-const TAB_COLOR_INACTIVE = '#94a3b8'
-const TAB_BG             = '#ffffff'
+const TAB_COLOR_ACTIVE   = colors.accent
+const TAB_COLOR_INACTIVE = colors.subtle
+const TAB_BG             = colors.surface
 const TAB_LABEL_SIZE     = 11
 
 // Ecrãs que saíram da barra e se abrem a partir de "Mais". Continuam dentro das
@@ -48,11 +49,11 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarStyle: {
             backgroundColor: TAB_BG,
-            borderTopColor: '#d1fae5',
+            borderTopColor: colors.line,
             borderTopWidth: 1,
             paddingBottom: 6,
             height: 62,
-            shadowColor: '#14b8a6',
+            shadowColor: colors.ink,
             shadowOpacity: 0.08,
             shadowRadius: 12,
             elevation: 8,

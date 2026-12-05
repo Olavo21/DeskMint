@@ -100,7 +100,7 @@ export default function PlansModal({ visible, onClose }: Props) {
           {/* Toggle mensal / anual */}
           <View className="flex-row bg-dark-800 rounded-xl p-1 mb-5">
             <TouchableOpacity
-              className={`flex-1 py-2 rounded-lg items-center ${billing === 'monthly' ? 'bg-dark-600' : ''}`}
+              className={`flex-1 py-2 rounded-lg items-center ${billing === 'monthly' ? 'bg-accent-soft' : ''}`}
               onPress={() => setBilling('monthly')}
             >
               <Text className={`text-sm font-medium ${billing === 'monthly' ? 'text-dark-50' : 'text-dark-500'}`}>
@@ -108,7 +108,7 @@ export default function PlansModal({ visible, onClose }: Props) {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`flex-1 py-2 rounded-lg items-center ${billing === 'annual' ? 'bg-dark-600' : ''}`}
+              className={`flex-1 py-2 rounded-lg items-center ${billing === 'annual' ? 'bg-accent-soft' : ''}`}
               onPress={() => setBilling('annual')}
             >
               <Text className={`text-sm font-medium ${billing === 'annual' ? 'text-dark-50' : 'text-dark-500'}`}>

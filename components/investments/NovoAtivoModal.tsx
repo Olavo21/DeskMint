@@ -225,7 +225,7 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
                       <Text className="text-dark-50 text-sm font-semibold">{r.displaySymbol}</Text>
                       <Text className="text-dark-300 text-xs" numberOfLines={1}>{r.description}</Text>
                     </View>
-                    <View className="bg-dark-600 rounded px-2 py-0.5 ml-2">
+                    <View className="bg-surface-muted rounded px-2 py-0.5 ml-2">
                       <Text className="text-dark-300 text-xs">{r.type}</Text>
                     </View>
                   </TouchableOpacity>

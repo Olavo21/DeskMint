@@ -1710,6 +1710,62 @@ raiz) corre a **zero erros** de forma reprodutível — deixou de ser
   máximos em valores monetários/quantidades, 0-100% em tetos,
   `maxLength` em texto livre, ticker sempre capado a 10 caracteres.
 
+## Cores: um só sítio (1.9.0, 5 dez 2026)
+
+**Regra:** não escrever cores hex nos ecrãs. As cores vivem em `theme/tokens.js`
+(lido pelo `tailwind.config.js` e exportado para estilos inline por
+`lib/theme.ts`). Classes com função: `bg-canvas`, `bg-surface`,
+`bg-surface-muted`, `border-line`, `text-ink`, `text-ink-soft`, `text-muted`,
+`text-subtle`, `bg-accent`, `bg-accent-soft`, `bg-brand`, `text-expense`,
+`text-danger`, `text-warning`. A escala `dark-*` é **antiga** e invertida
+(`dark-50` é o texto escuro, `dark-900` o fundo): continua a funcionar porque
+aponta para as cores novas, mas não se usa em código novo e sai ecrã a ecrã.
+Decisão: `notes/03-Decisoes/tema-unico-cores.md`.
+
+**Armadilha vista no passo 1:** `dark-600` passou de cinzento médio (#c9d4cf) a
+cor de borda (#EEF2F6). Onde servia de *fundo* (seleção do PlansModal, puxadores
+dos painéis de baixo, etiqueta da pesquisa de ativos) deixava de se ver; os seis
+casos foram trocados por `bg-accent-soft`, `bg-subtle` e `bg-surface-muted`.
+
+**Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
+estiverem passados (cores hex inline incluídas).
+
+**Testar na web local:** a janela do browser não encolhe; limitar a largura com
+CSS (`#root{max-width:430px;margin:0 auto}`) e capturar a coluna. Os modais abrem
+sobre a janela inteira. As chamadas às Edge Functions falham em localhost por
+CORS (normal). O botão "+" do Início fica fora da coluna estreita.
+
+## `node_modules` estragado pelo `deno check --node-modules-dir=auto` (5 dez 2026)
+
+O `deno check` com `--node-modules-dir=auto`, corrido na raiz para validar as
+Edge Functions, transformou o `node_modules` num layout do Deno
+(`node_modules/.deno/…`, com links). Na web local isso deu **duas cópias do
+React**: o `react-native-reanimated` resolvia o React de `.deno/` e o TickerBar
+rebentava com "Invalid hook call" / "Cannot read properties of null (reading
+'useState')", derrubando a app inteira no separador Investir. Só afetava a
+máquina local (EAS e Vercel instalam de raiz). Corrigido com `npm ci`.
+**Daqui para a frente:** não usar `--node-modules-dir=auto` na raiz do repo.
+Para validar uma função, `npx --yes deno@2 check --node-modules-dir=none
+supabase/functions/<nome>/index.ts` (cache global do Deno); se o tipo
+`Database` precisar do `node_modules`, correr num clone à parte. Se a web local
+mostrar "Invalid hook call", ver primeiro se existe `node_modules/.deno`.
+
+## Backlog decidido a 5 dez 2026
+
+- **Chat do Sr. Mint em produção:** antes de ligar
+  `EXPO_PUBLIC_ENABLE_ASSISTANT` em `production`, um limite **diário** por
+  utilizador (hoje só há 30/hora) e a escolha do modelo (hoje
+  `claude-sonnet-4-6`). Até lá a flag fica desligada; na 1.9.0, com a flag
+  desligada, o separador Assistente não aparece (4 separadores) e as estatísticas
+  do portfólio passam para o Investir; com a flag ligada, o Assistente abre logo
+  na conversa.
+- **Taxas da projeção por perfil** (`RATE_BY_INVESTOR_TYPE` em
+  `lib/projection.ts`, hoje até 10 %): decisão à parte.
+- **Modo escuro:** depois do tema claro único.
+- **Fonte Inter:** declarada no Tailwind mas nunca carregada (a app usa a fonte
+  do sistema). No Android cada peso precisa de família própria (`Inter_700Bold`);
+  há 298 `fontWeight` inline. Fazer só com teste num build.
+
 ## Backlog para a 1.7.0 e seguintes (25 out 2026)
 
 Fechado o build 21 sem nada a corrigir. Fica para as próximas versões:

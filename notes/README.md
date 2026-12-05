@@ -72,6 +72,7 @@ Vault do Obsidian dentro do repositório. O Claude Code lê e edita estas notas.
 - [[03-Decisoes/xlsx-adiado]]
 - [[03-Decisoes/moeda-receita-empregado-aproximada]]
 - [[03-Decisoes/veredito-texto-antes-da-regra]]
+- [[03-Decisoes/tema-unico-cores]]
 
 ## Bugs e armadilhas
 Abertos:
