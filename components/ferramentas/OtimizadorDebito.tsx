@@ -9,6 +9,7 @@ import {
 import type { DmCredit } from '../../types/database'
 import { fmt, fmt2 } from '../../utils/format'
 import StepperInput from '../ui/StepperInput'
+import { colors } from '../../lib/theme'
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name']
 
@@ -85,40 +86,40 @@ function CreditCard({ credit, selected, balance, remainingMonths, onPress }: {
     <TouchableOpacity
       onPress={onPress}
       style={{
-        backgroundColor: selected ? '#1a1030' : '#1e293b',
+        backgroundColor: selected ? colors.wantsSoft : colors.surfaceMuted,
         borderRadius: 16, borderWidth: selected ? 1.5 : 1,
-        borderColor: selected ? '#8b5cf6' : '#334155',
+        borderColor: selected ? colors.wants : colors.line,
         padding: 14, marginBottom: 10,
       }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: '#64748b', fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+          <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>
             {KIND_LABEL[credit.kind] ?? credit.kind}
           </Text>
-          <Text style={{ color: '#e2e8f0', fontSize: 15, fontWeight: '700', marginTop: 3 }} numberOfLines={1}>
+          <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '700', marginTop: 3 }} numberOfLines={1}>
             {credit.name}
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end', marginLeft: 12 }}>
-          <Text style={{ color: '#fbbf24', fontSize: 15, fontWeight: '700' }}>
+          <Text style={{ color: colors.warning, fontSize: 15, fontWeight: '700' }}>
             {credit.interest_rate.toFixed(2)}%
           </Text>
-          <Text style={{ color: '#475569', fontSize: 9, marginTop: 1 }}>TAEG</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 9, marginTop: 1 }}>TAEG</Text>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 20, marginTop: 12 }}>
         <View>
-          <Text style={{ color: '#475569', fontSize: 10 }}>Saldo devedor</Text>
-          <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: '600', marginTop: 2 }}>{fmt(balance)}</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 10 }}>Saldo devedor</Text>
+          <Text style={{ color: colors.subtle, fontSize: 12, fontWeight: '600', marginTop: 2 }}>{fmt(balance)}</Text>
         </View>
         <View>
-          <Text style={{ color: '#475569', fontSize: 10 }}>Meses restantes</Text>
-          <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: '600', marginTop: 2 }}>{remainingMonths}</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 10 }}>Meses restantes</Text>
+          <Text style={{ color: colors.subtle, fontSize: 12, fontWeight: '600', marginTop: 2 }}>{remainingMonths}</Text>
         </View>
         <View>
-          <Text style={{ color: '#475569', fontSize: 10 }}>Prestação</Text>
-          <Text style={{ color: '#94a3b8', fontSize: 12, fontWeight: '600', marginTop: 2 }}>{fmt(credit.monthly_payment)}/mês</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 10 }}>Prestação</Text>
+          <Text style={{ color: colors.subtle, fontSize: 12, fontWeight: '600', marginTop: 2 }}>{fmt(credit.monthly_payment)}/mês</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -136,9 +137,9 @@ const VerdictCard = React.memo(function VerdictCard({ result, credit, extraMensa
   const isAmortizar = result.veredito === 'amortizar'
   const isEmpate    = result.veredito === 'empate'
 
-  const mainColor   = isEmpate ? '#64748b' : isAmortizar ? '#f59e0b' : '#14b8a6'
-  const bgColor     = isEmpate ? '#1e293b' : isAmortizar ? '#1c1400' : '#042f2e'
-  const borderColor = isEmpate ? '#33415540' : isAmortizar ? '#f59e0b30' : '#14b8a630'
+  const mainColor   = isEmpate ? colors.muted : isAmortizar ? colors.warning : colors.accent
+  const bgColor     = isEmpate ? colors.surfaceMuted : isAmortizar ? colors.warningSoft : colors.accentSoft
+  const borderColor = isEmpate ? colors.line : isAmortizar ? colors.warningLine : colors.line
   const icon: IoniconName = isEmpate
     ? 'remove-circle-outline'
     : isAmortizar ? 'shield-checkmark-outline' : 'trending-up-outline'
@@ -171,9 +172,9 @@ const VerdictCard = React.memo(function VerdictCard({ result, credit, extraMensa
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: mainColor, fontSize: 14, fontWeight: '800', lineHeight: 20 }}>{verdictTitle}</Text>
-          <Text style={{ color: '#475569', fontSize: 11, marginTop: 2 }}>
+          <Text style={{ color: colors.inkSoft, fontSize: 11, marginTop: 2 }}>
             TAEG {credit.interest_rate.toFixed(2)}%{'  '}
-            <Text style={{ color: isAmortizar ? '#f59e0b' : '#14b8a6' }}>
+            <Text style={{ color: isAmortizar ? colors.warning : colors.accent }}>
               {isAmortizar ? '>' : '<'}
             </Text>
             {'  '}Mercado {taxaMercado.toFixed(1)}%
@@ -181,55 +182,55 @@ const VerdictCard = React.memo(function VerdictCard({ result, credit, extraMensa
         </View>
       </View>
 
-      <Text style={{ color: '#94a3b8', fontSize: 13, lineHeight: 21 }}>{verdictMsg}</Text>
+      <Text style={{ color: colors.subtle, fontSize: 13, lineHeight: 21 }}>{verdictMsg}</Text>
 
       <View style={{ gap: 10 }}>
         <View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 }}>
-            <Text style={{ color: '#64748b', fontSize: 11 }}>Juros poupados/ano</Text>
-            <Text style={{ color: '#f59e0b', fontSize: 11, fontWeight: '700' }}>{fmt(result.ganhoAmortizarAnual)}</Text>
+            <Text style={{ color: colors.muted, fontSize: 11 }}>Juros poupados/ano</Text>
+            <Text style={{ color: colors.warning, fontSize: 11, fontWeight: '700' }}>{fmt(result.ganhoAmortizarAnual)}</Text>
           </View>
-          <View style={{ height: 8, backgroundColor: '#0f172a', borderRadius: 4, flexDirection: 'row', overflow: 'hidden' }}>
-            <View style={{ flex: barAmortFlex,     height: 8, backgroundColor: '#f59e0b' }} />
+          <View style={{ height: 8, backgroundColor: colors.canvas, borderRadius: 4, flexDirection: 'row', overflow: 'hidden' }}>
+            <View style={{ flex: barAmortFlex,     height: 8, backgroundColor: colors.warning }} />
             <View style={{ flex: 1 - barAmortFlex }} />
           </View>
         </View>
         <View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 }}>
-            <Text style={{ color: '#64748b', fontSize: 11 }}>Retorno estimado/ano</Text>
-            <Text style={{ color: '#14b8a6', fontSize: 11, fontWeight: '700' }}>{fmt(result.ganhoInvestirAnual)}</Text>
+            <Text style={{ color: colors.muted, fontSize: 11 }}>Retorno estimado/ano</Text>
+            <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700' }}>{fmt(result.ganhoInvestirAnual)}</Text>
           </View>
-          <View style={{ height: 8, backgroundColor: '#0f172a', borderRadius: 4, flexDirection: 'row', overflow: 'hidden' }}>
-            <View style={{ flex: barInvestFlex,    height: 8, backgroundColor: '#14b8a6' }} />
+          <View style={{ height: 8, backgroundColor: colors.canvas, borderRadius: 4, flexDirection: 'row', overflow: 'hidden' }}>
+            <View style={{ flex: barInvestFlex,    height: 8, backgroundColor: colors.accent }} />
             <View style={{ flex: 1 - barInvestFlex }} />
           </View>
         </View>
       </View>
 
-      <View style={{ backgroundColor: '#0f172a', borderRadius: 14, padding: 14, gap: 8 }}>
+      <View style={{ backgroundColor: colors.canvas, borderRadius: 14, padding: 14, gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: '#475569', fontSize: 12 }}>Crédito liquidado</Text>
-          <Text style={{ color: '#e2e8f0', fontSize: 12, fontWeight: '600' }}>
+          <Text style={{ color: colors.inkSoft, fontSize: 12 }}>Crédito liquidado</Text>
+          <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '600' }}>
             {result.mesesEconomizados > 0 ? `${result.mesesEconomizados} meses mais cedo` : 'sem antecipação'}
           </Text>
         </View>
-        <View style={{ height: 1, backgroundColor: '#1e293b' }} />
+        <View style={{ height: 1, backgroundColor: colors.surfaceMuted }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: '#475569', fontSize: 12 }}>Valor futuro investido</Text>
-          <Text style={{ color: '#e2e8f0', fontSize: 12, fontWeight: '600' }}>{fmt(result.fvInvestido)}</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 12 }}>Valor futuro investido</Text>
+          <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '600' }}>{fmt(result.fvInvestido)}</Text>
         </View>
         {!isEmpate && (
           <>
-            <View style={{ height: 1, backgroundColor: '#1e293b' }} />
+            <View style={{ height: 1, backgroundColor: colors.surfaceMuted }} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ color: '#475569', fontSize: 12 }}>Vantagem anual</Text>
+              <Text style={{ color: colors.inkSoft, fontSize: 12 }}>Vantagem anual</Text>
               <Text style={{ color: mainColor, fontSize: 14, fontWeight: '800' }}>+{fmt(result.diferencaAnual)}</Text>
             </View>
           </>
         )}
       </View>
 
-      <Text style={{ color: '#334155', fontSize: 10, lineHeight: 15 }}>
+      <Text style={{ color: colors.inkSoft, fontSize: 10, lineHeight: 15 }}>
         * Retorno de mercado é estimado e não garantido. A TAEG do crédito é certa. Consulta um consultor financeiro.
       </Text>
     </View>
@@ -279,15 +280,15 @@ export default function OtimizadorDebito() {
   if (hasDataError) {
     return (
       <View style={{
-        backgroundColor: '#1e293b', borderRadius: 16,
-        borderWidth: 1, borderColor: '#ef444440',
+        backgroundColor: colors.surfaceMuted, borderRadius: 16,
+        borderWidth: 1, borderColor: colors.dangerSoft,
         padding: 28, alignItems: 'center', gap: 12,
       }}>
-        <Ionicons name="warning-outline" size={36} color="#ef4444" />
-        <Text style={{ color: '#ef4444', fontSize: 14, fontWeight: '700', textAlign: 'center' }}>
+        <Ionicons name="warning-outline" size={36} color={colors.dangerText} />
+        <Text style={{ color: colors.dangerText, fontSize: 14, fontWeight: '700', textAlign: 'center' }}>
           Erro ao carregar dados do crédito
         </Text>
-        <Text style={{ color: '#475569', fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
+        <Text style={{ color: colors.inkSoft, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
           Os dados de um crédito estão incompletos ou corrompidos.{'\n'}
           Verifica o separador Créditos e volta a tentar.
         </Text>
@@ -300,21 +301,21 @@ export default function OtimizadorDebito() {
 
       {/* ── CreditPicker ────────────────────────────────────────────────── */}
       {isLoading ? (
-        <ActivityIndicator color="#14b8a6" style={{ paddingVertical: 20 }} />
+        <ActivityIndicator color={colors.accent} style={{ paddingVertical: 20 }} />
       ) : safeCreditData.length === 0 ? (
         <View style={{
-          backgroundColor: '#1e293b', borderRadius: 16,
-          borderWidth: 1, borderColor: '#334155',
+          backgroundColor: colors.surfaceMuted, borderRadius: 16,
+          borderWidth: 1, borderColor: colors.line,
           padding: 24, alignItems: 'center', gap: 10,
         }}>
-          <Ionicons name="card-outline" size={32} color="#334155" />
-          <Text style={{ color: '#475569', fontSize: 13, textAlign: 'center', lineHeight: 20 }}>
+          <Ionicons name="card-outline" size={32} color={colors.inkSoft} />
+          <Text style={{ color: colors.inkSoft, fontSize: 13, textAlign: 'center', lineHeight: 20 }}>
             Sem créditos registados.{'\n'}Adiciona um crédito no separador Créditos.
           </Text>
         </View>
       ) : (
         <>
-          <Text style={{ color: '#64748b', fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' }}>
             Seleciona o crédito
           </Text>
           {safeCreditData.map((c) => (
@@ -333,10 +334,10 @@ export default function OtimizadorDebito() {
       {/* ── Steppers ────────────────────────────────────────────────────── */}
       {safeCreditData.length > 0 && (
         <View style={{
-          backgroundColor: '#1e293b', borderRadius: 20,
-          borderWidth: 1, borderColor: '#334155', padding: 16, gap: 14,
+          backgroundColor: colors.surfaceMuted, borderRadius: 20,
+          borderWidth: 1, borderColor: colors.line, padding: 16, gap: 14,
         }}>
-          <Text style={{ color: '#475569', fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' }}>
+          <Text style={{ color: colors.inkSoft, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' }}>
             Parâmetros da simulação
           </Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>

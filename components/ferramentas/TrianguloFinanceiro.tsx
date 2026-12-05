@@ -5,6 +5,7 @@ import { usePortfolio } from '../../hooks/usePortfolio'
 import { calcularEstruturaTriangulo, type TrianguloResult } from '../../utils/trianguloMath'
 import { fmt } from '../../utils/format'
 import StepperInput from '../ui/StepperInput'
+import { colors } from '../../lib/theme'
 
 // ── VertexCard ─────────────────────────────────────────────────────────────
 
@@ -19,15 +20,15 @@ function VertexCard({ icon, label, nome, atual, alvo, desvio, status }: {
   desvio: number
   status: VertexStatus
 }) {
-  const mainColor   = status === 'baixo'      ? '#f59e0b'
-    : status === 'crescimento' ? '#6366f1'
-    :                             '#14b8a6'
-  const bgColor     = status === 'baixo'      ? '#1c1400'
-    : status === 'crescimento' ? '#1e1b4b'
-    :                             '#042f2e'
-  const borderColor = status === 'baixo'      ? '#f59e0b30'
-    : status === 'crescimento' ? '#6366f130'
-    :                             '#14b8a630'
+  const mainColor   = status === 'baixo'      ? colors.warning
+    : status === 'crescimento' ? colors.wants
+    :                             colors.accent
+  const bgColor     = status === 'baixo'      ? colors.warningSoft
+    : status === 'crescimento' ? colors.wantsSoft
+    :                             colors.accentSoft
+  const borderColor = status === 'baixo'      ? colors.warningLine
+    : status === 'crescimento' ? colors.wantsSoft
+    :                             colors.accentSoft
 
   const fillFlex  = alvo !== null && alvo > 0 ? Math.min(atual / alvo, 1) : 1
   const emptyFlex = Math.max(1 - fillFlex, 0)
@@ -37,17 +38,17 @@ function VertexCard({ icon, label, nome, atual, alvo, desvio, status }: {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View>
           <Text style={{ fontSize: 20 }}>{icon}</Text>
-          <Text style={{ color: '#64748b', fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 5 }}>
+          <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 5 }}>
             {label}
           </Text>
-          <Text style={{ color: '#94a3b8', fontSize: 12, marginTop: 2 }}>{nome}</Text>
+          <Text style={{ color: colors.subtle, fontSize: 12, marginTop: 2 }}>{nome}</Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={{ color: mainColor, fontSize: 22, fontWeight: '800' }} numberOfLines={1} adjustsFontSizeToFit>
             {fmt(atual)}
           </Text>
           {alvo !== null && (
-            <Text style={{ color: '#475569', fontSize: 11, marginTop: 3 }}>alvo: {fmt(alvo)}</Text>
+            <Text style={{ color: colors.inkSoft, fontSize: 11, marginTop: 3 }}>alvo: {fmt(alvo)}</Text>
           )}
         </View>
       </View>
@@ -55,11 +56,11 @@ function VertexCard({ icon, label, nome, atual, alvo, desvio, status }: {
       {/* Barra de progresso */}
       {alvo !== null && (
         <>
-          <View style={{ height: 8, backgroundColor: '#0f172a', borderRadius: 4, flexDirection: 'row', overflow: 'hidden' }}>
+          <View style={{ height: 8, backgroundColor: colors.canvas, borderRadius: 4, flexDirection: 'row', overflow: 'hidden' }}>
             <View style={{ flex: fillFlex, backgroundColor: mainColor }} />
             {emptyFlex > 0 && <View style={{ flex: emptyFlex }} />}
           </View>
-          <Text style={{ color: desvio >= 0 ? '#34d399' : '#fbbf24', fontSize: 11, fontWeight: '600' }}>
+          <Text style={{ color: desvio >= 0 ? colors.accent : colors.warning, fontSize: 11, fontWeight: '600' }}>
             {desvio >= 0
               ? `+${fmt(desvio)} excedente${status === 'alto' ? ' · considera redistribuir' : ''}`
               : `−${fmt(Math.abs(desvio))} em falta`}
@@ -69,7 +70,7 @@ function VertexCard({ icon, label, nome, atual, alvo, desvio, status }: {
 
       {/* Investimento — sem alvo */}
       {alvo === null && (
-        <Text style={{ color: '#6366f1', fontSize: 11, fontWeight: '500' }}>
+        <Text style={{ color: colors.wants, fontSize: 11, fontWeight: '500' }}>
           Sem teto — maximizar progressivamente
         </Text>
       )}
@@ -80,7 +81,7 @@ function VertexCard({ icon, label, nome, atual, alvo, desvio, status }: {
 // ── FlowArrow ──────────────────────────────────────────────────────────────
 
 function FlowArrow({ active, label }: { active: boolean; label: string }) {
-  const color = active ? '#f59e0b' : '#334155'
+  const color = active ? colors.warning : colors.inkSoft
   return (
     <View style={{ alignItems: 'center', paddingVertical: 2, gap: 2 }}>
       <View style={{ width: 1.5, height: 14, backgroundColor: color }} />
@@ -100,17 +101,17 @@ function ParamsCard({ despesa, setDespesa, teto, setTeto, alvoEmergencia }: {
   alvoEmergencia: number
 }) {
   return (
-    <View style={{ backgroundColor: '#1e293b', borderRadius: 18, borderWidth: 1, borderColor: '#334155', padding: 16, gap: 12 }}>
-      <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase' }}>
+    <View style={{ backgroundColor: colors.surfaceMuted, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 12 }}>
+      <Text style={{ color: colors.inkSoft, fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase' }}>
         Parâmetros
       </Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <StepperInput label="Despesa mensal" value={despesa} step={100} min={200} max={10000} suffix="€" onChange={setDespesa} labelUppercase />
         <StepperInput label="Teto dia-a-dia"  value={teto}   step={100} min={200} max={20000} suffix="€" onChange={setTeto}    labelUppercase />
       </View>
-      <View style={{ backgroundColor: '#0f172a', borderRadius: 10, padding: 10, flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ color: '#475569', fontSize: 12 }}>Alvo fundo de emergência</Text>
-        <Text style={{ color: '#fbbf24', fontSize: 12, fontWeight: '700' }}>{fmt(alvoEmergencia)}</Text>
+      <View style={{ backgroundColor: colors.canvas, borderRadius: 10, padding: 10, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ color: colors.inkSoft, fontSize: 12 }}>Alvo fundo de emergência</Text>
+        <Text style={{ color: colors.warning, fontSize: 12, fontWeight: '700' }}>{fmt(alvoEmergencia)}</Text>
       </View>
     </View>
   )
@@ -123,9 +124,9 @@ function InstrucaoCard({ instrucoes, prioridade }: {
   prioridade: 1 | 2 | 3
 }) {
   const isOk      = prioridade === 3
-  const mainColor = isOk ? '#14b8a6' : '#f59e0b'
-  const bgColor   = isOk ? '#042f2e' : '#1c1400'
-  const borderC   = isOk ? '#14b8a630' : '#f59e0b30'
+  const mainColor = isOk ? colors.accent : colors.warning
+  const bgColor   = isOk ? colors.accentSoft : colors.warningSoft
+  const borderC   = isOk ? colors.accentSoft : colors.warningLine
   const icon: any = prioridade === 1 ? 'warning-outline'
     : prioridade === 2 ? 'shield-outline'
     :                    'checkmark-circle'
@@ -149,7 +150,7 @@ function InstrucaoCard({ instrucoes, prioridade }: {
         {instrucoes.map((inst, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
             <Text style={{ color: mainColor, fontSize: 14, lineHeight: 20 }}>→</Text>
-            <Text style={{ color: '#94a3b8', fontSize: 13, lineHeight: 21, flex: 1 }}>{inst}</Text>
+            <Text style={{ color: colors.subtle, fontSize: 13, lineHeight: 21, flex: 1 }}>{inst}</Text>
           </View>
         ))}
       </View>
@@ -179,7 +180,7 @@ export default function TrianguloFinanceiro() {
   )
 
   if (isLoading) {
-    return <ActivityIndicator color="#14b8a6" style={{ paddingVertical: 30 }} />
+    return <ActivityIndicator color={colors.accent} style={{ paddingVertical: 30 }} />
   }
 
   return (
@@ -224,7 +225,7 @@ export default function TrianguloFinanceiro() {
       <View style={{ height: 4 }} />
       <InstrucaoCard instrucoes={resultado.instrucoes} prioridade={resultado.prioridade} />
 
-      <Text style={{ color: '#334155', fontSize: 10, textAlign: 'center', paddingTop: 10, lineHeight: 15 }}>
+      <Text style={{ color: colors.inkSoft, fontSize: 10, textAlign: 'center', paddingTop: 10, lineHeight: 15 }}>
         * Saldos lidos do teu perfil. Ajusta os parâmetros conforme a tua situação real.
       </Text>
 

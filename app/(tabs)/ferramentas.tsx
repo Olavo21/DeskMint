@@ -11,6 +11,7 @@ import SimuladorFIRE from '../../components/ferramentas/SimuladorFIRE'
 import OtimizadorDebito from '../../components/ferramentas/OtimizadorDebito'
 import MotorFIRE from '../../components/ferramentas/MotorFIRE'
 import TrianguloFinanceiro from '../../components/ferramentas/TrianguloFinanceiro'
+import { colors } from '../../lib/theme'
 
 type Ferramenta = 'etf' | 'ativos' | 'quiz' | 'fire' | 'debito' | 'motor-fire' | 'triangulo'
 
@@ -20,49 +21,49 @@ const FERRAMENTAS: { key: Ferramenta; label: string; icon: string; desc: string;
     label: 'Triângulo Financeiro',
     icon:  'triangle-outline',
     desc:  'Liquidez · Emergência · Investimento — rebalanceia em 3 passos',
-    cor:   '#10b981',
+    cor:   colors.accent,
   },
   {
     key:   'motor-fire',
     label: 'Motor FIRE',
     icon:  'flame-outline',
     desc:  'Projeção FIRE a 50 anos com taxa ponderada do teu portfólio real',
-    cor:   '#f97316',
+    cor:   colors.expense,
   },
   {
     key:   'fire',
     label: 'Simulador FIRE',
     icon:  'trending-up-outline',
     desc:  'Calcula em quantos anos atinges a tua Independência Financeira',
-    cor:   '#f59e0b',
+    cor:   colors.warning,
   },
   {
     key:   'debito',
     label: 'Otimizador de Débito',
     icon:  'git-compare-outline',
     desc:  'Amortizar ou investir o capital extra? A matemática decide.',
-    cor:   '#8b5cf6',
+    cor:   colors.wants,
   },
   {
     key:   'etf',
     label: 'Calculadora ETF',
     icon:  'trending-up-outline',
     desc:  'Juros compostos, aportes mensais e evolução do portfólio',
-    cor:   '#14b8a6',
+    cor:   colors.accent,
   },
   {
     key:   'ativos',
     label: 'Pesquisa de Ativos',
     icon:  'search-outline',
     desc:  '37 ETFs e ações com histórico simulado e métricas',
-    cor:   '#6366f1',
+    cor:   colors.wants,
   },
   {
     key:   'quiz',
     label: 'Quiz do Investidor',
     icon:  'shield-checkmark-outline',
     desc:  '5 perguntas para descobrir o teu perfil de risco',
-    cor:   '#f59e0b',
+    cor:   colors.warning,
   },
 ]
 
@@ -86,7 +87,7 @@ export default function FerramentasScreen() {
   )
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
+    <SafeAreaView className="flex-1 bg-canvas">
       <Header title={ferramenta?.label ?? 'Ferramentas'} showBack onBack={ativa ? () => setAtiva(null) : undefined} />
 
       {/* Dentro de uma ferramenta, a seta do cabeçalho volta à lista. */}
@@ -98,7 +99,7 @@ export default function FerramentasScreen() {
       >
         {!ativa && (
           <>
-            <Text className="text-dark-400 text-sm mb-4">
+            <Text className="text-muted text-sm mb-4">
               Ferramentas de análise e simulação para os teus investimentos.
             </Text>
 
@@ -107,7 +108,7 @@ export default function FerramentasScreen() {
                 <TouchableOpacity
                   key={f.key}
                   onPress={() => setAtiva(f.key)}
-                  className="flex-row items-center gap-4 bg-dark-800 border border-dark-600 rounded-2xl p-4"
+                  className="flex-row items-center gap-4 bg-surface border border-line rounded-2xl p-4"
                 >
                   <View
                     className="w-12 h-12 rounded-2xl items-center justify-center flex-shrink-0"
@@ -116,20 +117,20 @@ export default function FerramentasScreen() {
                     <Ionicons name={f.icon as 'search-outline'} size={22} color={f.cor} />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-dark-200 font-semibold">{f.label}</Text>
-                    <Text className="text-dark-400 text-sm mt-0.5">{f.desc}</Text>
+                    <Text className="text-ink-soft font-semibold">{f.label}</Text>
+                    <Text className="text-muted text-sm mt-0.5">{f.desc}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color="#475569" />
+                  <Ionicons name="chevron-forward" size={16} color={colors.inkSoft} />
                 </TouchableOpacity>
               ))}
             </View>
 
-            <View className="mt-6 bg-dark-800/50 border border-dark-600/50 rounded-xl p-4">
+            <View className="mt-6 bg-surface/50 border border-line/50 rounded-xl p-4">
               <View className="flex-row items-center gap-2 mb-2">
-                <Ionicons name="information-circle-outline" size={14} color="#475569" />
-                <Text className="text-dark-500 text-xs font-semibold">Aviso</Text>
+                <Ionicons name="information-circle-outline" size={14} color={colors.inkSoft} />
+                <Text className="text-subtle text-xs font-semibold">Aviso</Text>
               </View>
-              <Text className="text-dark-500 text-xs leading-5">
+              <Text className="text-subtle text-xs leading-5">
                 Estas ferramentas são meramente educativas e informativas. Não constituem aconselhamento financeiro profissional. Consulta sempre um especialista antes de tomar decisões de investimento.
               </Text>
             </View>

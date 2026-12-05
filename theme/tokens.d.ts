@@ -44,3 +44,6 @@ export type SectorColorKey = 'tech' | 'diversified' | 'crypto' | 'health' | 'fin
 export type SectorColors = Record<SectorColorKey, string>
 export declare const sectorColors: SectorColors
 export declare const goalColors: string[]
+
+export type AssetClassColors = { equities: string; emerging: string; bonds: string; cash: string }
+export declare const assetClassColors: AssetClassColors

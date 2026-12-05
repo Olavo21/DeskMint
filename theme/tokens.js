@@ -85,4 +85,13 @@ const sectorColors = {
 // objetivos já criados.
 const goalColors = ['#14b8a6', '#6366f1', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6', '#f97316', '#06b6d4']
 
-module.exports = { colors, groupShades, sectorColors, goalColors }
+// Classes de ativos nas alocações de exemplo (Quiz do investidor, Ferramentas).
+/** @type {import('./tokens').AssetClassColors} */
+const assetClassColors = {
+  equities: '#0F766E', // ações globais
+  emerging: '#6366F1', // mercados emergentes
+  bonds:    '#D97706', // obrigações
+  cash:     '#94A3B8', // liquidez / depósitos
+}
+
+module.exports = { colors, groupShades, sectorColors, goalColors, assetClassColors }

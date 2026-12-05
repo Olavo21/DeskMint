@@ -2,6 +2,7 @@
 import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native'
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 const PRESETS = [
   { label: 'Conservador (AGGH)', taxa: '4' },
@@ -36,34 +37,34 @@ function MiniAreaChart({ pontos }: { pontos: { ano: string; valor: number; inves
       <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
         <Defs>
           <LinearGradient id="gv" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#14b8a6" stopOpacity="0.35" />
-            <Stop offset="1" stopColor="#14b8a6" stopOpacity="0" />
+            <Stop offset="0" stopColor={colors.accent} stopOpacity="0.35" />
+            <Stop offset="1" stopColor={colors.accent} stopOpacity="0" />
           </LinearGradient>
           <LinearGradient id="gi" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#6366f1" stopOpacity="0.2" />
-            <Stop offset="1" stopColor="#6366f1" stopOpacity="0" />
+            <Stop offset="0" stopColor={colors.wants} stopOpacity="0.2" />
+            <Stop offset="1" stopColor={colors.wants} stopOpacity="0" />
           </LinearGradient>
         </Defs>
         <Path d={fillInvest} fill="url(#gi)" />
         <Path d={fillValor} fill="url(#gv)" />
-        <Path d={lineInvest} fill="none" stroke="#6366f1" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d={lineValor} fill="none" stroke="#14b8a6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d={lineInvest} fill="none" stroke={colors.wants} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d={lineValor} fill="none" stroke={colors.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
       {/* Labels */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: PAD.l, marginTop: -4 }}>
         {labelIdxs.map((i) => (
-          <Text key={i} style={{ color: '#475569', fontSize: 9 }}>{pontos[i].ano}</Text>
+          <Text key={i} style={{ color: colors.inkSoft, fontSize: 9 }}>{pontos[i].ano}</Text>
         ))}
       </View>
       {/* Legend */}
       <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', marginTop: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <View style={{ width: 10, height: 2, backgroundColor: '#14b8a6', borderRadius: 1 }} />
-          <Text style={{ color: '#64748b', fontSize: 10 }}>Valor total</Text>
+          <View style={{ width: 10, height: 2, backgroundColor: colors.accent, borderRadius: 1 }} />
+          <Text style={{ color: colors.muted, fontSize: 10 }}>Valor total</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <View style={{ width: 10, height: 2, backgroundColor: '#6366f1', borderRadius: 1 }} />
-          <Text style={{ color: '#64748b', fontSize: 10 }}>Investido</Text>
+          <View style={{ width: 10, height: 2, backgroundColor: colors.wants, borderRadius: 1 }} />
+          <Text style={{ color: colors.muted, fontSize: 10 }}>Investido</Text>
         </View>
       </View>
     </View>
@@ -107,7 +108,7 @@ export default function CalculadoraETF() {
   return (
     <View className="gap-4">
       {/* Parâmetros */}
-      <View className="bg-slate-800 border border-slate-700 rounded-2xl p-4 gap-4">
+      <View className="bg-surface border border-line rounded-2xl p-4 gap-4">
         <View className="flex-row flex-wrap gap-3">
           {([
             { label: 'Investimento Inicial', value: inicial, set: setInicial, suffix: '€' },
@@ -116,15 +117,15 @@ export default function CalculadoraETF() {
             { label: 'Horizonte Temporal',    value: anos,     set: setAnos,     suffix: 'anos' },
           ] as const).map(({ label, value, set, suffix }) => (
             <View key={label} style={{ width: '47%' }}>
-              <Text className="text-slate-400 text-xs mb-1">{label}</Text>
-              <View className="flex-row items-center bg-slate-700 border border-slate-600 rounded-xl overflow-hidden">
+              <Text className="text-muted text-xs mb-1">{label}</Text>
+              <View className="flex-row items-center bg-surface-muted border border-line rounded-xl overflow-hidden">
                 <TextInput
                   value={value}
                   onChangeText={set}
                   keyboardType="decimal-pad"
-                  className="flex-1 px-3 py-2.5 text-slate-200 text-sm"
+                  className="flex-1 px-3 py-2.5 text-ink text-sm"
                 />
-                <Text className="text-slate-500 text-xs px-2">{suffix}</Text>
+                <Text className="text-subtle text-xs px-2">{suffix}</Text>
               </View>
             </View>
           ))}
@@ -132,16 +133,16 @@ export default function CalculadoraETF() {
 
         {/* Presets */}
         <View>
-          <Text className="text-slate-500 text-xs mb-2">Pré-sets de taxa:</Text>
+          <Text className="text-subtle text-xs mb-2">Pré-sets de taxa:</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row gap-2">
               {PRESETS.map((p) => (
                 <TouchableOpacity
                   key={p.label}
                   onPress={() => setTaxa(p.taxa)}
-                  className={`px-3 py-1.5 rounded-lg border ${taxa === p.taxa ? 'border-teal-500 bg-teal-500/15' : 'border-slate-600 bg-slate-700'}`}
+                  className={`px-3 py-1.5 rounded-lg border ${taxa === p.taxa ? 'border-accent bg-accent-soft' : 'border-line bg-surface-muted'}`}
                 >
-                  <Text className={`text-xs ${taxa === p.taxa ? 'text-teal-400' : 'text-slate-400'}`}>{p.label}</Text>
+                  <Text className={`text-xs ${taxa === p.taxa ? 'text-accent' : 'text-muted'}`}>{p.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -151,31 +152,31 @@ export default function CalculadoraETF() {
 
       {/* Resultados */}
       <View className="flex-row gap-3">
-        <View className="flex-1 rounded-2xl p-4" style={{ backgroundColor: '#0f3d38', borderWidth: 1, borderColor: '#14b8a6' }}>
-          <Text className="text-xs mb-1" style={{ color: '#5eead4' }}>Valor Final</Text>
-          <Text className="text-xl font-bold" style={{ color: '#ffffff' }} numberOfLines={1} adjustsFontSizeToFit>
+        <View className="flex-1 rounded-2xl p-4" style={{ backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accent }}>
+          <Text className="text-xs mb-1" style={{ color: colors.accent }}>Valor Final</Text>
+          <Text className="text-xl font-bold" style={{ color: colors.ink }} numberOfLines={1} adjustsFontSizeToFit>
             {fmt(dados.valorFinal)}
           </Text>
         </View>
-        <View className="flex-1 bg-slate-800 border border-slate-700 rounded-2xl p-4">
-          <Text className="text-slate-400 text-xs mb-1">Total Investido</Text>
-          <Text className="text-slate-200 text-xl font-bold" numberOfLines={1} adjustsFontSizeToFit>
+        <View className="flex-1 bg-surface border border-line rounded-2xl p-4">
+          <Text className="text-muted text-xs mb-1">Total Investido</Text>
+          <Text className="text-ink text-xl font-bold" numberOfLines={1} adjustsFontSizeToFit>
             {fmt(dados.totalInvestido)}
           </Text>
         </View>
       </View>
-      <View className="bg-slate-800 border border-slate-700 rounded-2xl p-4">
-        <Text className="text-slate-400 text-xs mb-1">Juros gerados (×{mult})</Text>
-        <Text className="text-indigo-400 text-xl font-bold">{fmt(lucro)}</Text>
+      <View className="bg-surface border border-line rounded-2xl p-4">
+        <Text className="text-muted text-xs mb-1">Juros gerados (×{mult})</Text>
+        <Text className="text-wants text-xl font-bold">{fmt(lucro)}</Text>
       </View>
 
       {/* Gráfico */}
-      <View className="bg-slate-800 border border-slate-700 rounded-2xl p-4">
-        <Text className="text-slate-400 text-xs mb-3 uppercase tracking-widest">Evolução do portfólio</Text>
+      <View className="bg-surface border border-line rounded-2xl p-4">
+        <Text className="text-muted text-xs mb-3 uppercase tracking-widest">Evolução do portfólio</Text>
         <MiniAreaChart pontos={dados.pontos} />
       </View>
 
-      <Text className="text-slate-600 text-xs text-center px-4">
+      <Text className="text-subtle text-xs text-center px-4">
         * Não constitui aconselhamento financeiro. Rentabilidades passadas não garantem resultados futuros.
       </Text>
     </View>

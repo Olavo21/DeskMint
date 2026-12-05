@@ -4,6 +4,7 @@ import Svg, { Path, Defs, LinearGradient, Stop, Line, Circle } from 'react-nativ
 import { useDashboard } from '../../hooks/useDashboard'
 import { useDashboardStore } from '../../stores/dashboardStore'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 // ── Stepper ────────────────────────────────────────────────────────────────
 function StepperInput({
@@ -16,30 +17,30 @@ function StepperInput({
   const inc = () => onChange(parseFloat(Math.min(max, value + step).toFixed(decimals)))
   return (
     <View style={{ flex: 1 }}>
-      <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 6 }}>{label}</Text>
+      <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 6 }}>{label}</Text>
       <View style={{
         flexDirection: 'row', alignItems: 'center',
-        backgroundColor: '#0f172a', borderRadius: 12, borderWidth: 1, borderColor: '#334155',
+        backgroundColor: colors.canvas, borderRadius: 12, borderWidth: 1, borderColor: colors.line,
         overflow: 'hidden',
       }}>
         <TouchableOpacity
           onPress={dec}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 0 }}
-          style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#1e293b' }}
+          style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.line }}
         >
-          <Text style={{ color: '#94a3b8', fontSize: 22, lineHeight: 24 }}>−</Text>
+          <Text style={{ color: colors.subtle, fontSize: 22, lineHeight: 24 }}>−</Text>
         </TouchableOpacity>
         <View style={{ flex: 1, alignItems: 'center', paddingVertical: 12 }}>
-          <Text style={{ color: '#2dd4bf', fontSize: 14, fontWeight: '700' }}>
+          <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>
             {value.toFixed(decimals)}{suffix}
           </Text>
         </View>
         <TouchableOpacity
           onPress={inc}
           hitSlop={{ top: 8, bottom: 8, left: 0, right: 8 }}
-          style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: '#1e293b' }}
+          style={{ width: 40, height: 46, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: colors.line }}
         >
-          <Text style={{ color: '#2dd4bf', fontSize: 22, lineHeight: 24 }}>+</Text>
+          <Text style={{ color: colors.accent, fontSize: 22, lineHeight: 24 }}>+</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -82,27 +83,27 @@ function FireChart({
       <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
         <Defs>
           <LinearGradient id="gfire" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#14b8a6" stopOpacity="0.28" />
-            <Stop offset="1" stopColor="#14b8a6" stopOpacity="0.02" />
+            <Stop offset="0" stopColor={colors.accent} stopOpacity="0.28" />
+            <Stop offset="1" stopColor={colors.accent} stopOpacity="0.02" />
           </LinearGradient>
         </Defs>
 
         {/* Portfolio area fill */}
         <Path d={portFill} fill="url(#gfire)" />
         {/* Portfolio line */}
-        <Path d={portLine} fill="none" stroke="#14b8a6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d={portLine} fill="none" stroke={colors.accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
         {/* FIRE target dashed line */}
         <Line
           x1={PAD.l} y1={fireY} x2={W - PAD.r} y2={fireY}
-          stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="7 5" strokeLinecap="round"
+          stroke={colors.warning} strokeWidth="1.5" strokeDasharray="7 5" strokeLinecap="round"
         />
 
         {/* Intersection point */}
         {crossX !== null && fireY >= PAD.t && fireY <= H - PAD.b && (
           <>
-            <Circle cx={crossX} cy={fireY} r={8} fill="#f59e0b" opacity={0.2} />
-            <Circle cx={crossX} cy={fireY} r={4.5} fill="#f59e0b" />
+            <Circle cx={crossX} cy={fireY} r={8} fill={colors.warning} opacity={0.2} />
+            <Circle cx={crossX} cy={fireY} r={4.5} fill={colors.warning} />
           </>
         )}
       </Svg>
@@ -110,19 +111,19 @@ function FireChart({
       {/* X axis labels */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: PAD.l, marginTop: -4 }}>
         {uniqueLabels.map((i) => (
-          <Text key={i} style={{ color: '#475569', fontSize: 9 }}>Ano {pontos[i].ano}</Text>
+          <Text key={i} style={{ color: colors.inkSoft, fontSize: 9 }}>Ano {pontos[i].ano}</Text>
         ))}
       </View>
 
       {/* Legend */}
       <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', marginTop: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <View style={{ width: 12, height: 2.5, backgroundColor: '#14b8a6', borderRadius: 2 }} />
-          <Text style={{ color: '#64748b', fontSize: 10 }}>Portfólio</Text>
+          <View style={{ width: 12, height: 2.5, backgroundColor: colors.accent, borderRadius: 2 }} />
+          <Text style={{ color: colors.muted, fontSize: 10 }}>Portfólio</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <View style={{ width: 12, height: 2, backgroundColor: '#f59e0b', borderRadius: 2 }} />
-          <Text style={{ color: '#64748b', fontSize: 10 }}>Número FIRE</Text>
+          <View style={{ width: 12, height: 2, backgroundColor: colors.warning, borderRadius: 2 }} />
+          <Text style={{ color: colors.muted, fontSize: 10 }}>Número FIRE</Text>
         </View>
       </View>
     </View>
@@ -172,7 +173,7 @@ export default function SimuladorFIRE() {
   if (isLoading) {
     return (
       <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-        <ActivityIndicator color="#14b8a6" />
+        <ActivityIndicator color={colors.accent} />
       </View>
     )
   }
@@ -183,20 +184,20 @@ export default function SimuladorFIRE() {
       {/* ── Estado actual ───────────────────────────────────── */}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{
-          flex: 1, backgroundColor: '#042f2e', borderRadius: 16,
-          borderWidth: 1, borderColor: '#14b8a630', padding: 14,
+          flex: 1, backgroundColor: colors.accentSoft, borderRadius: 16,
+          borderWidth: 1, borderColor: colors.line, padding: 14,
         }}>
-          <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 4 }}>Portfólio atual</Text>
-          <Text style={{ color: '#2dd4bf', fontSize: 17, fontWeight: '700' }} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 4 }}>Portfólio atual</Text>
+          <Text style={{ color: colors.accent, fontSize: 17, fontWeight: '700' }} numberOfLines={1} adjustsFontSizeToFit>
             {fmt(portfolioAtual)}
           </Text>
         </View>
         <View style={{
-          flex: 1, backgroundColor: '#1e293b', borderRadius: 16,
-          borderWidth: 1, borderColor: '#334155', padding: 14,
+          flex: 1, backgroundColor: colors.surfaceMuted, borderRadius: 16,
+          borderWidth: 1, borderColor: colors.line, padding: 14,
         }}>
-          <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 4 }}>Património líquido</Text>
-          <Text style={{ color: '#94a3b8', fontSize: 17, fontWeight: '700' }} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 4 }}>Património líquido</Text>
+          <Text style={{ color: colors.subtle, fontSize: 17, fontWeight: '700' }} numberOfLines={1} adjustsFontSizeToFit>
             {fmt(netWorth)}
           </Text>
         </View>
@@ -204,10 +205,10 @@ export default function SimuladorFIRE() {
 
       {/* ── Parâmetros ─────────────────────────────────────── */}
       <View style={{
-        backgroundColor: '#1e293b', borderRadius: 20,
-        borderWidth: 1, borderColor: '#334155', padding: 16, gap: 14,
+        backgroundColor: colors.surfaceMuted, borderRadius: 20,
+        borderWidth: 1, borderColor: colors.line, padding: 16, gap: 14,
       }}>
-        <Text style={{ color: '#475569', fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' }}>
+        <Text style={{ color: colors.inkSoft, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' }}>
           Parâmetros da simulação
         </Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -232,53 +233,53 @@ export default function SimuladorFIRE() {
       {/* ── Resultado FIRE ─────────────────────────────────── */}
       {atingido ? (
         <View style={{
-          backgroundColor: '#052e16', borderRadius: 20, borderWidth: 1.5,
-          borderColor: '#14b8a6', padding: 20, alignItems: 'center',
+          backgroundColor: colors.accentSoft, borderRadius: 20, borderWidth: 1.5,
+          borderColor: colors.accent, padding: 20, alignItems: 'center',
         }}>
           <Text style={{ fontSize: 36 }}>🎯</Text>
-          <Text style={{ color: '#2dd4bf', fontSize: 22, fontWeight: '900', marginTop: 10, textAlign: 'center', lineHeight: 28 }}>
+          <Text style={{ color: colors.accent, fontSize: 22, fontWeight: '900', marginTop: 10, textAlign: 'center', lineHeight: 28 }}>
             Já atingiste a{'\n'}Independência Financeira!
           </Text>
-          <Text style={{ color: '#5eead4', fontSize: 13, marginTop: 8, textAlign: 'center' }}>
+          <Text style={{ color: colors.accent, fontSize: 13, marginTop: 8, textAlign: 'center' }}>
             Podes retirar {fmt(retiradaMensal)}/mês com a regra dos 4%.
           </Text>
         </View>
       ) : anosParaFire > 0 ? (
         <View style={{
-          backgroundColor: '#0c1a29', borderRadius: 20, borderWidth: 1,
-          borderColor: '#14b8a630', padding: 20,
+          backgroundColor: colors.surfaceMuted, borderRadius: 20, borderWidth: 1,
+          borderColor: colors.line, padding: 20,
         }}>
-          <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>
+          <Text style={{ color: colors.inkSoft, fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>
             Independência financeira
           </Text>
-          <Text style={{ color: '#2dd4bf', fontSize: 48, fontWeight: '900', lineHeight: 52 }}>
+          <Text style={{ color: colors.accent, fontSize: 48, fontWeight: '900', lineHeight: 52 }}>
             {anosParaFire}
-            <Text style={{ color: '#5eead4', fontSize: 22, fontWeight: '700' }}> anos</Text>
+            <Text style={{ color: colors.accent, fontSize: 22, fontWeight: '700' }}> anos</Text>
           </Text>
-          <Text style={{ color: '#64748b', fontSize: 13, marginTop: 2 }}>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
             para atingires o teu Número FIRE
           </Text>
-          <View style={{ marginTop: 14, backgroundColor: '#1e293b', borderRadius: 12, padding: 12, gap: 6 }}>
+          <View style={{ marginTop: 14, backgroundColor: colors.surfaceMuted, borderRadius: 12, padding: 12, gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ color: '#64748b', fontSize: 12 }}>Número FIRE</Text>
-              <Text style={{ color: '#f59e0b', fontSize: 13, fontWeight: '700' }}>{fmt(fireNumber)}</Text>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>Número FIRE</Text>
+              <Text style={{ color: colors.warning, fontSize: 13, fontWeight: '700' }}>{fmt(fireNumber)}</Text>
             </View>
-            <View style={{ height: 1, backgroundColor: '#334155' }} />
+            <View style={{ height: 1, backgroundColor: colors.track }} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ color: '#64748b', fontSize: 12 }}>Retirada mensal segura</Text>
-              <Text style={{ color: '#2dd4bf', fontSize: 13, fontWeight: '700' }}>{fmt(retiradaMensal)}</Text>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>Retirada mensal segura</Text>
+              <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}>{fmt(retiradaMensal)}</Text>
             </View>
           </View>
         </View>
       ) : (
         <View style={{
-          backgroundColor: '#1e293b', borderRadius: 20, borderWidth: 1,
-          borderColor: '#7f1d1d40', padding: 20, alignItems: 'center',
+          backgroundColor: colors.surfaceMuted, borderRadius: 20, borderWidth: 1,
+          borderColor: colors.dangerSoft, padding: 20, alignItems: 'center',
         }}>
-          <Text style={{ color: '#f87171', fontSize: 14, fontWeight: '600', textAlign: 'center' }}>
+          <Text style={{ color: colors.dangerText, fontSize: 14, fontWeight: '600', textAlign: 'center' }}>
             Com estes parâmetros, o FIRE não é atingido em 50 anos.
           </Text>
-          <Text style={{ color: '#64748b', fontSize: 12, marginTop: 6, textAlign: 'center' }}>
+          <Text style={{ color: colors.muted, fontSize: 12, marginTop: 6, textAlign: 'center' }}>
             Aumenta o aporte mensal ou a taxa de rentabilidade.
           </Text>
         </View>
@@ -286,10 +287,10 @@ export default function SimuladorFIRE() {
 
       {/* ── Gráfico ────────────────────────────────────────── */}
       <View style={{
-        backgroundColor: '#1e293b', borderRadius: 20,
-        borderWidth: 1, borderColor: '#334155', padding: 16,
+        backgroundColor: colors.surfaceMuted, borderRadius: 20,
+        borderWidth: 1, borderColor: colors.line, padding: 16,
       }}>
-        <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 12 }}>
+        <Text style={{ color: colors.inkSoft, fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 12 }}>
           Curva de crescimento
         </Text>
         <FireChart
@@ -299,7 +300,7 @@ export default function SimuladorFIRE() {
         />
       </View>
 
-      <Text style={{ color: '#334155', fontSize: 10, textAlign: 'center', paddingHorizontal: 8, lineHeight: 15 }}>
+      <Text style={{ color: colors.inkSoft, fontSize: 10, textAlign: 'center', paddingHorizontal: 8, lineHeight: 15 }}>
         Simulação educativa baseada na Regra dos 4%. Não constitui aconselhamento financeiro.
       </Text>
 
