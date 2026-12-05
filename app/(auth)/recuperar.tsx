@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../stores/authStore'
 import { meetsPasswordRule } from '../../lib/passwordRule'
 import { isServerError, reportAuthFailure } from '../../lib/authErrors'
+import { colors } from '../../lib/theme'
 
 // Recuperação de password por código de 6 dígitos (resetPasswordForEmail →
 // verifyOtp type 'recovery' → updateUser). Não usa deep link nem Site URL.
@@ -146,27 +147,27 @@ export default function RecuperarScreen() {
     router.replace('/(auth)/login')
   }
 
-  const inputClass = 'bg-dark-800 rounded-xl px-4 py-3.5 text-base border border-dark-700'
+  const inputClass = 'bg-surface rounded-xl px-4 py-3.5 text-base border border-line'
   const canResend = cooldown <= 0 && !sending && !submitting && !verified.current
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
+    <SafeAreaView className="flex-1 bg-canvas">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24 }} keyboardShouldPersistTaps="handled">
-          <Text style={{ color: '#0f172a', fontSize: 22, fontWeight: '800', marginBottom: 8 }}>
+          <Text style={{ color: colors.ink, fontSize: 22, fontWeight: '800', marginBottom: 8 }}>
             {t('recovery.title')}
           </Text>
 
           {step === 'email' ? (
             <View className="gap-4">
-              <Text className="text-dark-400 text-sm">{t('recovery.emailHint')}</Text>
+              <Text className="text-muted text-sm">{t('recovery.emailHint')}</Text>
               <View>
-                <Text className="text-dark-400 text-xs mb-1.5 ml-1">{t('recovery.emailLabel')}</Text>
+                <Text className="text-muted text-xs mb-1.5 ml-1">{t('recovery.emailLabel')}</Text>
                 <TextInput
                   className={inputClass}
-                  style={{ color: '#1e293b' }}
+                  style={{ color: colors.ink }}
                   placeholder={t('recovery.emailLabel')}
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={colors.subtle}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -185,17 +186,17 @@ export default function RecuperarScreen() {
           ) : (
             <View className="gap-4">
               {info && (
-                <View className="rounded-xl px-4 py-3 border bg-blue-50 border-blue-200">
-                  <Text className="text-sm text-blue-700">{info}</Text>
+                <View className="rounded-xl px-4 py-3 border bg-accent-soft border-accent/20">
+                  <Text className="text-sm text-accent">{info}</Text>
                 </View>
               )}
               <View>
-                <Text className="text-dark-400 text-xs mb-1.5 ml-1">{t('recovery.codeLabel')}</Text>
+                <Text className="text-muted text-xs mb-1.5 ml-1">{t('recovery.codeLabel')}</Text>
                 <TextInput
                   className={inputClass}
-                  style={{ color: '#1e293b', letterSpacing: 6, fontSize: 20 }}
+                  style={{ color: colors.ink, letterSpacing: 6, fontSize: 20 }}
                   placeholder="000000"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={colors.subtle}
                   value={code}
                   onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
                   keyboardType="number-pad"
@@ -213,7 +214,7 @@ export default function RecuperarScreen() {
                 onToggle={() => setShowPassword((v) => !v)}
                 toggleLabel={showPassword ? t('recovery.hidePassword') : t('recovery.showPassword')}
               />
-              <Text className="text-dark-400 text-xs ml-1" style={{ marginTop: -8 }}>{t('recovery.passwordRuleHint')}</Text>
+              <Text className="text-muted text-xs ml-1" style={{ marginTop: -8 }}>{t('recovery.passwordRuleHint')}</Text>
               <PasswordField
                 label={t('recovery.confirmPasswordLabel')}
                 value={confirm}
@@ -223,7 +224,7 @@ export default function RecuperarScreen() {
               {error && <ErrorBox text={error} />}
               <PrimaryButton label={t('recovery.save')} onPress={submit} loading={submitting} disabled={submitting} />
               <TouchableOpacity onPress={sendCode} disabled={!canResend} style={{ alignItems: 'center', paddingVertical: 6, opacity: canResend ? 1 : 0.5 }}>
-                <Text style={{ color: '#0d9488', fontWeight: '600' }}>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>
                   {cooldown > 0 ? t('recovery.resendIn', { s: cooldown }) : t('recovery.resend')}
                 </Text>
               </TouchableOpacity>
@@ -231,7 +232,7 @@ export default function RecuperarScreen() {
           )}
 
           <TouchableOpacity onPress={cancel} disabled={submitting} style={{ alignItems: 'center', paddingVertical: 14, marginTop: 8 }}>
-            <Text className="text-dark-300 font-medium text-base">{t('recovery.cancel')}</Text>
+            <Text className="text-ink-soft font-medium text-base">{t('recovery.cancel')}</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -241,8 +242,8 @@ export default function RecuperarScreen() {
 
 function ErrorBox({ text }: { text: string }) {
   return (
-    <View className="rounded-xl px-4 py-3 border bg-red-50 border-red-200">
-      <Text className="text-sm text-red-600">{text}</Text>
+    <View className="rounded-xl px-4 py-3 border bg-danger-soft border-danger/30">
+      <Text className="text-sm text-danger-text">{text}</Text>
     </View>
   )
 }
@@ -250,12 +251,12 @@ function ErrorBox({ text }: { text: string }) {
 function PrimaryButton({ label, onPress, loading, disabled }: { label: string; onPress: () => void; loading: boolean; disabled: boolean }) {
   return (
     <TouchableOpacity
-      className="bg-mint-600 rounded-xl py-4 items-center mt-2"
+      className="bg-accent rounded-xl py-4 items-center mt-2"
       onPress={onPress}
       disabled={disabled}
       style={{ opacity: disabled ? 0.6 : 1 }}
     >
-      {loading ? <ActivityIndicator color="white" /> : <Text className="text-white font-semibold text-base">{label}</Text>}
+      {loading ? <ActivityIndicator color={colors.onBrand} /> : <Text className="text-on-brand font-semibold text-base">{label}</Text>}
     </TouchableOpacity>
   )
 }
@@ -270,13 +271,13 @@ function PasswordField({ label, value, onChange, visible, onToggle, toggleLabel 
 }) {
   return (
     <View>
-      <Text className="text-dark-400 text-xs mb-1.5 ml-1">{label}</Text>
+      <Text className="text-muted text-xs mb-1.5 ml-1">{label}</Text>
       <View style={{ justifyContent: 'center' }}>
         <TextInput
-          className="bg-dark-800 rounded-xl px-4 py-3.5 text-base border border-dark-700"
-          style={{ color: '#1e293b', paddingRight: onToggle ? 48 : 16 }}
+          className="bg-surface rounded-xl px-4 py-3.5 text-base border border-line"
+          style={{ color: colors.ink, paddingRight: onToggle ? 48 : 16 }}
           placeholder={label}
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={colors.subtle}
           value={value}
           onChangeText={onChange}
           secureTextEntry={!visible}
@@ -292,7 +293,7 @@ function PasswordField({ label, value, onChange, visible, onToggle, toggleLabel 
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             style={{ position: 'absolute', right: 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color="#64748b" />
+            <Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
           </TouchableOpacity>
         )}
       </View>

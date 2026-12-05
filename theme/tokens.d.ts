@@ -16,6 +16,7 @@ export type Colors = {
   onBrandMuted: string
   onBrandNegative: string
   brandTile: string
+  logoBackdrop: string
   track: string
   neutralBar: string
   marker: string

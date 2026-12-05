@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase'
 import { meetsPasswordRule } from '../../lib/passwordRule'
 import { isServerError, reportAuthFailure } from '../../lib/authErrors'
+import { colors } from '../../lib/theme'
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const logoSource = require('../../assets/logo.png')
@@ -100,7 +101,7 @@ export default function LoginScreen() {
   const isDisabled = loading || cooldown > 0
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
+    <SafeAreaView className="flex-1 bg-canvas">
       <KeyboardAvoidingView
         className="flex-1 px-6 justify-center"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -109,13 +110,13 @@ export default function LoginScreen() {
         <View className="mb-12 items-center">
           {/* Fundo escuro, não branco: o lettering "Desk" do logo.png é branco
               (luminância média 245/255), por isso numa caixa branca dava 1,05:1
-              de contraste e desaparecia. #0f172a é a cor para que a marca já foi
+              de contraste e desaparecia. colors.logoBackdrop é a cor para que a marca já foi
               desenhada — é o mesmo adaptiveIcon.backgroundColor do app.json. */}
           <View style={{
-            backgroundColor: '#0f172a',
+            backgroundColor: colors.logoBackdrop,
             borderRadius: 24,
             padding: 20,
-            shadowColor: '#0d9488',
+            shadowColor: colors.accent,
             shadowOpacity: 0.18,
             shadowRadius: 18,
             elevation: 6,
@@ -129,8 +130,8 @@ export default function LoginScreen() {
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 16, alignItems: 'center' }}>
             {(['Orçamento', 'Poupança', 'Investimento'] as const).map((word, i) => (
               <View key={word} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                {i > 0 && <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: '#14b8a6' }} />}
-                <Text style={{ color: '#0f172a', fontSize: 13, fontWeight: '700', letterSpacing: 0.3 }}>
+                {i > 0 && <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: colors.accent }} />}
+                <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700', letterSpacing: 0.3 }}>
                   {word}
                 </Text>
               </View>
@@ -141,12 +142,12 @@ export default function LoginScreen() {
         {/* Formulário */}
         <View className="gap-4">
           <View>
-            <Text className="text-dark-400 text-xs mb-1.5 ml-1">Email</Text>
+            <Text className="text-muted text-xs mb-1.5 ml-1">Email</Text>
             <TextInput
-              className="bg-dark-800 rounded-xl px-4 py-3.5 text-base border border-dark-700"
-              style={{ color: '#1e293b' }}
+              className="bg-surface rounded-xl px-4 py-3.5 text-base border border-line"
+              style={{ color: colors.ink }}
               placeholder="Email"
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={colors.subtle}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -156,13 +157,13 @@ export default function LoginScreen() {
           </View>
 
           <View>
-            <Text className="text-dark-400 text-xs mb-1.5 ml-1">Password</Text>
+            <Text className="text-muted text-xs mb-1.5 ml-1">Password</Text>
             <View style={{ justifyContent: 'center' }}>
               <TextInput
-                className="bg-dark-800 rounded-xl px-4 py-3.5 text-base border border-dark-700"
-                style={{ color: '#1e293b', paddingRight: 48 }}
+                className="bg-surface rounded-xl px-4 py-3.5 text-base border border-line"
+                style={{ color: colors.ink, paddingRight: 48 }}
                 placeholder="Palavra-passe"
-                placeholderTextColor="#94a3b8"
+                placeholderTextColor={colors.subtle}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -175,7 +176,7 @@ export default function LoginScreen() {
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 style={{ position: 'absolute', right: 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#64748b" />
+                <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
               </TouchableOpacity>
             </View>
           </View>
@@ -185,42 +186,42 @@ export default function LoginScreen() {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={{ alignSelf: 'flex-end', marginTop: -6 }}
           >
-            <Text style={{ color: '#0d9488', fontSize: 13, fontWeight: '600' }}>{t('recovery.forgotLink')}</Text>
+            <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600' }}>{t('recovery.forgotLink')}</Text>
           </TouchableOpacity>
 
           {error && (
-            <View className={`rounded-xl px-4 py-3 border ${error.startsWith('📧') ? 'bg-blue-50 border-blue-200' : 'bg-red-50 border-red-200'}`}>
-              <Text className={`text-sm ${error.startsWith('📧') ? 'text-blue-700' : 'text-red-600'}`}>{error}</Text>
+            <View className={`rounded-xl px-4 py-3 border ${error.startsWith('📧') ? 'bg-accent-soft border-accent/20' : 'bg-danger-soft border-danger/30'}`}>
+              <Text className={`text-sm ${error.startsWith('📧') ? 'text-accent' : 'text-danger-text'}`}>{error}</Text>
             </View>
           )}
 
           <TouchableOpacity
-            className="bg-mint-600 rounded-xl py-4 items-center mt-2"
+            className="bg-accent rounded-xl py-4 items-center mt-2"
             onPress={handleSignIn}
             disabled={isDisabled}
             style={{ opacity: isDisabled ? 0.6 : 1 }}
           >
             {loading
-              ? <ActivityIndicator color="white" />
-              : <Text className="text-white font-semibold text-base">
+              ? <ActivityIndicator color={colors.onBrand} />
+              : <Text className="text-on-brand font-semibold text-base">
                   {cooldown > 0 ? `Aguarda ${cooldown}s` : 'Entrar'}
                 </Text>
             }
           </TouchableOpacity>
 
           <TouchableOpacity
-            className="border border-dark-600 rounded-xl py-4 items-center mt-2"
+            className="border border-subtle rounded-xl py-4 items-center mt-2"
             onPress={handleSignUp}
             disabled={isDisabled}
             style={{ opacity: isDisabled ? 0.6 : 1 }}
           >
-            <Text className="text-dark-300 font-medium text-base">Criar conta</Text>
+            <Text className="text-ink-soft font-medium text-base">Criar conta</Text>
           </TouchableOpacity>
         </View>
 
         {/* Nota legal */}
         <Text style={{
-          color: '#94a3b8',
+          color: colors.subtle,
           fontSize: 12,
           textAlign: 'center',
           paddingHorizontal: 8,
@@ -230,21 +231,21 @@ export default function LoginScreen() {
           Ao continuar, confirmas que leste e aceitas os nossos{' '}
           <Text
             onPress={() => Linking.openURL('https://olavo21.github.io/DeskMint/terms.html')}
-            style={{ color: '#0d9488', fontWeight: '600' }}
+            style={{ color: colors.accent, fontWeight: '600' }}
           >
             Termos de Serviço
           </Text>
           {' '}e{' '}
           <Text
             onPress={() => Linking.openURL('https://olavo21.github.io/DeskMint/privacy.html')}
-            style={{ color: '#0d9488', fontWeight: '600' }}
+            style={{ color: colors.accent, fontWeight: '600' }}
           >
             Política de Privacidade
           </Text>
           .
         </Text>
 
-        <Text className="text-dark-500 text-xs text-center mt-8">
+        <Text className="text-subtle text-xs text-center mt-8">
           DeskMint · Versão Founders
         </Text>
       </KeyboardAvoidingView>

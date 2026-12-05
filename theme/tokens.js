@@ -28,6 +28,7 @@ const colors = {
   onBrandMuted: '#CBD5E1', // rótulos secundários sobre brand
   onBrandNegative: '#FECACA', // valores negativos sobre brand
   brandTile: 'rgba(255,255,255,0.08)', // mosaicos dentro do cartão brand
+  logoBackdrop: '#0F172A', // fundo do logo (o lettering "Desk" do logo.png é branco); = adaptiveIcon.backgroundColor do app.json
 
   // Barras
   track: '#EEF2F6',        // fundo de barras de progresso
