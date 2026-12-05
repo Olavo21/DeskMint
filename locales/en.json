@@ -173,7 +173,8 @@
       "crypto": "Crypto",
       "bond": "Bond",
       "other": "Other"
-    }
+    },
+    "insightsTitle": "Portfolio analysis"
   },
   "assistant": {
     "title": "Investment Assistant",
@@ -187,7 +188,9 @@
       "projection": "If I keep this pace, how much will I have in 5 years?",
       "tax": "What would my tax be if I sold everything today?",
       "goal": "How much do I need to invest monthly to reach €100,000?"
-    }
+    },
+    "unavailable": "The assistant isn’t available yet. Your portfolio statistics are on Invest.",
+    "goToInvest": "Go to Invest"
   },
   "settings": {
     "title": "Settings",

@@ -8,3 +8,9 @@
 // Para voltar a ligar: true, e rever os limites do plano gratuito em
 // hooks/useSubscription.ts antes de publicar.
 export const SHOW_PRICING = false
+
+// Conversa com o Sr. Mint (investment-chat, custo na Anthropic). Desligada em
+// production até haver limite diário por utilizador e decisão sobre o modelo.
+// Desligada: o separador Assistente não aparece (4 separadores) e as
+// estatísticas do portfólio estão no Investir. Ligada: o Assistente abre na conversa.
+export const ASSISTANT_CHAT_ENABLED = process.env.EXPO_PUBLIC_ENABLE_ASSISTANT === 'true'

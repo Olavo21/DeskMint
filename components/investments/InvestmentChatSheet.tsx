@@ -20,9 +20,11 @@ const QUICK_ACTIONS = [
 interface Props {
   visible: boolean
   onClose: () => void
+  // true: desenha a conversa dentro do ecrã, sem modal nem botão de fechar.
+  inline?: boolean
 }
 
-export default function InvestmentChatSheet({ visible, onClose }: Props) {
+export default function InvestmentChatSheet({ visible, onClose, inline = false }: Props) {
   const insets = useSafeAreaInsets()
   const { messages, isLoading, send, clearChat, confirmAction, rejectAction, confirmingId } = useInvestmentChat()
   const { data: portfolio } = usePortfolio()
@@ -45,36 +47,7 @@ export default function InvestmentChatSheet({ visible, onClose }: Props) {
 
   const plPos = (portfolio?.totalPL ?? 0) >= 0
 
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      {/* Overlay — tap to close */}
-      <Pressable
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' }}
-        onPress={onClose}
-      >
-        {/* Sheet — stop propagation */}
-        <Pressable
-          onPress={(e) => e.stopPropagation()}
-          style={{
-            position: 'absolute',
-            bottom: 0, left: 0, right: 0,
-            height: '72%',
-            backgroundColor: '#080f1e',
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            overflow: 'hidden',
-            borderTopWidth: 1,
-            borderLeftWidth: 1,
-            borderRightWidth: 1,
-            borderColor: '#14b8a620',
-          }}
-        >
+  const panel = (
           <KeyboardAvoidingView
             style={{ flex: 1 }}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -112,9 +85,11 @@ export default function InvestmentChatSheet({ visible, onClose }: Props) {
                     <Ionicons name="trash-outline" size={17} color="#475569" />
                   </TouchableOpacity>
                 )}
-                <TouchableOpacity onPress={onClose} hitSlop={8} style={{ padding: 4 }}>
-                  <Ionicons name="close" size={20} color="#64748b" />
-                </TouchableOpacity>
+                {!inline && (
+                  <TouchableOpacity onPress={onClose} hitSlop={8} style={{ padding: 4 }}>
+                    <Ionicons name="close" size={20} color="#64748b" />
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
 
@@ -250,6 +225,44 @@ export default function InvestmentChatSheet({ visible, onClose }: Props) {
             </View>
 
           </KeyboardAvoidingView>
+  )
+
+  // Embutido: o separador Assistente abre direto na conversa (sem modal).
+  if (inline) {
+    return <View style={{ flex: 1, backgroundColor: '#080f1e' }}>{panel}</View>
+  }
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      {/* Overlay — tap to close */}
+      <Pressable
+        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' }}
+        onPress={onClose}
+      >
+        {/* Sheet — stop propagation */}
+        <Pressable
+          onPress={(e) => e.stopPropagation()}
+          style={{
+            position: 'absolute',
+            bottom: 0, left: 0, right: 0,
+            height: '72%',
+            backgroundColor: '#080f1e',
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            overflow: 'hidden',
+            borderTopWidth: 1,
+            borderLeftWidth: 1,
+            borderRightWidth: 1,
+            borderColor: '#14b8a620',
+          }}
+        >
+          {panel}
         </Pressable>
       </Pressable>
     </Modal>

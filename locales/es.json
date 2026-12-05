@@ -173,7 +173,8 @@
       "crypto": "Cripto",
       "bond": "Bono",
       "other": "Otro"
-    }
+    },
+    "insightsTitle": "Análisis de la cartera"
   },
   "assistant": {
     "title": "Asistente de Inversiones",
@@ -187,7 +188,9 @@
       "projection": "Si mantengo este ritmo, ¿cuánto tendré en 5 años?",
       "tax": "¿Cuál sería mi impuesto si vendiera todo hoy?",
       "goal": "¿Cuánto necesito invertir al mes para alcanzar 100 000€?"
-    }
+    },
+    "unavailable": "El asistente aún no está disponible. Las estadísticas de tu cartera están en Invertir.",
+    "goToInvest": "Ir a Invertir"
   },
   "settings": {
     "title": "Configuración",

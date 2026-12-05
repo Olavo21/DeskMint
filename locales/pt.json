@@ -173,7 +173,8 @@
       "crypto": "Cripto",
       "bond": "Obrigação",
       "other": "Outro"
-    }
+    },
+    "insightsTitle": "Análise do portfólio"
   },
   "assistant": {
     "title": "Assistente de Investimentos",
@@ -187,7 +188,9 @@
       "projection": "Se mantiver este ritmo, quanto terei daqui a 5 anos?",
       "tax": "Qual seria o meu imposto se vendesse tudo hoje?",
       "goal": "Quanto preciso de investir por mês para atingir 100 000€?"
-    }
+    },
+    "unavailable": "O assistente ainda não está disponível. As estatísticas do teu portfólio estão no Investir.",
+    "goToInvest": "Ir para o Investir"
   },
   "settings": {
     "title": "Definições",

@@ -1763,6 +1763,24 @@ retirado (sem uso).
 "Olá". **Projeção:** mantém o nome do perfil ("Agressivo · 8% ao ano"), porque
 cada perfil tem a sua taxa.
 
+**Assistente e flag (passo 4, 5 dez 2026):** `ASSISTANT_CHAT_ENABLED` em
+`lib/config.ts` (lê `EXPO_PUBLIC_ENABLE_ASSISTANT`). Desligada: o separador
+Assistente tem `href: null` (ficam 4) e o ecrã, se aberto por endereço, aponta
+para o Investir. Ligada: o Assistente mostra a conversa embutida
+(`InvestmentChatSheet` com `inline`). As seis vistas que estavam no Assistente
+(Total, Tops, Alocação, Projeção, Imposto, Objetivo) estão agora em
+`components/investments/PortfolioInsights.tsx`, no Investir (Bolsa), antes das
+notícias; o valor ilegível (`Row` com `#e2e8f0` por omissão) passou a `ink`.
+**Por ver no ecrã:** os dois casos da flag não foram testados na web (extensão
+do Chrome desligada no fim da sessão); só `tsc`. As vistas usam taxas próprias
+por perfil (7/10/12 %), diferentes das da projeção do Início (6/8/10 %): entra
+na decisão das taxas (backlog).
+
+**Rendimento:** desde a 1.9.0 só se edita no Início ("Este mês"). O
+`upsertIncome` de `useFixedBudget` passou a invalidar também `['expenses']`,
+para a taxa de poupança do Orçamento se atualizar (o editor antigo do
+Orçamento fazia-o).
+
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).
 

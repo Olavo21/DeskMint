@@ -11,6 +11,8 @@ import { usePortfolioHistory } from '../../hooks/usePortfolioHistory'
 import DonutChart, { type DonutSegment } from '../../components/investments/DonutChart'
 import PortfolioLineChart, { type Range } from '../../components/investments/PortfolioLineChart'
 import MarketNews from '../../components/investments/MarketNews'
+import PortfolioInsights from '../../components/investments/PortfolioInsights'
+import { colors } from '../../lib/theme'
 import NovoAtivoModal from '../../components/investments/NovoAtivoModal'
 import BrokerModal from '../../components/investments/BrokerModal'
 import ManageAssetsModal from '../../components/investments/ManageAssetsModal'
@@ -235,6 +237,12 @@ export default function InvestimentosScreen() {
                 <Text className="text-dark-400 text-sm mt-3">{t('investments.noAssets')}</Text>
               </View>
             )}
+
+            {/* Estatísticas do portfólio: estavam no separador Assistente (1.9.0). */}
+            <View style={{ marginHorizontal: 16, marginTop: 24 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: colors.ink }}>{t('investments.insightsTitle')}</Text>
+              <PortfolioInsights />
+            </View>
 
             <View className="mx-4 mt-6 mb-2">
               <MarketNews />

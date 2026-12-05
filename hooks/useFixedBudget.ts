@@ -75,6 +75,9 @@ export function useFixedBudget() {
       qc.invalidateQueries({ queryKey: ['fixed-budget'] })
       qc.invalidateQueries({ queryKey: ['income'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
+      // O Orçamento lê o rendimento de useExpenses (taxa de poupança): desde a
+      // 1.9.0 o rendimento só se edita no Início, por isso tem de se refrescar aqui.
+      qc.invalidateQueries({ queryKey: ['expenses'] })
     },
   })
 

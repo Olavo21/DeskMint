@@ -3,6 +3,7 @@ import { Tabs, useSegments } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next'
 import { colors } from '../../lib/theme'
+import { ASSISTANT_CHAT_ENABLED } from '../../lib/config'
 
 const TAB_COLOR_ACTIVE   = colors.accent
 const TAB_COLOR_INACTIVE = colors.subtle
@@ -90,6 +91,9 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="assistente"
           options={{
+            // Sem a conversa com o Sr. Mint (flag desligada) o separador não
+            // aparece: ficam 4. As estatísticas que lá estavam estão no Investir.
+            href: ASSISTANT_CHAT_ENABLED ? undefined : null,
             title: t('navigation.assistant'),
             tabBarIcon: ({ color }) => <Ionicons name="sparkles-outline" size={22} color={color} />,
           }}
