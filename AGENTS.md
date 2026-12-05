@@ -1858,8 +1858,11 @@ vantagens que não são isenção usam a etiqueta "Vantagem".
 
 - Testes: `npm test` (`node --test`, sem dependências; `lib/**/*.test.ts`). Os testes
   importam com extensão `.ts` (`allowImportingTsExtensions` no tsconfig, que tem `noEmit`).
-- O `investment-chat` passou a mandar `criptoIsentaMaisValias365` (só cripto) — **por
-  publicar**; publicar antes de ligar o chat.
+- O `investment-chat` passou a mandar `criptoIsentaMaisValias365` (só cripto).
+  **Publicado a 5 dez 2026** e testado com o `tester@` ("Se vender o VWCE amanhã,
+  pago IRS?"): a resposta diz que os ETF nunca ficam isentos, com englobamento
+  abaixo de 365 dias e exclusão de 10/20/30% aos 2/5/8 anos; +1 linha em
+  `dm_agent_usage`.
 - Texto fiscal por rever por um contabilista: `notes/04-Revisao/frases-fiscais-para-contabilista.md`.
   Não mostrar o Fiscal a testadores antes dessa revisão.
 
