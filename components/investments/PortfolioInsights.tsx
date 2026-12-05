@@ -11,6 +11,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { useFmt, formatPercent } from '../../utils/format'
 import { colors } from '../../lib/theme'
 import i18n from '../../lib/i18n'
+import { RATE_BY_INVESTOR_TYPE } from '../../lib/projection'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -33,12 +34,11 @@ const CARDS: { key: CardKey; icon: string; label: string }[] = [
   { key: 'goal',       icon: 'calculator-outline',   label: 'Objetivo'  },
 ]
 
-const ANNUAL_RATE: Record<string, number> = {
-  CONSERVATIVE: 0.04,
-  MODERATE:     0.07,
-  AGGRESSIVE:   0.10,
-  SPECULATIVE:  0.12,
-}
+// Taxas por perfil: a mesma tabela da projeção do Início (lib/projection.ts),
+// para a mesma pessoa não ver duas projeções diferentes.
+const DEFAULT_RATE = RATE_BY_INVESTOR_TYPE.MODERATE
+const rateFor = (investorType: string | null) =>
+  RATE_BY_INVESTOR_TYPE[investorType ?? 'MODERATE'] ?? DEFAULT_RATE
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -242,7 +242,7 @@ function CardProjection({ totalValue, monthlyInvest, investorType }: {
   totalValue: number; monthlyInvest: number; investorType: string | null
 }) {
   const fmt = useFmt()
-  const rate   = ANNUAL_RATE[investorType ?? 'MODERATE'] ?? 0.07
+  const rate   = rateFor(investorType)
   const pmtAmt = monthlyInvest > 0 ? monthlyInvest : 0
 
   const scenarios = [5, 10, 20].map((years) => ({
@@ -250,12 +250,6 @@ function CardProjection({ totalValue, monthlyInvest, investorType }: {
     fvVal: fv(totalValue, pmtAmt, rate, years),
   }))
 
-  const rateLabel: Record<string, string> = {
-    CONSERVATIVE: '4% a.a.',
-    MODERATE:     '7% a.a.',
-    AGGRESSIVE:   '10% a.a.',
-    SPECULATIVE:  '12% a.a.',
-  }
 
   return (
     <View className="gap-0">
@@ -274,8 +268,8 @@ function CardProjection({ totalValue, monthlyInvest, investorType }: {
 
       <Row
         label="Taxa usada"
-        value={rateLabel[investorType ?? 'MODERATE'] ?? '7% a.a.'}
-        sub={investorType ?? 'MODERATE'}
+        value={`${formatPercent(rate, i18n.language, 0)} a.a.`}
+        sub={i18n.t(`investorTypes.${(investorType ?? 'MODERATE').toLowerCase()}`)}
       />
 
       {scenarios.map(({ years, fvVal }) => (
@@ -342,7 +336,7 @@ function CardGoal({ totalValue, investorType }: {
   totalValue: number; investorType: string | null
 }) {
   const fmt  = useFmt()
-  const rate = ANNUAL_RATE[investorType ?? 'MODERATE'] ?? 0.07
+  const rate = rateFor(investorType)
 
   const [goal,  setGoal]  = useState('')
   const [years, setYears] = useState('10')

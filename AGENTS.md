@@ -1772,9 +1772,9 @@ para o Investir. Ligada: o Assistente mostra a conversa embutida
 `components/investments/PortfolioInsights.tsx`, no Investir (Bolsa), antes das
 notícias; o valor ilegível (`Row` com `#e2e8f0` por omissão) passou a `ink`.
 **Por ver no ecrã:** os dois casos da flag não foram testados na web (extensão
-do Chrome desligada no fim da sessão); só `tsc`. As vistas usam taxas próprias
-por perfil (7/10/12 %), diferentes das da projeção do Início (6/8/10 %): entra
-na decisão das taxas (backlog).
+do Chrome desligada no fim da sessão); só `tsc`. As vistas usavam taxas próprias
+por perfil (7/10/12 %); desde 5 dez leem `RATE_BY_INVESTOR_TYPE` de
+`lib/projection.ts`, a mesma tabela da projeção do Início (4/6/8/10 %).
 
 **Rendimento:** desde a 1.9.0 só se edita no Início ("Este mês"). O
 `upsertIncome` de `useFixedBudget` passou a invalidar também `['expenses']`,
