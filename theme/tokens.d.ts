@@ -12,6 +12,13 @@ export type Colors = {
   muted: string
   subtle: string
   onBrand: string
+  onBrandSoft: string
+  onBrandMuted: string
+  onBrandNegative: string
+  brandTile: string
+  track: string
+  neutralBar: string
+  marker: string
   expense: string
   danger: string
   warning: string

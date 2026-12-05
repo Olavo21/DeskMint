@@ -1727,6 +1727,27 @@ cor de borda (#EEF2F6). Onde servia de *fundo* (seleção do PlansModal, puxador
 dos painéis de baixo, etiqueta da pesquisa de ativos) deixava de se ver; os seis
 casos foram trocados por `bg-accent-soft`, `bg-subtle` e `bg-surface-muted`.
 
+**Percentagens:** usar `usePct()` / `formatPercent(fração, língua, casas)` de
+`utils/format.ts` (Intl na língua da app: "34,2%" em pt, "34.2%" em en), nunca
+`(x * 100).toFixed(1) + '%'`. As traduções com percentagem recebem o valor já
+formatado, com o símbolo (ex.: `dashboard.ruleTarget` = "meta {{pct}}").
+O Início (passo 2) já usa; os outros ecrãs passam a usar quando forem refeitos.
+Nota: o Intl em pt-PT escreve "34,2%" sem espaço (a maqueta tinha "34,2 %");
+em es-ES escreve "34,2 %". Fica o que o Intl dá.
+
+**Início (passo 2, 5 dez 2026):** cabeçalho próprio (`components/home/HomeHeader.tsx`:
+data, saudação, notificações; sem roda dentada). Cartão do património em `brand`
+com mosaicos que somam o total (Portfólio, Bens, Fundo de emergência, Poupança se
+houver produtos, Créditos); "Bens" abre o modal dos bens, o fundo abre a edição
+ou leva à Poupança se vier de um produto. "Este mês" junta o rendimento
+(editável), o disponível e a divisão do rendimento; substitui o cartão de
+rendimento e a "Sobra do mês". A regra 50/20/30 fica sempre visível (saiu o "Ver
+detalhes"), com "Dentro/Fora das metas". Objetivo: o de maior progresso entre os
+não concluídos; sem objetivos por concluir, não aparece. A projeção perdeu o perfil
+e a frase do objetivo (como na maqueta) e diz "Ganhos" e "Estimativa, não
+garantia". Os valores de 4 algarismos aparecem sem separador ("5405 €") porque o
+Intl pt-PT não agrupa abaixo de 10 000: é do `fmt` de sempre, não deste passo.
+
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).
 

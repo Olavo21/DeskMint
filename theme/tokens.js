@@ -24,6 +24,15 @@ const colors = {
   muted: '#64748B',        // texto secundário
   subtle: '#94A3B8',       // texto apagado, placeholders
   onBrand: '#FFFFFF',      // texto sobre brand/accent
+  onBrandSoft: '#A7F3D0',  // rótulo em destaque sobre brand
+  onBrandMuted: '#CBD5E1', // rótulos secundários sobre brand
+  onBrandNegative: '#FECACA', // valores negativos sobre brand
+  brandTile: 'rgba(255,255,255,0.08)', // mosaicos dentro do cartão brand
+
+  // Barras
+  track: '#EEF2F6',        // fundo de barras de progresso
+  neutralBar: '#CBD5E1',   // segmento neutro (ex.: dinheiro livre)
+  marker: '#334155',       // marcador de meta nas barras
 
   // Semânticas (não são cor de destaque)
   expense: '#F97316',      // despesas

@@ -21,6 +21,7 @@ module.exports = {
         muted: c.muted,
         subtle: c.subtle,
         'on-brand': c.onBrand,
+        track: c.track,
         expense: c.expense,
         danger: c.danger,
         warning: c.warning,
