@@ -12,6 +12,7 @@ import { useTickerSearch } from '../../hooks/useTickerSearch'
 import { RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import { useFmt2 } from '../../utils/format'
 import ThemedSwitch from '../ui/ThemedSwitch'
+import { colors } from '../../lib/theme'
 
 type AssetType = 'ETF' | 'STOCK' | 'CRYPTO' | 'BOND' | 'OTHER'
 
@@ -131,18 +132,18 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleClose}>
-      <SafeAreaView className="flex-1 bg-dark-900">
+      <SafeAreaView className="flex-1 bg-canvas">
 
         {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-4 border-b border-dark-700">
+        <View className="flex-row items-center justify-between px-4 py-4 border-b border-line">
           <TouchableOpacity onPress={handleClose}>
-            <Text className="text-dark-300 text-base">Cancelar</Text>
+            <Text className="text-ink-soft text-base">Cancelar</Text>
           </TouchableOpacity>
-          <Text className="text-dark-50 text-base font-semibold">Novo Ativo</Text>
+          <Text className="text-ink text-base font-semibold">Novo Ativo</Text>
           <TouchableOpacity onPress={handleSubmit} disabled={save.isPending}>
             {save.isPending
-              ? <ActivityIndicator color="#14b8a6" size="small" />
-              : <Text className="text-mint-800 text-base font-semibold">Guardar</Text>
+              ? <ActivityIndicator color={colors.accent} size="small" />
+              : <Text className="text-accent text-base font-semibold">Guardar</Text>
             }
           </TouchableOpacity>
         </View>
@@ -150,7 +151,7 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
         <ScrollView className="flex-1 px-4 pt-5" keyboardShouldPersistTaps="handled">
 
           {/* Tipo */}
-          <Text className="text-dark-300 text-xs mb-2 ml-1">Tipo de ativo</Text>
+          <Text className="text-ink-soft text-xs mb-2 ml-1">Tipo de ativo</Text>
           <View className="flex-row flex-wrap gap-2 mb-5">
             {TYPES.map((t) => {
               const active = assetType === t.key
@@ -160,12 +161,12 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
                   onPress={() => setAssetType(t.key)}
                   className="flex-row items-center gap-1.5 rounded-xl px-3 py-2 border"
                   style={{
-                    backgroundColor: active ? '#0d948820' : '#f4f7f5',
-                    borderColor: active ? '#0d9488' : '#c9d4cf',
+                    backgroundColor: active ? colors.accentSoft : colors.surfaceMuted,
+                    borderColor: active ? colors.accent : colors.line,
                   }}
                 >
                   <Text>{t.icon}</Text>
-                  <Text className={`text-sm font-medium ${active ? 'text-mint-800' : 'text-dark-400'}`}>{t.label}</Text>
+                  <Text className={`text-sm font-medium ${active ? 'text-accent' : 'text-muted'}`}>{t.label}</Text>
                 </TouchableOpacity>
               )
             })}
@@ -173,27 +174,27 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
 
           {/* Nome */}
           <View className="mb-4">
-            <Text className="text-dark-300 text-xs mb-1.5 ml-1">Nome *</Text>
+            <Text className="text-ink-soft text-xs mb-1.5 ml-1">Nome *</Text>
             <TextInput
-              className="bg-dark-800 text-dark-50 rounded-xl px-4 py-3.5 text-base border border-dark-700"
+              className="bg-surface text-ink rounded-xl px-4 py-3.5 text-base border border-line"
               placeholder="ex: Apple Inc."
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               value={name}
               onChangeText={setName}
               maxLength={MAX_NAME_LEN}
             />
-            {errors.name && <Text className="text-red-700 text-xs mt-1 ml-1">{errors.name}</Text>}
+            {errors.name && <Text className="text-danger-text text-xs mt-1 ml-1">{errors.name}</Text>}
           </View>
 
           {/* Ticker com autocomplete */}
           <View className="mb-4">
-            <Text className="text-dark-300 text-xs mb-1.5 ml-1">Ticker / Pesquisar *</Text>
-            <View className="flex-row items-center bg-dark-800 rounded-xl px-4 border border-dark-700">
-              <Ionicons name="search-outline" size={15} color="#475569" />
+            <Text className="text-ink-soft text-xs mb-1.5 ml-1">Ticker / Pesquisar *</Text>
+            <View className="flex-row items-center bg-surface rounded-xl px-4 border border-line">
+              <Ionicons name="search-outline" size={15} color={colors.inkSoft} />
               <TextInput
-                className="flex-1 text-dark-50 text-base py-3.5 ml-2"
+                className="flex-1 text-ink text-base py-3.5 ml-2"
                 placeholder="ex: Apple, VWCE, NVDA..."
-                placeholderTextColor="#475569"
+                placeholderTextColor={colors.subtle}
                 value={tickerQ || ticker}
                 onChangeText={(v) => {
                   setTickerQ(v)
@@ -203,31 +204,31 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
                 maxLength={MAX_TICKER_LEN}
                 autoCapitalize="characters"
               />
-              {searchLoading && <ActivityIndicator size="small" color="#14b8a6" />}
+              {searchLoading && <ActivityIndicator size="small" color={colors.accent} />}
             </View>
-            {errors.ticker && <Text className="text-red-700 text-xs mt-1 ml-1">{errors.ticker}</Text>}
+            {errors.ticker && <Text className="text-danger-text text-xs mt-1 ml-1">{errors.ticker}</Text>}
             {searchRateLimited && (
-              <Text className="text-dark-400 text-xs mt-1 ml-1">
+              <Text className="text-muted text-xs mt-1 ml-1">
                 Pesquisa: {RATE_LIMIT_MESSAGE.charAt(0).toLowerCase() + RATE_LIMIT_MESSAGE.slice(1)} Podes escrever o ticker à mão.
               </Text>
             )}
 
             {/* Sugestões */}
             {showSuggestions && results.length > 0 && (
-              <View className="bg-dark-700 rounded-xl mt-1 overflow-hidden border border-dark-600">
+              <View className="bg-surface-muted rounded-xl mt-1 overflow-hidden border border-line">
                 {results.map((r, i) => (
                   <TouchableOpacity
                     key={`${r.symbol}-${i}`}
                     onPress={() => selectSuggestion(r)}
                     className="px-4 py-3 flex-row items-center justify-between"
-                    style={{ borderBottomWidth: i < results.length - 1 ? 1 : 0, borderBottomColor: '#c9d4cf' }}
+                    style={{ borderBottomWidth: i < results.length - 1 ? 1 : 0, borderBottomColor: colors.line }}
                   >
                     <View className="flex-1">
-                      <Text className="text-dark-50 text-sm font-semibold">{r.displaySymbol}</Text>
-                      <Text className="text-dark-300 text-xs" numberOfLines={1}>{r.description}</Text>
+                      <Text className="text-ink text-sm font-semibold">{r.displaySymbol}</Text>
+                      <Text className="text-ink-soft text-xs" numberOfLines={1}>{r.description}</Text>
                     </View>
                     <View className="bg-surface-muted rounded px-2 py-0.5 ml-2">
-                      <Text className="text-dark-300 text-xs">{r.type}</Text>
+                      <Text className="text-ink-soft text-xs">{r.type}</Text>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -237,7 +238,7 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
 
           {/* Broker */}
           <View className="mb-4">
-            <Text className="text-dark-300 text-xs mb-2 ml-1">Broker</Text>
+            <Text className="text-ink-soft text-xs mb-2 ml-1">Broker</Text>
             <View className="flex-row flex-wrap gap-2">
               {COMMON_BROKERS.map((b) => (
                 <TouchableOpacity
@@ -245,18 +246,18 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
                   onPress={() => setBroker(b)}
                   className="rounded-lg px-3 py-2 border"
                   style={{
-                    backgroundColor: broker === b ? '#eff6ff' : '#f4f7f5',
-                    borderColor: broker === b ? '#3b82f6' : '#c9d4cf',
+                    backgroundColor: broker === b ? colors.accentSoft : colors.surface,
+                    borderColor: broker === b ? colors.accent : colors.neutralBar,
                   }}
                 >
-                  <Text style={{ color: broker === b ? '#2563eb' : '#64748b' }} className="text-sm">{b}</Text>
+                  <Text style={{ color: broker === b ? colors.accent : colors.inkSoft }} className="text-sm">{b}</Text>
                 </TouchableOpacity>
               ))}
             </View>
             <TextInput
-              className="bg-dark-800 text-dark-50 rounded-xl px-4 py-3 text-sm border border-dark-700 mt-2"
+              className="bg-surface text-ink rounded-xl px-4 py-3 text-sm border border-line mt-2"
               placeholder="Outro broker..."
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               value={COMMON_BROKERS.includes(broker) ? '' : broker}
               onChangeText={setBroker}
             />
@@ -265,36 +266,36 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
           {/* Unidades + Preço médio */}
           <View className="flex-row gap-3 mb-4">
             <View className="flex-1">
-              <Text className="text-dark-300 text-xs mb-1.5 ml-1">Nº unidades</Text>
+              <Text className="text-ink-soft text-xs mb-1.5 ml-1">Nº unidades</Text>
               <TextInput
-                className="bg-dark-800 text-dark-50 rounded-xl px-4 py-3.5 text-base border border-dark-700"
+                className="bg-surface text-ink rounded-xl px-4 py-3.5 text-base border border-line"
                 placeholder="0"
-                placeholderTextColor="#475569"
+                placeholderTextColor={colors.subtle}
                 value={units}
                 onChangeText={setUnits}
                 keyboardType="decimal-pad"
               />
-              {errors.units && <Text className="text-red-700 text-xs mt-1 ml-1">{errors.units}</Text>}
+              {errors.units && <Text className="text-danger-text text-xs mt-1 ml-1">{errors.units}</Text>}
             </View>
             <View className="flex-1">
-              <Text className="text-dark-300 text-xs mb-1.5 ml-1">Preço médio (€)</Text>
+              <Text className="text-ink-soft text-xs mb-1.5 ml-1">Preço médio (€)</Text>
               <TextInput
-                className="bg-dark-800 text-dark-50 rounded-xl px-4 py-3.5 text-base border border-dark-700"
+                className="bg-surface text-ink rounded-xl px-4 py-3.5 text-base border border-line"
                 placeholder="0.00"
-                placeholderTextColor="#475569"
+                placeholderTextColor={colors.subtle}
                 value={avgPrice}
                 onChangeText={setAvgPrice}
                 keyboardType="decimal-pad"
               />
-              {errors.avgPrice && <Text className="text-red-700 text-xs mt-1 ml-1">{errors.avgPrice}</Text>}
+              {errors.avgPrice && <Text className="text-danger-text text-xs mt-1 ml-1">{errors.avgPrice}</Text>}
             </View>
           </View>
 
           {/* Capital investido calculado */}
           {capitalInvested > 0 && (
-            <View className="bg-dark-700 rounded-xl px-4 py-2.5 mb-4 flex-row justify-between">
-              <Text className="text-dark-400 text-sm">Capital investido (calculado)</Text>
-              <Text className="text-dark-50 font-semibold text-sm">
+            <View className="bg-surface-muted rounded-xl px-4 py-2.5 mb-4 flex-row justify-between">
+              <Text className="text-muted text-sm">Capital investido (calculado)</Text>
+              <Text className="text-ink font-semibold text-sm">
                 {fmt(capitalInvested)}
               </Text>
             </View>
@@ -302,23 +303,23 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
 
           {/* Valor atual */}
           <View className="mb-4">
-            <Text className="text-dark-300 text-xs mb-1.5 ml-1">Valor atual (€) *</Text>
+            <Text className="text-ink-soft text-xs mb-1.5 ml-1">Valor atual (€) *</Text>
             <TextInput
-              className="bg-dark-800 text-dark-50 rounded-xl px-4 py-3.5 text-base border border-dark-700"
+              className="bg-surface text-ink rounded-xl px-4 py-3.5 text-base border border-line"
               placeholder="Consulta no broker e insere aqui"
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               value={currentValue}
               onChangeText={setCurrentValue}
               keyboardType="decimal-pad"
             />
-            {errors.currentValue && <Text className="text-red-700 text-xs mt-1 ml-1">{errors.currentValue}</Text>}
+            {errors.currentValue && <Text className="text-danger-text text-xs mt-1 ml-1">{errors.currentValue}</Text>}
           </View>
 
           {/* Ação satélite */}
-          <View className="bg-dark-800 rounded-xl px-4 py-3.5 mb-4 flex-row items-center justify-between">
+          <View className="bg-surface rounded-xl px-4 py-3.5 mb-4 flex-row items-center justify-between">
             <View className="flex-1 mr-3">
-              <Text className="text-dark-50 text-sm font-medium">Posição satélite</Text>
-              <Text className="text-dark-500 text-xs mt-0.5">Fora da alocação principal do portfolio</Text>
+              <Text className="text-ink text-sm font-medium">Posição satélite</Text>
+              <Text className="text-subtle text-xs mt-0.5">Fora da alocação principal do portfolio</Text>
             </View>
             <ThemedSwitch
               value={isSatellite}
@@ -327,19 +328,19 @@ export default function NovoAtivoModal({ visible, onClose }: Props) {
           </View>
 
           {save.isError && (
-            <View className="bg-red-100 border border-red-300 rounded-xl px-4 py-3 mb-4">
-              <Text className="text-red-800 text-sm">Erro ao guardar. Verifica os dados e tenta novamente.</Text>
+            <View className="bg-danger-soft border border-danger/40 rounded-xl px-4 py-3 mb-4">
+              <Text className="text-danger-text text-sm">Erro ao guardar. Verifica os dados e tenta novamente.</Text>
             </View>
           )}
 
           <TouchableOpacity
-            className="bg-mint-600 rounded-xl py-4 items-center mb-8"
+            className="bg-accent rounded-xl py-4 items-center mb-8"
             onPress={handleSubmit}
             disabled={save.isPending}
           >
             {save.isPending
-              ? <ActivityIndicator color="white" />
-              : <Text className="text-dark-50 font-semibold text-base">Adicionar ao Portfolio</Text>
+              ? <ActivityIndicator color={colors.onBrand} />
+              : <Text className="text-on-brand font-semibold text-base">Adicionar ao Portfolio</Text>
             }
           </TouchableOpacity>
 

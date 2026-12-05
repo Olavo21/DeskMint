@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import type { SavingBucket } from '../../hooks/useSavingBuckets'
 import { useFmt2 } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 type Props = {
   bucket: SavingBucket | null
@@ -36,49 +37,49 @@ export default function AddAmountModal({ bucket, onClose, onConfirm, isPending }
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
-        style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+        style={{ backgroundColor: colors.scrim }}
       >
         <View className="flex-1" />
-        <View className="bg-dark-900 rounded-t-3xl p-6">
+        <View className="bg-canvas rounded-t-3xl p-6">
           <View className="w-10 h-1 bg-subtle rounded-full self-center mb-5" />
 
           <View className="flex-row items-center justify-between mb-5">
             <View className="flex-row items-center gap-2">
               <Text style={{ fontSize: 24 }}>{bucket?.emoji}</Text>
-              <Text className="text-dark-50 text-lg font-bold">{bucket?.name}</Text>
+              <Text className="text-ink text-lg font-bold">{bucket?.name}</Text>
             </View>
             <TouchableOpacity onPress={handleClose}>
-              <Ionicons name="close" size={22} color="#64748b" />
+              <Ionicons name="close" size={22} color={colors.muted} />
             </TouchableOpacity>
           </View>
 
           <View
             className="rounded-xl p-4 mb-5 flex-row items-center justify-between"
-            style={{ backgroundColor: (bucket?.color ?? '#14b8a6') + '15' }}
+            style={{ backgroundColor: (bucket?.color ?? colors.accent) + '15' }}
           >
             <View>
-              <Text className="text-dark-400 text-xs">Já poupado</Text>
-              <Text className="text-dark-50 font-bold">{fmt(bucket?.current_amount ?? 0)}</Text>
+              <Text className="text-muted text-xs">Já poupado</Text>
+              <Text className="text-ink font-bold">{fmt(bucket?.current_amount ?? 0)}</Text>
             </View>
-            <Ionicons name="arrow-forward" size={16} color="#475569" />
+            <Ionicons name="arrow-forward" size={16} color={colors.inkSoft} />
             <View>
-              <Text className="text-dark-400 text-xs">Objetivo</Text>
-              <Text className="text-dark-50 font-bold">{fmt(bucket?.target_amount ?? 0)}</Text>
+              <Text className="text-muted text-xs">Objetivo</Text>
+              <Text className="text-ink font-bold">{fmt(bucket?.target_amount ?? 0)}</Text>
             </View>
           </View>
 
-          <Text className="text-dark-400 text-xs font-semibold uppercase tracking-widest mb-2">
+          <Text className="text-muted text-xs font-semibold uppercase tracking-widest mb-2">
             Valor a adicionar (€)
           </Text>
           <TextInput
             value={value}
             onChangeText={setValue}
             placeholder={`Máx. ${fmt(remaining)}`}
-            placeholderTextColor="#475569"
+            placeholderTextColor={colors.subtle}
             keyboardType="decimal-pad"
             autoFocus
-            className="bg-dark-800 border border-dark-600 rounded-xl px-4 py-3 mb-6"
-            style={{ color: '#0f172a', fontSize: 15 }}
+            className="bg-surface border border-line rounded-xl px-4 py-3 mb-6"
+            style={{ color: colors.ink, fontSize: 15 }}
           />
 
           <TouchableOpacity
@@ -86,11 +87,11 @@ export default function AddAmountModal({ bucket, onClose, onConfirm, isPending }
             disabled={isPending || !value.trim()}
             className="rounded-2xl py-4 items-center mb-8"
             style={{
-              backgroundColor: bucket?.color ?? '#14b8a6',
+              backgroundColor: bucket?.color ?? colors.accent,
               opacity: isPending || !value.trim() ? 0.5 : 1,
             }}
           >
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+            <Text style={{ color: colors.onBrand, fontWeight: '700', fontSize: 16 }}>
               {isPending ? 'A guardar...' : 'Adicionar Poupança'}
             </Text>
           </TouchableOpacity>

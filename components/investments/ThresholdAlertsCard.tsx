@@ -5,6 +5,7 @@ import { useThresholdAlerts, THRESHOLD_COLOR } from '../../hooks/useThresholdAle
 import { useLookThrough } from '../../hooks/useEtfComposition'
 import ThresholdsModal from './ThresholdsModal'
 import type { DmPortfolioAsset } from '../../types/database'
+import { colors } from '../../lib/theme'
 
 type Props = { assets: DmPortfolioAsset[] }
 
@@ -25,24 +26,24 @@ export default function ThresholdAlertsCard({ assets }: Props) {
           onPress={() => setShowModal(true)}
           style={{
             marginHorizontal: 16, marginBottom: 12,
-            backgroundColor: '#1e293b', borderRadius: 14,
+            backgroundColor: colors.surfaceMuted, borderRadius: 14,
             padding: 14,
             flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-            borderWidth: 1, borderColor: '#1e293b',
+            borderWidth: 1, borderColor: colors.line,
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: '#14b8a615', alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="shield-checkmark-outline" size={17} color="#14b8a6" />
+            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="shield-checkmark-outline" size={17} color={colors.accent} />
             </View>
             <View>
-              <Text style={{ color: '#f8faf9', fontSize: 13, fontWeight: '600' }}>
+              <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '600' }}>
                 {isLoading ? 'A verificar tetos…' : 'Nenhum teto configurado'}
               </Text>
-              <Text style={{ color: '#64748b', fontSize: 11, marginTop: 1 }}>Toca para gerir</Text>
+              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 1 }}>Toca para gerir</Text>
             </View>
           </View>
-          <Ionicons name="chevron-forward" size={16} color="#334155" />
+          <Ionicons name="chevron-forward" size={16} color={colors.inkSoft} />
         </TouchableOpacity>
         <ThresholdsModal
           visible={showModal}
@@ -82,10 +83,10 @@ export default function ThresholdAlertsCard({ assets }: Props) {
         onPress={() => setShowModal(true)}
         style={{
           marginHorizontal: 16, marginBottom: 12,
-          backgroundColor: '#1e293b', borderRadius: 14,
+          backgroundColor: colors.surfaceMuted, borderRadius: 14,
           padding: 14,
           borderWidth: 1,
-          borderColor: overallStatus !== 'ok' ? `${color}30` : '#1e293b',
+          borderColor: overallStatus !== 'ok' ? `${color}30` : colors.line,
         }}
       >
         {/* Summary row */}
@@ -99,13 +100,13 @@ export default function ThresholdAlertsCard({ assets }: Props) {
               <Ionicons name={iconName} size={17} color={color} />
             </View>
             <View>
-              <Text style={{ color: '#f8faf9', fontSize: 13, fontWeight: '700' }}>{summaryText}</Text>
-              <Text style={{ color: '#64748b', fontSize: 11, marginTop: 1 }}>
+              <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700' }}>{summaryText}</Text>
+              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 1 }}>
                 {alerts.length} bloco{alerts.length > 1 ? 's' : ''} monitorizado{alerts.length > 1 ? 's' : ''}
               </Text>
             </View>
           </View>
-          <Ionicons name="chevron-forward" size={16} color="#334155" />
+          <Ionicons name="chevron-forward" size={16} color={colors.inkSoft} />
         </View>
 
         {/* Top alerts preview */}
@@ -117,12 +118,12 @@ export default function ThresholdAlertsCard({ assets }: Props) {
           return (
             <View key={alert.id} style={{ marginBottom: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
-                <Text style={{ color: '#94a3b8', fontSize: 11 }}>{alert.block_name}</Text>
+                <Text style={{ color: colors.subtle, fontSize: 11 }}>{alert.block_name}</Text>
                 <Text style={{ color: ac, fontSize: 11, fontWeight: '600' }}>
                   {alert.currentPct.toFixed(1)}% {isMin ? `/ mín ${refPct}%` : `/ teto ${refPct}%`}
                 </Text>
               </View>
-              <View style={{ height: 4, backgroundColor: '#334155', borderRadius: 3, overflow: 'hidden' }}>
+              <View style={{ height: 4, backgroundColor: colors.track, borderRadius: 3, overflow: 'hidden' }}>
                 <View style={{
                   height: 4,
                   width: `${Math.min(alert.fillPct * 100, 100)}%`,

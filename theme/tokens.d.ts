@@ -39,3 +39,4 @@ export declare const groupShades: GroupShades
 export type SectorColorKey = 'tech' | 'diversified' | 'crypto' | 'health' | 'finance' | 'energy' | 'industrial' | 'consumer' | 'realEstate' | 'other'
 export type SectorColors = Record<SectorColorKey, string>
 export declare const sectorColors: SectorColors
+export declare const goalColors: string[]

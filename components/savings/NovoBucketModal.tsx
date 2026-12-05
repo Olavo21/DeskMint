@@ -6,9 +6,11 @@ import {
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { Ionicons } from '@expo/vector-icons'
 import type { CreateBucketPayload, SavingBucket, UpdateBucketPayload } from '../../hooks/useSavingBuckets'
+import { colors, goalColors } from '../../lib/theme'
 
 const EMOJIS = ['🎯','✈️','🏠','🚗','🎓','💍','📱','🏖️','💊','🐾','🎮','🛋️','👶','🌍','💼','🎸']
-const COLORS = ['#14b8a6','#6366f1','#f59e0b','#ef4444','#10b981','#8b5cf6','#f97316','#06b6d4']
+// Cor escolhida pela pessoa e gravada no objetivo (dm_saving_buckets.color).
+const COLORS = goalColors
 
 type Props = {
   visible: boolean
@@ -24,7 +26,7 @@ export default function NovoBucketModal({ visible, onClose, onCreate, onUpdate, 
 
   const [name, setName]             = useState('')
   const [emoji, setEmoji]           = useState('🎯')
-  const [color, setColor]           = useState('#14b8a6')
+  const [color, setColor]           = useState(goalColors[0])
   const [target, setTarget]         = useState('')
   const [deadlineDate, setDeadlineDate] = useState<Date | null>(null)
   const [showDatePicker, setShowDatePicker] = useState(false)
@@ -40,7 +42,7 @@ export default function NovoBucketModal({ visible, onClose, onCreate, onUpdate, 
     } else {
       setName('')
       setEmoji('🎯')
-      setColor('#14b8a6')
+      setColor(goalColors[0])
       setTarget('')
       setDeadlineDate(null)
     }
@@ -70,24 +72,24 @@ export default function NovoBucketModal({ visible, onClose, onCreate, onUpdate, 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
-        style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+        style={{ backgroundColor: colors.scrim }}
       >
         <View className="flex-1" />
-        <View className="bg-dark-900 rounded-t-3xl p-6">
+        <View className="bg-canvas rounded-t-3xl p-6">
           <View className="w-10 h-1 bg-subtle rounded-full self-center mb-5" />
 
           <View className="flex-row items-center justify-between mb-5">
-            <Text className="text-dark-50 text-lg font-bold">
+            <Text className="text-ink text-lg font-bold">
               {isEdit ? 'Editar Objetivo' : 'Novo Objetivo'}
             </Text>
             <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={22} color="#64748b" />
+              <Ionicons name="close" size={22} color={colors.muted} />
             </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {/* Emoji picker */}
-            <Text className="text-dark-400 text-xs font-semibold uppercase tracking-widest mb-2">Ícone</Text>
+            <Text className="text-muted text-xs font-semibold uppercase tracking-widest mb-2">Ícone</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
               <View className="flex-row gap-2">
                 {EMOJIS.map((e) => (
@@ -95,7 +97,7 @@ export default function NovoBucketModal({ visible, onClose, onCreate, onUpdate, 
                     key={e}
                     onPress={() => setEmoji(e)}
                     className="w-10 h-10 rounded-xl items-center justify-center"
-                    style={{ backgroundColor: e === emoji ? color + '30' : '#1e293b', borderWidth: e === emoji ? 1 : 0, borderColor: color }}
+                    style={{ backgroundColor: e === emoji ? color + '30' : colors.surfaceMuted, borderWidth: e === emoji ? 1 : 0, borderColor: color }}
                   >
                     <Text style={{ fontSize: 20 }}>{e}</Text>
                   </TouchableOpacity>
@@ -104,7 +106,7 @@ export default function NovoBucketModal({ visible, onClose, onCreate, onUpdate, 
             </ScrollView>
 
             {/* Color picker */}
-            <Text className="text-dark-400 text-xs font-semibold uppercase tracking-widest mb-2">Cor</Text>
+            <Text className="text-muted text-xs font-semibold uppercase tracking-widest mb-2">Cor</Text>
             <View className="flex-row gap-2 mb-4 flex-wrap">
               {COLORS.map((c) => (
                 <TouchableOpacity
@@ -113,49 +115,49 @@ export default function NovoBucketModal({ visible, onClose, onCreate, onUpdate, 
                   className="w-8 h-8 rounded-full items-center justify-center"
                   style={{ backgroundColor: c }}
                 >
-                  {c === color && <Ionicons name="checkmark" size={14} color="#fff" />}
+                  {c === color && <Ionicons name="checkmark" size={14} color={colors.onBrand} />}
                 </TouchableOpacity>
               ))}
             </View>
 
             {/* Name */}
-            <Text className="text-dark-400 text-xs font-semibold uppercase tracking-widest mb-2">Nome do objetivo</Text>
+            <Text className="text-muted text-xs font-semibold uppercase tracking-widest mb-2">Nome do objetivo</Text>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="ex: Férias 2027"
-              placeholderTextColor="#475569"
-              className="bg-dark-800 border border-dark-600 rounded-xl px-4 py-3 mb-4"
-              style={{ color: '#0f172a', fontSize: 15 }}
+              placeholderTextColor={colors.subtle}
+              className="bg-surface border border-line rounded-xl px-4 py-3 mb-4"
+              style={{ color: colors.ink, fontSize: 15 }}
             />
 
             {/* Target */}
-            <Text className="text-dark-400 text-xs font-semibold uppercase tracking-widest mb-2">Valor-alvo (€)</Text>
+            <Text className="text-muted text-xs font-semibold uppercase tracking-widest mb-2">Valor-alvo (€)</Text>
             <TextInput
               value={target}
               onChangeText={setTarget}
               placeholder="ex: 2000"
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               keyboardType="decimal-pad"
-              className="bg-dark-800 border border-dark-600 rounded-xl px-4 py-3 mb-4"
-              style={{ color: '#0f172a', fontSize: 15 }}
+              className="bg-surface border border-line rounded-xl px-4 py-3 mb-4"
+              style={{ color: colors.ink, fontSize: 15 }}
             />
 
             {/* Deadline */}
-            <Text className="text-dark-400 text-xs font-semibold uppercase tracking-widest mb-2">Prazo (opcional)</Text>
+            <Text className="text-muted text-xs font-semibold uppercase tracking-widest mb-2">Prazo (opcional)</Text>
             <TouchableOpacity
               onPress={() => setShowDatePicker(true)}
-              className="bg-dark-800 border border-dark-600 rounded-xl px-4 py-3 flex-row items-center justify-between"
+              className="bg-surface border border-line rounded-xl px-4 py-3 flex-row items-center justify-between"
               style={{ marginBottom: deadlineDate ? 6 : 24 }}
             >
-              <Text style={{ color: deadlineDate ? '#0f172a' : '#475569', fontSize: 15 }}>
+              <Text style={{ color: deadlineDate ? colors.ink : colors.inkSoft, fontSize: 15 }}>
                 {deadlineDate ? deadlineDate.toLocaleDateString('pt-PT') : 'Sem prazo definido'}
               </Text>
-              <Ionicons name="calendar-outline" size={16} color="#475569" />
+              <Ionicons name="calendar-outline" size={16} color={colors.inkSoft} />
             </TouchableOpacity>
             {deadlineDate && (
               <TouchableOpacity onPress={() => setDeadlineDate(null)} className="mb-5 self-start pl-1">
-                <Text className="text-dark-500 text-xs">Remover prazo</Text>
+                <Text className="text-subtle text-xs">Remover prazo</Text>
               </TouchableOpacity>
             )}
 
@@ -178,7 +180,7 @@ export default function NovoBucketModal({ visible, onClose, onCreate, onUpdate, 
               className="rounded-2xl py-4 items-center"
               style={{ backgroundColor: color, opacity: isPending || !name.trim() || !target.trim() ? 0.5 : 1 }}
             >
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+              <Text style={{ color: colors.onBrand, fontWeight: '700', fontSize: 16 }}>
                 {isPending
                   ? (isEdit ? 'A guardar...' : 'A criar...')
                   : (isEdit ? 'Guardar' : 'Criar Objetivo')}

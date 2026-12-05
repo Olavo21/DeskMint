@@ -1843,6 +1843,21 @@ novos `warningSoft`, `wantsSoft`, `dangerSoft` (e as classes `bg-warning-soft`,
 `textColor` (o âmbar sobre fundo claro não se lia). O botão flutuante "Nova"
 passou para o cabeçalho.
 
+**Definições, chat e modais (passos 7–9, 5 dez 2026):** sem cores hex. Os modais
+estavam metade no tema escuro antigo, metade num claro antigo (`#f8faf9`,
+`#c9d4cf`); passaram aos tokens e às classes com função (`text-ink`,
+`bg-surface`, `border-line`, `text-on-brand`…). Texto sobre botões `accent` é
+sempre `onBrand`. As cores que a pessoa escolhe para um objetivo estão em
+`goalColors` (`theme/tokens.js`); o valor escolhido fica gravado na BD.
+`StepperInput` e `PLAN_COLORS` também passaram aos tokens.
+
+**Ainda com cores hex (5 dez 2026, 35 ficheiros):** as Ferramentas (Motor FIRE,
+Simulador FIRE, Otimizador, Triângulo, Quiz, Calculadora ETF, Pesquisa — ainda
+no tema escuro), o simulador do Fiscal, `PortfolioInsights` (dentro das vistas),
+partes do Início (`index.tsx`), Relatórios, Notificações, login e recuperação,
+`QuickAddFab`, `QuickstartChecklist`, gráficos (`PortfolioLineChart`,
+`StockLineChart`, `DonutChart`), `BrokerLogo` (cores de marca: podem ficar).
+
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).
 

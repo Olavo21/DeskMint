@@ -11,6 +11,7 @@ import { netRate, parseDateOnly, toDateOnly, SAVINGS_WITHHOLDING_RATE } from '..
 import { formatPct } from '../../utils/format'
 import type { DmSavingsAccount, Enums } from '../../types/database'
 import ThemedSwitch from '../ui/ThemedSwitch'
+import { colors } from '../../lib/theme'
 
 type Kind = Enums<'dm_savings_kind'>
 const KINDS: Kind[] = ['term_deposit', 'savings_account', 'savings_certificate', 'other']
@@ -22,8 +23,8 @@ type Props = {
   account?: DmSavingsAccount | null
 }
 
-const LABEL = 'text-dark-400 text-xs font-semibold uppercase tracking-widest mb-2'
-const INPUT = 'bg-dark-800 border border-dark-600 rounded-xl px-4 py-3 mb-4'
+const LABEL = 'text-muted text-xs font-semibold uppercase tracking-widest mb-2'
+const INPUT = 'bg-surface border border-line rounded-xl px-4 py-3 mb-4'
 
 export default function SavingsAccountModal({ visible, onClose, account }: Props) {
   const { t, i18n } = useTranslation()
@@ -108,18 +109,18 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         className="flex-1"
-        style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}
+        style={{ backgroundColor: colors.scrim }}
       >
         <View className="flex-1" />
-        <View className="bg-dark-900 rounded-t-3xl p-6" style={{ maxHeight: '92%' }}>
+        <View className="bg-canvas rounded-t-3xl p-6" style={{ maxHeight: '92%' }}>
           <View className="w-10 h-1 bg-subtle rounded-full self-center mb-5" />
 
           <View className="flex-row items-center justify-between mb-5">
-            <Text className="text-dark-50 text-lg font-bold">
+            <Text className="text-ink text-lg font-bold">
               {t(isEdit ? 'savingsProducts.editTitle' : 'savingsProducts.newTitle')}
             </Text>
             <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={22} color="#64748b" />
+              <Ionicons name="close" size={22} color={colors.muted} />
             </TouchableOpacity>
           </View>
 
@@ -132,9 +133,9 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
                   <TouchableOpacity
                     key={k}
                     onPress={() => setKind(k)}
-                    className={`px-3 py-2 rounded-xl border ${active ? 'bg-teal-500/15 border-teal-500/40' : 'bg-dark-800 border-dark-600'}`}
+                    className={`px-3 py-2 rounded-xl border ${active ? 'bg-accent-soft border-accent/40' : 'bg-surface border-line'}`}
                   >
-                    <Text className={`text-sm ${active ? 'text-teal-400 font-semibold' : 'text-dark-400'}`}>
+                    <Text className={`text-sm ${active ? 'text-accent font-semibold' : 'text-muted'}`}>
                       {t(`savingsProducts.kind_${k}`)}
                     </Text>
                   </TouchableOpacity>
@@ -148,9 +149,9 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
               onChangeText={setName}
               maxLength={80}
               placeholder={t('savingsProducts.namePlaceholder')}
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               className={INPUT}
-              style={{ color: '#0f172a', fontSize: 15 }}
+              style={{ color: colors.ink, fontSize: 15 }}
             />
 
             <Text className={LABEL}>{t('savingsProducts.fieldInstitution')}</Text>
@@ -159,9 +160,9 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
               onChangeText={setInstitution}
               maxLength={80}
               placeholder={t('savingsProducts.institutionPlaceholder')}
-              placeholderTextColor="#475569"
+              placeholderTextColor={colors.subtle}
               className={INPUT}
-              style={{ color: '#0f172a', fontSize: 15 }}
+              style={{ color: colors.ink, fontSize: 15 }}
             />
 
             <View className="flex-row gap-3">
@@ -173,9 +174,9 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
                   maxLength={12}
                   keyboardType="decimal-pad"
                   placeholder="0"
-                  placeholderTextColor="#475569"
+                  placeholderTextColor={colors.subtle}
                   className={INPUT}
-                  style={{ color: '#0f172a', fontSize: 15 }}
+                  style={{ color: colors.ink, fontSize: 15 }}
                 />
               </View>
               <View className="flex-1">
@@ -186,14 +187,14 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
                   maxLength={7}
                   keyboardType="decimal-pad"
                   placeholder="0"
-                  placeholderTextColor="#475569"
+                  placeholderTextColor={colors.subtle}
                   className={INPUT}
-                  style={{ color: '#0f172a', fontSize: 15 }}
+                  style={{ color: colors.ink, fontSize: 15 }}
                 />
               </View>
             </View>
             {!isNaN(rateNum) && rateNum >= 0 && rateNum <= 100 && (
-              <Text className="text-dark-500 text-xs -mt-2 mb-4">
+              <Text className="text-subtle text-xs -mt-2 mb-4">
                 {t('savingsProducts.net')}: ≈ {formatPct(netRate(rateNum), i18n.language, 2, 2)}% · {t('savingsProducts.netNote', { pct: formatPct(SAVINGS_WITHHOLDING_RATE * 100, i18n.language) })}
               </Text>
             )}
@@ -203,24 +204,24 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
               onPress={() => setPicker('start')}
               className={`${INPUT} flex-row items-center justify-between`}
             >
-              <Text style={{ color: '#0f172a', fontSize: 15 }}>{fmtDate(startDate)}</Text>
-              <Ionicons name="calendar-outline" size={16} color="#475569" />
+              <Text style={{ color: colors.ink, fontSize: 15 }}>{fmtDate(startDate)}</Text>
+              <Ionicons name="calendar-outline" size={16} color={colors.inkSoft} />
             </TouchableOpacity>
 
             <Text className={LABEL}>{t('savingsProducts.fieldMaturity')}</Text>
             <TouchableOpacity
               onPress={() => setPicker('maturity')}
-              className="bg-dark-800 border border-dark-600 rounded-xl px-4 py-3 flex-row items-center justify-between"
+              className="bg-surface border border-line rounded-xl px-4 py-3 flex-row items-center justify-between"
               style={{ marginBottom: maturity ? 6 : 16 }}
             >
-              <Text style={{ color: maturity ? '#0f172a' : '#475569', fontSize: 15 }}>
+              <Text style={{ color: maturity ? colors.ink : colors.inkSoft, fontSize: 15 }}>
                 {maturity ? fmtDate(maturity) : t('savingsProducts.noMaturity')}
               </Text>
-              <Ionicons name="calendar-outline" size={16} color="#475569" />
+              <Ionicons name="calendar-outline" size={16} color={colors.inkSoft} />
             </TouchableOpacity>
             {maturity && (
               <TouchableOpacity onPress={() => setMaturity(null)} className="mb-4 self-start pl-1">
-                <Text className="text-dark-500 text-xs">{t('savingsProducts.removeMaturity')}</Text>
+                <Text className="text-subtle text-xs">{t('savingsProducts.removeMaturity')}</Text>
               </TouchableOpacity>
             )}
 
@@ -246,35 +247,35 @@ export default function SavingsAccountModal({ visible, onClose, account }: Props
               maxLength={500}
               multiline
               className={INPUT}
-              style={{ color: '#0f172a', fontSize: 15, minHeight: 60, textAlignVertical: 'top' }}
+              style={{ color: colors.ink, fontSize: 15, minHeight: 60, textAlignVertical: 'top' }}
             />
 
-            <View className="flex-row items-center justify-between bg-dark-800 border border-dark-600 rounded-xl px-4 py-3">
-              <Text className="text-dark-200 text-sm font-medium flex-1 mr-3">{t('savingsProducts.fieldEmergency')}</Text>
+            <View className="flex-row items-center justify-between bg-surface border border-line rounded-xl px-4 py-3">
+              <Text className="text-ink-soft text-sm font-medium flex-1 mr-3">{t('savingsProducts.fieldEmergency')}</Text>
               <ThemedSwitch value={isEmergency} onValueChange={setIsEmergency} />
             </View>
-            <Text className="text-dark-500 text-xs mt-2 mb-4">{t('savingsProducts.emergencyHint')}</Text>
+            <Text className="text-subtle text-xs mt-2 mb-4">{t('savingsProducts.emergencyHint')}</Text>
 
             {!!error && (
-              <View className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 mb-4">
-                <Text className="text-red-600 text-sm">{error}</Text>
+              <View className="bg-danger-soft border border-danger/30 rounded-xl px-4 py-3 mb-4">
+                <Text className="text-danger-text text-sm">{error}</Text>
               </View>
             )}
 
             <TouchableOpacity
               onPress={handleSubmit}
               disabled={pending}
-              className="rounded-2xl py-4 items-center bg-teal-500"
+              className="rounded-2xl py-4 items-center bg-accent"
               style={{ opacity: pending ? 0.5 : 1 }}
             >
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+              <Text style={{ color: colors.onBrand, fontWeight: '700', fontSize: 16 }}>
                 {pending ? t('common.loading') : t('common.save')}
               </Text>
             </TouchableOpacity>
 
             {isEdit && (
               <TouchableOpacity onPress={handleDelete} disabled={pending} className="py-4 items-center">
-                <Text className="text-red-500 text-sm font-semibold">{t('common.delete')}</Text>
+                <Text className="text-danger-text text-sm font-semibold">{t('common.delete')}</Text>
               </TouchableOpacity>
             )}
             <View className="h-6" />

@@ -11,6 +11,7 @@ import {
 import type { DmPortfolioAsset } from '../../types/database'
 import type { LookThroughEntry } from '../../hooks/useEtfComposition'
 import ThemedSwitch from '../ui/ThemedSwitch'
+import { colors } from '../../lib/theme'
 
 type Props = {
   visible: boolean
@@ -69,7 +70,7 @@ const ASSET_TYPE_LABELS: Record<string, string> = {
 const ASSET_TYPES = ['ETF', 'STOCK', 'CRYPTO', 'BOND', 'OTHER']
 
 const STATUS_LABEL = { ok: 'OK', warning: 'AVISO', breached: 'EXCEDIDO' }
-const STATUS_BG    = { ok: '#14b8a615', warning: '#f9731615', breached: '#ef444415' }
+const STATUS_BG    = { ok: colors.accentSoft, warning: colors.warningSoft, breached: colors.dangerSoft }
 
 function ThresholdRow({
   alert,
@@ -83,11 +84,11 @@ function ThresholdRow({
   const isMin  = alert.max_pct === null && alert.min_pct !== null
 
   return (
-    <View style={{ marginBottom: 10, backgroundColor: '#1e293b', borderRadius: 14, padding: 14 }}>
+    <View style={{ marginBottom: 10, backgroundColor: colors.surfaceMuted, borderRadius: 14, padding: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
         <View style={{ flex: 1, marginRight: 8 }}>
-          <Text style={{ color: '#f8faf9', fontSize: 14, fontWeight: '600' }}>{alert.block_name}</Text>
-          <Text style={{ color: '#64748b', fontSize: 11, marginTop: 2 }}>
+          <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '600' }}>{alert.block_name}</Text>
+          <Text style={{ color: colors.muted, fontSize: 11, marginTop: 2 }}>
             {alert.ticker
               ? `${alert.use_look_through ? 'Look-through: ' : ''}${alert.ticker}`
               : alert.asset_type ? ASSET_TYPE_LABELS[alert.asset_type] ?? alert.asset_type : '—'}
@@ -100,13 +101,13 @@ function ThresholdRow({
             <Text style={{ color, fontSize: 10, fontWeight: '700' }}>{STATUS_LABEL[alert.status]}</Text>
           </View>
           <TouchableOpacity onPress={onDelete} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Ionicons name="trash-outline" size={16} color="#ef4444" />
+            <Ionicons name="trash-outline" size={16} color={colors.dangerText} />
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Progress bar */}
-      <View style={{ height: 5, backgroundColor: '#334155', borderRadius: 4, overflow: 'hidden' }}>
+      <View style={{ height: 5, backgroundColor: colors.track, borderRadius: 4, overflow: 'hidden' }}>
         <View
           style={{
             height: 5,
@@ -117,10 +118,10 @@ function ThresholdRow({
         />
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-        <Text style={{ color: '#94a3b8', fontSize: 10 }}>
+        <Text style={{ color: colors.subtle, fontSize: 10 }}>
           {isMin ? 'Atual' : 'Atual'}: {alert.currentPct.toFixed(1)}%
         </Text>
-        <Text style={{ color: '#64748b', fontSize: 10 }}>
+        <Text style={{ color: colors.muted, fontSize: 10 }}>
           {isMin ? `mín ${alert.min_pct}%` : `teto ${alert.max_pct}%`}
         </Text>
       </View>
@@ -210,16 +211,16 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: '#0f172a' }}>
+      <View style={{ flex: 1, backgroundColor: colors.canvas }}>
         {/* Header */}
         <View style={{
           flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
           paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16,
-          borderBottomWidth: 1, borderBottomColor: '#1e293b',
+          borderBottomWidth: 1, borderBottomColor: colors.line,
         }}>
-          <Text style={{ color: '#f8faf9', fontSize: 18, fontWeight: '700' }}>Tetos de Concentração</Text>
+          <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '700' }}>Tetos de Concentração</Text>
           <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={24} color="#94a3b8" />
+            <Ionicons name="close" size={24} color={colors.subtle} />
           </TouchableOpacity>
         </View>
 
@@ -227,14 +228,14 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
 
           {/* Existing thresholds */}
           {isLoading ? (
-            <ActivityIndicator color="#14b8a6" style={{ marginVertical: 20 }} />
+            <ActivityIndicator color={colors.accent} style={{ marginVertical: 20 }} />
           ) : alerts.length === 0 ? (
             <View style={{
               alignItems: 'center', padding: 24,
-              backgroundColor: '#1e293b', borderRadius: 14, marginBottom: 16,
+              backgroundColor: colors.surfaceMuted, borderRadius: 14, marginBottom: 16,
             }}>
-              <Ionicons name="shield-outline" size={32} color="#334155" style={{ marginBottom: 8 }} />
-              <Text style={{ color: '#94a3b8', fontSize: 13, textAlign: 'center' }}>
+              <Ionicons name="shield-outline" size={32} color={colors.inkSoft} style={{ marginBottom: 8 }} />
+              <Text style={{ color: colors.subtle, fontSize: 13, textAlign: 'center' }}>
                 Nenhum teto configurado.{'\n'}Adiciona regras ou usa as sugestões abaixo.
               </Text>
             </View>
@@ -245,7 +246,7 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
           )}
 
           {/* Suggestions */}
-          <Text style={{ color: '#64748b', fontSize: 11, fontWeight: '600', letterSpacing: 0.5, marginBottom: 10, marginTop: 4 }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 0.5, marginBottom: 10, marginTop: 4 }}>
             SUGESTÕES RÁPIDAS
           </Text>
           {SUGGESTIONS.map((s) => {
@@ -257,20 +258,20 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
                 disabled={already || saving}
                 style={{
                   flexDirection: 'row', alignItems: 'center',
-                  backgroundColor: already ? '#1e293b' : '#14b8a610',
+                  backgroundColor: already ? colors.surfaceMuted : colors.accentSoft,
                   borderRadius: 12, padding: 12, marginBottom: 8,
-                  borderWidth: 1, borderColor: already ? '#1e293b' : '#14b8a630',
+                  borderWidth: 1, borderColor: already ? colors.line : colors.accent,
                   opacity: already ? 0.5 : 1,
                 }}
               >
                 <Ionicons
                   name={already ? 'checkmark-circle' : 'add-circle-outline'}
-                  size={18} color={already ? '#14b8a6' : '#14b8a6'}
+                  size={18} color={already ? colors.accent : colors.accent}
                   style={{ marginRight: 10 }}
                 />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#f8faf9', fontSize: 13, fontWeight: '600' }}>{s.block_name}</Text>
-                  <Text style={{ color: '#64748b', fontSize: 11, marginTop: 1 }}>{s.description}</Text>
+                  <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '600' }}>{s.block_name}</Text>
+                  <Text style={{ color: colors.muted, fontSize: 11, marginTop: 1 }}>{s.description}</Text>
                 </View>
               </TouchableOpacity>
             )
@@ -282,42 +283,42 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
             style={{
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
               gap: 6, paddingVertical: 11, borderRadius: 12, marginTop: 8,
-              backgroundColor: showForm ? '#1e293b' : '#14b8a610',
-              borderWidth: 1, borderColor: '#14b8a630',
+              backgroundColor: showForm ? colors.surfaceMuted : colors.accentSoft,
+              borderWidth: 1, borderColor: colors.accent,
             }}
           >
-            <Ionicons name={showForm ? 'chevron-up' : 'add-outline'} size={16} color="#14b8a6" />
-            <Text style={{ color: '#14b8a6', fontSize: 13, fontWeight: '600' }}>
+            <Ionicons name={showForm ? 'chevron-up' : 'add-outline'} size={16} color={colors.accent} />
+            <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600' }}>
               {showForm ? 'Fechar formulário' : 'Novo teto personalizado'}
             </Text>
           </TouchableOpacity>
 
           {showForm && (
-            <View style={{ backgroundColor: '#1e293b', borderRadius: 14, padding: 14, marginTop: 10, gap: 12 }}>
+            <View style={{ backgroundColor: colors.surfaceMuted, borderRadius: 14, padding: 14, marginTop: 10, gap: 12 }}>
               <View>
-                <Text style={{ color: '#94a3b8', fontSize: 11, marginBottom: 5 }}>NOME DO BLOCO</Text>
+                <Text style={{ color: colors.subtle, fontSize: 11, marginBottom: 5 }}>NOME DO BLOCO</Text>
                 <TextInput
                   value={blockName} onChangeText={setBlockName}
                   maxLength={MAX_BLOCK_NAME_LEN}
                   placeholder="ex: Nvidia total"
-                  placeholderTextColor="#475569"
-                  style={{ backgroundColor: '#0f172a', color: '#f8faf9', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
+                  placeholderTextColor={colors.subtle}
+                  style={{ backgroundColor: colors.canvas, color: colors.ink, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
                 />
               </View>
 
               <View>
-                <Text style={{ color: '#94a3b8', fontSize: 11, marginBottom: 5 }}>TICKER (opcional)</Text>
+                <Text style={{ color: colors.subtle, fontSize: 11, marginBottom: 5 }}>TICKER (opcional)</Text>
                 <TextInput
                   value={ticker} onChangeText={(v) => setTicker(v.toUpperCase().slice(0, MAX_TICKER_LEN))}
                   maxLength={MAX_TICKER_LEN}
                   placeholder="ex: NVDA"
-                  placeholderTextColor="#475569"
+                  placeholderTextColor={colors.subtle}
                   autoCapitalize="characters"
-                  style={{ backgroundColor: '#0f172a', color: '#f8faf9', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
+                  style={{ backgroundColor: colors.canvas, color: colors.ink, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
                 />
                 {ticker.length > 0 && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
-                    <Text style={{ color: '#94a3b8', fontSize: 12 }}>Incluir via ETFs (look-through)</Text>
+                    <Text style={{ color: colors.subtle, fontSize: 12 }}>Incluir via ETFs (look-through)</Text>
                     <ThemedSwitch
                       value={useLookThrough} onValueChange={setUseLookThrough}
                     />
@@ -327,7 +328,7 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
 
               {!ticker && (
                 <View>
-                  <Text style={{ color: '#94a3b8', fontSize: 11, marginBottom: 5 }}>TIPO DE ATIVO</Text>
+                  <Text style={{ color: colors.subtle, fontSize: 11, marginBottom: 5 }}>TIPO DE ATIVO</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                     {ASSET_TYPES.map((t) => (
                       <TouchableOpacity
@@ -335,11 +336,11 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
                         onPress={() => setAssetType(assetType === t ? '' : t)}
                         style={{
                           paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
-                          backgroundColor: assetType === t ? '#14b8a620' : '#0f172a',
-                          borderWidth: 1, borderColor: assetType === t ? '#14b8a6' : '#334155',
+                          backgroundColor: assetType === t ? colors.accentSoft : colors.surface,
+                          borderWidth: 1, borderColor: assetType === t ? colors.accent : colors.neutralBar,
                         }}
                       >
-                        <Text style={{ color: assetType === t ? '#14b8a6' : '#64748b', fontSize: 12, fontWeight: '600' }}>
+                        <Text style={{ color: assetType === t ? colors.accent : colors.inkSoft, fontSize: 12, fontWeight: '600' }}>
                           {ASSET_TYPE_LABELS[t]}
                         </Text>
                       </TouchableOpacity>
@@ -350,23 +351,23 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#94a3b8', fontSize: 11, marginBottom: 5 }}>TETO MÁXIMO %</Text>
+                  <Text style={{ color: colors.subtle, fontSize: 11, marginBottom: 5 }}>TETO MÁXIMO %</Text>
                   <TextInput
                     value={maxPct} onChangeText={setMaxPct}
                     placeholder="ex: 20"
-                    placeholderTextColor="#475569"
+                    placeholderTextColor={colors.subtle}
                     keyboardType="decimal-pad"
-                    style={{ backgroundColor: '#0f172a', color: '#f8faf9', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
+                    style={{ backgroundColor: colors.canvas, color: colors.ink, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#94a3b8', fontSize: 11, marginBottom: 5 }}>MÍNIMO %</Text>
+                  <Text style={{ color: colors.subtle, fontSize: 11, marginBottom: 5 }}>MÍNIMO %</Text>
                   <TextInput
                     value={minPct} onChangeText={setMinPct}
                     placeholder="ex: 60"
-                    placeholderTextColor="#475569"
+                    placeholderTextColor={colors.subtle}
                     keyboardType="decimal-pad"
-                    style={{ backgroundColor: '#0f172a', color: '#f8faf9', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
+                    style={{ backgroundColor: colors.canvas, color: colors.ink, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 }}
                   />
                 </View>
               </View>
@@ -375,13 +376,13 @@ export default function ThresholdsModal({ visible, onClose, assets, lookThroughE
                 onPress={handleAdd}
                 disabled={saving}
                 style={{
-                  backgroundColor: '#14b8a6', borderRadius: 12,
+                  backgroundColor: colors.accent, borderRadius: 12,
                   paddingVertical: 12, alignItems: 'center',
                 }}
               >
                 {saving
-                  ? <ActivityIndicator color="#0f172a" size="small" />
-                  : <Text style={{ color: '#0f172a', fontWeight: '700', fontSize: 14 }}>Adicionar teto</Text>
+                  ? <ActivityIndicator color={colors.onBrand} size="small" />
+                  : <Text style={{ color: colors.onBrand, fontWeight: '700', fontSize: 14 }}>Adicionar teto</Text>
                 }
               </TouchableOpacity>
             </View>

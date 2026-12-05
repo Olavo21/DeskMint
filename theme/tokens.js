@@ -76,4 +76,9 @@ const sectorColors = {
   other:       '#64748B',
 }
 
-module.exports = { colors, groupShades, sectorColors }
+// Cores que a pessoa escolhe para um objetivo de poupança (Orçamento). O valor
+// fica gravado em dm_saving_buckets.color: mudar um valor aqui não muda os
+// objetivos já criados.
+const goalColors = ['#14b8a6', '#6366f1', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6', '#f97316', '#06b6d4']
+
+module.exports = { colors, groupShades, sectorColors, goalColors }

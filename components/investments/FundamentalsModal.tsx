@@ -20,6 +20,7 @@ import {
 } from '../../lib/fundamentalsMetrics'
 import { usePortfolioLimits, STATUS_COLOR } from '../../hooks/usePortfolioLimits'
 import { usePortfolio } from '../../hooks/usePortfolio'
+import { colors } from '../../lib/theme'
 
 interface Props {
   visible: boolean
@@ -42,7 +43,7 @@ function MetricInfoCard({ m, onClose }: { m: MetricConfig; onClose: () => void }
   return (
     <View style={{
       position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(15,23,42,0.6)', zIndex: 100,
+      backgroundColor: colors.scrim, zIndex: 100,
       justifyContent: 'flex-end',
     }}>
       <TouchableOpacity
@@ -51,21 +52,21 @@ function MetricInfoCard({ m, onClose }: { m: MetricConfig; onClose: () => void }
         onPress={onClose}
       />
       <View style={{
-        backgroundColor: '#f8faf9', borderTopLeftRadius: 24, borderTopRightRadius: 24,
+        backgroundColor: colors.canvas, borderTopLeftRadius: 24, borderTopRightRadius: 24,
         padding: 20, paddingBottom: 36,
-        borderWidth: 1, borderColor: '#c9d4cf',
+        borderWidth: 1, borderColor: colors.line,
       }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <Text style={{ color: '#0f172a', fontSize: 16, fontWeight: '800' }}>{m.fullName}</Text>
+          <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '800' }}>{m.fullName}</Text>
           <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={20} color="#64748b" />
+            <Ionicons name="close" size={20} color={colors.muted} />
           </TouchableOpacity>
         </View>
-        <Text style={{ color: '#475569', fontSize: 13, lineHeight: 20, marginBottom: 12 }}>{m.description}</Text>
+        <Text style={{ color: colors.inkSoft, fontSize: 13, lineHeight: 20, marginBottom: 12 }}>{m.description}</Text>
         <View style={{ gap: 8 }}>
           <Row icon="calculator-outline" label="Fórmula" value={m.formula} />
-          <Row icon="checkmark-circle-outline" label="Bom quando" value={m.good} color="#14b8a6" />
-          <Row icon="alert-circle-outline"     label="Mau quando"  value={m.bad}  color="#ef4444" />
+          <Row icon="checkmark-circle-outline" label="Bom quando" value={m.good} color={colors.accent} />
+          <Row icon="alert-circle-outline"     label="Mau quando"  value={m.bad}  color={colors.dangerText} />
           <Row icon="bulb-outline"             label="Exemplo"    value={m.example} />
         </View>
       </View>
@@ -76,10 +77,10 @@ function MetricInfoCard({ m, onClose }: { m: MetricConfig; onClose: () => void }
 function Row({ icon, label, value, color }: { icon: string; label: string; value: string; color?: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8 }}>
-      <Ionicons name={icon as 'bulb-outline'} size={14} color={color ?? '#64748b'} style={{ marginTop: 2 }} />
+      <Ionicons name={icon as 'bulb-outline'} size={14} color={color ?? colors.muted} style={{ marginTop: 2 }} />
       <View style={{ flex: 1 }}>
-        <Text style={{ color: '#94a3b8', fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
-        <Text style={{ color: color ?? '#475569', fontSize: 12, lineHeight: 18, marginTop: 1 }}>{value}</Text>
+        <Text style={{ color: colors.subtle, fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
+        <Text style={{ color: color ?? colors.inkSoft, fontSize: 12, lineHeight: 18, marginTop: 1 }}>{value}</Text>
       </View>
     </View>
   )
@@ -215,20 +216,20 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
       />
 
       <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#dfe8e3' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.surfaceMuted }}>
 
           {/* Header */}
           <View style={{
             flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
             paddingHorizontal: 16, paddingVertical: 14,
-            borderBottomWidth: 1, borderBottomColor: '#c9d4cf',
+            borderBottomWidth: 1, borderBottomColor: colors.line,
           }}>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-              <Ionicons name="close" size={22} color="#64748b" />
+              <Ionicons name="close" size={22} color={colors.muted} />
             </TouchableOpacity>
             <View style={{ alignItems: 'center' }}>
-              <Text style={{ color: '#0f172a', fontSize: 16, fontWeight: '700' }}>{ticker}</Text>
-              {fetchedName && <Text style={{ color: '#64748b', fontSize: 11, marginTop: 1 }}>{fetchedName}</Text>}
+              <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '700' }}>{ticker}</Text>
+              {fetchedName && <Text style={{ color: colors.muted, fontSize: 11, marginTop: 1 }}>{fetchedName}</Text>}
             </View>
             <TouchableOpacity
               onPress={handleFetch}
@@ -236,11 +237,11 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             >
               {isFetching
-                ? <ActivityIndicator size="small" color="#14b8a6" />
+                ? <ActivityIndicator size="small" color={colors.accent} />
                 : (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Ionicons name="cloud-download-outline" size={18} color="#14b8a6" />
-                    <Text style={{ color: '#14b8a6', fontSize: 11, fontWeight: '600' }}>Auto</Text>
+                    <Ionicons name="cloud-download-outline" size={18} color={colors.accent} />
+                    <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '600' }}>Auto</Text>
                   </View>
                 )
               }
@@ -248,15 +249,15 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
           </View>
 
           {fetchError && (
-            <View style={{ backgroundColor: '#fef3c7', paddingHorizontal: 16, paddingVertical: 8 }}>
-              <Text style={{ color: '#92400e', fontSize: 11 }}>{fetchError}</Text>
+            <View style={{ backgroundColor: colors.warningSoft, paddingHorizontal: 16, paddingVertical: 8 }}>
+              <Text style={{ color: colors.warning, fontSize: 11 }}>{fetchError}</Text>
             </View>
           )}
 
           {/* Tab bar */}
           <View style={{
             flexDirection: 'row', marginHorizontal: 16, marginTop: 12, marginBottom: 4,
-            backgroundColor: '#e8efec', borderRadius: 12, padding: 3,
+            backgroundColor: colors.surfaceMuted, borderRadius: 12, padding: 3,
           }}>
             {(['analysis', 'calculator'] as const).map((t) => (
               <TouchableOpacity
@@ -264,10 +265,10 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                 onPress={() => setTab(t)}
                 style={{
                   flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center',
-                  backgroundColor: tab === t ? '#f8faf9' : 'transparent',
+                  backgroundColor: tab === t ? colors.surface : 'transparent',
                 }}
               >
-                <Text style={{ color: tab === t ? '#0f172a' : '#64748b', fontSize: 13, fontWeight: '600' }}>
+                <Text style={{ color: tab === t ? colors.ink : colors.muted, fontSize: 13, fontWeight: '600' }}>
                   {t === 'analysis' ? 'Análise' : 'Calculadora'}
                 </Text>
               </TouchableOpacity>
@@ -284,10 +285,10 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
               >
                 {/* Metrics */}
                 <View style={{
-                  backgroundColor: '#f8faf9', borderWidth: 1, borderColor: '#c9d4cf',
+                  backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.line,
                   borderRadius: 20, padding: 16, marginBottom: 12,
                 }}>
-                  <Text style={{ color: '#64748b', fontSize: 11, marginBottom: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                  <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                     Métricas fundamentais
                   </Text>
 
@@ -303,12 +304,12 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                       <View key={m.key} style={{ marginBottom: i < METRICS.length - 1 ? 14 : 0 }}>
                         {/* Label + info */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 5 }}>
-                          <Text style={{ color: '#475569', fontSize: 11, fontWeight: '600' }}>{metricLabel(m, t)}</Text>
+                          <Text style={{ color: colors.inkSoft, fontSize: 11, fontWeight: '600' }}>{metricLabel(m, t)}</Text>
                           <TouchableOpacity
                             onPress={() => setActiveInfo(m.key)}
                             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                           >
-                            <Ionicons name="information-circle-outline" size={14} color="#94a3b8" />
+                            <Ionicons name="information-circle-outline" size={14} color={colors.subtle} />
                           </TouchableOpacity>
                         </View>
 
@@ -318,16 +319,16 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                             value={raw}
                             onChangeText={(v) => setMetricValues((prev) => ({ ...prev, [m.key]: v }))}
                             placeholder={m.placeholder}
-                            placeholderTextColor="#c0c9c4"
+                            placeholderTextColor={colors.subtle}
                             keyboardType="decimal-pad"
                             autoCorrect={false}
                             autoComplete="off"
                             importantForAutofill="no"
                             style={{
-                              flex: 1, backgroundColor: '#fff', borderWidth: 1,
-                              borderColor: hasValue ? lightColor + '60' : '#c9d4cf',
+                              flex: 1, backgroundColor: colors.surface, borderWidth: 1,
+                              borderColor: hasValue ? lightColor + '60' : colors.line,
                               borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9,
-                              color: '#0f172a', fontSize: 14,
+                              color: colors.ink, fontSize: 14,
                             }}
                           />
 
@@ -351,7 +352,7 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
 
                         {/* Formatted value hint */}
                         {hasValue && m.key === 'revenuePerEmployee' && (
-                          <Text style={{ color: '#94a3b8', fontSize: 10, marginTop: 3, marginLeft: 2 }}>
+                          <Text style={{ color: colors.subtle, fontSize: 10, marginTop: 3, marginLeft: 2 }}>
                             ≈ {fmtMetricValue(m.key, numVal)} por empregado
                           </Text>
                         )}
@@ -386,11 +387,11 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                           <Text style={{ fontWeight: '600' }}> · {verdictReasons(verdict, t, i18n.language)}</Text>
                         )}
                       </Text>
-                      <Text style={{ color: '#475569', fontSize: 12, marginTop: 2 }}>{verdictSub(verdict, t)}</Text>
+                      <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>{verdictSub(verdict, t)}</Text>
                       <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-                        <Text style={{ color: '#14b8a6', fontSize: 11, fontWeight: '600' }}>✓ {verdict.greens} positivos</Text>
+                        <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '600' }}>✓ {verdict.greens} positivos</Text>
                         {verdict.reds > 0 && (
-                          <Text style={{ color: '#ef4444', fontSize: 11, fontWeight: '600' }}>✗ {verdict.reds} críticos</Text>
+                          <Text style={{ color: colors.dangerText, fontSize: 11, fontWeight: '600' }}>✗ {verdict.reds} críticos</Text>
                         )}
                       </View>
                     </View>
@@ -408,11 +409,11 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
               >
                 {/* Inputs */}
                 <View style={{
-                  backgroundColor: '#f8faf9', borderWidth: 1, borderColor: '#c9d4cf',
+                  backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.line,
                   borderRadius: 16, padding: 16, marginBottom: 12, gap: 12,
                 }}>
                   <View>
-                    <Text style={{ color: '#475569', fontSize: 11, fontWeight: '600', marginBottom: 5 }}>
+                    <Text style={{ color: colors.inkSoft, fontSize: 11, fontWeight: '600', marginBottom: 5 }}>
                       Preço actual ({ticker})
                     </Text>
                     <TextInput
@@ -420,19 +421,19 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                       onChangeText={setPrice}
                       keyboardType="decimal-pad"
                       placeholder="ex: 131.00"
-                      placeholderTextColor="#94a3b8"
+                      placeholderTextColor={colors.subtle}
                       autoCorrect={false}
                       autoComplete="off"
                       importantForAutofill="no"
                       style={{
-                        backgroundColor: '#fff', borderWidth: 1, borderColor: '#c9d4cf',
+                        backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
                         borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                        color: '#0f172a', fontSize: 14,
+                        color: colors.ink, fontSize: 14,
                       }}
                     />
                   </View>
                   <View>
-                    <Text style={{ color: '#475569', fontSize: 11, fontWeight: '600', marginBottom: 5 }}>
+                    <Text style={{ color: colors.inkSoft, fontSize: 11, fontWeight: '600', marginBottom: 5 }}>
                       Quanto quero investir (€)
                     </Text>
                     <TextInput
@@ -440,14 +441,14 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                       onChangeText={setAmount}
                       keyboardType="decimal-pad"
                       placeholder="ex: 500"
-                      placeholderTextColor="#94a3b8"
+                      placeholderTextColor={colors.subtle}
                       autoCorrect={false}
                       autoComplete="off"
                       importantForAutofill="no"
                       style={{
-                        backgroundColor: '#fff', borderWidth: 1, borderColor: '#c9d4cf',
+                        backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
                         borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                        color: '#0f172a', fontSize: 14,
+                        color: colors.ink, fontSize: 14,
                       }}
                     />
                   </View>
@@ -461,13 +462,13 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                       onPress={() => setScenario(i as 0 | 1 | 2)}
                       style={{
                         flex: 1, borderRadius: 12, padding: 10, alignItems: 'center',
-                        backgroundColor: scenario === i ? '#14b8a6' : '#f8faf9',
-                        borderWidth: 1, borderColor: scenario === i ? '#14b8a6' : '#c9d4cf',
+                        backgroundColor: scenario === i ? colors.accent : colors.surfaceMuted,
+                        borderWidth: 1, borderColor: scenario === i ? colors.accent : colors.line,
                       }}
                     >
-                      <Ionicons name={s.icon} size={18} color={scenario === i ? '#fff' : '#64748b'} />
+                      <Ionicons name={s.icon} size={18} color={scenario === i ? colors.onBrand : colors.muted} />
                       <Text style={{
-                        color: scenario === i ? '#fff' : '#475569',
+                        color: scenario === i ? colors.onBrand : colors.inkSoft,
                         fontSize: 11, fontWeight: '600', marginTop: 4, textAlign: 'center',
                       }}>
                         {s.label}
@@ -479,20 +480,20 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                 {/* Scenario detail */}
                 {validCalc && (
                   <View style={{
-                    backgroundColor: '#f8faf9', borderWidth: 1, borderColor: '#c9d4cf',
+                    backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.line,
                     borderRadius: 16, padding: 16, marginBottom: 16,
                   }}>
                     {scenario === 0 && (
                       <>
-                        <Text style={{ color: '#0f172a', fontSize: 14, fontWeight: '700', marginBottom: 10 }}>
+                        <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700', marginBottom: 10 }}>
                           Compra Imediata
                         </Text>
                         <CalcRow label="Ações inteiras"    value={`${sharesImmediate} ${ticker}`} highlight />
                         <CalcRow label="Custo total"       value={fmtEur(costImmediate)} />
                         <CalcRow label="Sobra"             value={fmtEur(remainder)} />
                         <CalcRow label="Preço por ação"    value={fmtEur(priceNum)} />
-                        <View style={{ marginTop: 8, backgroundColor: '#edf1ee', borderRadius: 8, padding: 8 }}>
-                          <Text style={{ color: '#64748b', fontSize: 11 }}>
+                        <View style={{ marginTop: 8, backgroundColor: colors.surfaceMuted, borderRadius: 8, padding: 8 }}>
+                          <Text style={{ color: colors.muted, fontSize: 11 }}>
                             Compras imediatamente ao preço de mercado. Simples e direto.
                           </Text>
                         </View>
@@ -500,14 +501,14 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                     )}
                     {scenario === 1 && (
                       <>
-                        <Text style={{ color: '#0f172a', fontSize: 14, fontWeight: '700', marginBottom: 10 }}>
+                        <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700', marginBottom: 10 }}>
                           Compra Fracionada
                         </Text>
                         <CalcRow label="Ações (decimal)"   value={`${sharesFractional.toFixed(4)} ${ticker}`} highlight />
                         <CalcRow label="Custo total"       value={fmtEur(amountNum)} />
                         <CalcRow label="Valor por ação"    value={fmtEur(priceNum)} />
-                        <View style={{ marginTop: 8, backgroundColor: '#6366f110', borderRadius: 8, padding: 8 }}>
-                          <Text style={{ color: '#6366f1', fontSize: 11 }}>
+                        <View style={{ marginTop: 8, backgroundColor: colors.wantsSoft, borderRadius: 8, padding: 8 }}>
+                          <Text style={{ color: colors.wants, fontSize: 11 }}>
                             Disponível em XTB, Trading212 e Interactive Brokers. Permite investir o valor exato sem sobras.
                           </Text>
                         </View>
@@ -515,14 +516,14 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                     )}
                     {scenario === 2 && (
                       <>
-                        <Text style={{ color: '#0f172a', fontSize: 14, fontWeight: '700', marginBottom: 10 }}>
+                        <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700', marginBottom: 10 }}>
                           DCA — 3 Meses
                         </Text>
                         <CalcRow label="Por mês"          value={fmtEur(dcaMonthly)} highlight />
                         <CalcRow label="Ações/mês"        value={`${dcaShares} ${ticker}`} />
                         <CalcRow label="Total ao fim de 3M" value={fmtEur(amountNum)} />
-                        <View style={{ marginTop: 8, backgroundColor: '#10b98110', borderRadius: 8, padding: 8 }}>
-                          <Text style={{ color: '#10b981', fontSize: 11 }}>
+                        <View style={{ marginTop: 8, backgroundColor: colors.accentSoft, borderRadius: 8, padding: 8 }}>
+                          <Text style={{ color: colors.accent, fontSize: 11 }}>
                             Reduz o risco de comprar no pico. Compras em 3 momentos diferentes levam ao preço médio do período.
                           </Text>
                         </View>
@@ -533,8 +534,8 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
 
                 {!validCalc && (
                   <View style={{ alignItems: 'center', paddingVertical: 24 }}>
-                    <Ionicons name="calculator-outline" size={36} color="#94a3b8" />
-                    <Text style={{ color: '#64748b', fontSize: 13, marginTop: 8 }}>
+                    <Ionicons name="calculator-outline" size={36} color={colors.subtle} />
+                    <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>
                       Introduz o preço e o valor a investir
                     </Text>
                   </View>
@@ -546,7 +547,7 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                   const additionalPct = (amountNum / (portfolioData?.totalValue ?? 1)) * 100
                   const check = limitsQuery.checkLimit(ticker, additionalPct)
                   if (!check) return null
-                  const color = check.wouldExceed ? '#ef4444' : '#f97316'
+                  const color = check.wouldExceed ? colors.dangerText : colors.expense
                   return (
                     <View style={{
                       flexDirection: 'row', alignItems: 'flex-start', gap: 8,
@@ -558,7 +559,7 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                         <Text style={{ color, fontSize: 13, fontWeight: '700' }}>
                           {check.wouldExceed ? 'Teto excedido' : 'Próximo do teto'}
                         </Text>
-                        <Text style={{ color: '#475569', fontSize: 11, marginTop: 2 }}>
+                        <Text style={{ color: colors.inkSoft, fontSize: 11, marginTop: 2 }}>
                           {ticker} — Atual: {check.currentPct.toFixed(1)}% · Após compra: {check.afterPct.toFixed(1)}% · Limite: {check.maxPct}%
                           {check.wouldExceed ? ` · Excede em ${check.exceedBy.toFixed(1)}%` : ''}
                         </Text>
@@ -572,13 +573,13 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                   onPress={() => setShowLots(true)}
                   style={{
                     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-                    gap: 8, backgroundColor: '#14b8a6', borderRadius: 14, paddingVertical: 14,
+                    gap: 8, backgroundColor: colors.accent, borderRadius: 14, paddingVertical: 14,
                   }}
                 >
-                  <Ionicons name="layers-outline" size={18} color="#fff" />
-                  <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>Registar compra</Text>
+                  <Ionicons name="layers-outline" size={18} color={colors.onBrand} />
+                  <Text style={{ color: colors.onBrand, fontSize: 15, fontWeight: '700' }}>Registar compra</Text>
                 </TouchableOpacity>
-                <Text style={{ color: '#94a3b8', fontSize: 11, textAlign: 'center', marginTop: 6 }}>
+                <Text style={{ color: colors.subtle, fontSize: 11, textAlign: 'center', marginTop: 6 }}>
                   Regista o lote para controlo fiscal (dias e anos de detenção)
                 </Text>
               </ScrollView>
@@ -599,8 +600,8 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
 function CalcRow({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
-      <Text style={{ color: '#64748b', fontSize: 13 }}>{label}</Text>
-      <Text style={{ color: highlight ? '#14b8a6' : '#0f172a', fontSize: 13, fontWeight: highlight ? '800' : '600' }}>
+      <Text style={{ color: colors.muted, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: highlight ? colors.accent : colors.ink, fontSize: 13, fontWeight: highlight ? '800' : '600' }}>
         {value}
       </Text>
     </View>

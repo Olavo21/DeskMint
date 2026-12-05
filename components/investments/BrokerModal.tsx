@@ -17,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import BrokerLogo from './BrokerLogo'
 import * as XLSX from 'xlsx'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 function isExcelFile(name: string, mime?: string | null) {
   return name.toLowerCase().endsWith('.xlsx') ||
@@ -280,26 +281,26 @@ export default function BrokerModal({ visible, onClose }: Props) {
   function renderSelectBroker() {
     return (
       <>
-        <Text className="text-dark-50 text-lg font-bold mb-1">Conectar Corretora</Text>
-        <Text className="text-dark-400 text-sm mb-5">
+        <Text className="text-ink text-lg font-bold mb-1">Conectar Corretora</Text>
+        <Text className="text-muted text-sm mb-5">
           Importa o teu portfolio directamente ou via API.
         </Text>
 
         {/* Already connected */}
         {(connections?.length ?? 0) > 0 && (
-          <View className="mb-4 bg-mint-50 border border-mint-200 rounded-xl p-3">
-            <Text className="text-dark-400 text-xs mb-2 font-semibold uppercase tracking-widest">Já ligadas</Text>
+          <View className="mb-4 bg-accent-soft border border-accent/30 rounded-xl p-3">
+            <Text className="text-muted text-xs mb-2 font-semibold uppercase tracking-widest">Já ligadas</Text>
             {connections!.map((c) => (
               <View key={c.id} className="flex-row items-center gap-2.5 py-1.5">
                 <BrokerLogo id={c.broker as any} size={28} />
                 <View className="flex-1">
                   <View className="flex-row items-center gap-1.5">
-                    <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: c.status === 'active' ? '#059669' : '#dc2626' }} />
-                    <Text className="text-dark-200 text-sm font-medium">
+                    <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: c.status === 'active' ? colors.accent : colors.danger }} />
+                    <Text className="text-ink-soft text-sm font-medium">
                       {BROKERS.find((b) => b.id === c.broker)?.label ?? c.broker}
                     </Text>
                   </View>
-                  <Text className="text-dark-500 text-xs">
+                  <Text className="text-subtle text-xs">
                     {c.last_sync_at ? `sync ${new Date(c.last_sync_at).toLocaleDateString('pt-PT')}` : ''}
                     {c.last_import_at ? `import ${new Date(c.last_import_at).toLocaleDateString('pt-PT')}` : ''}
                   </Text>
@@ -311,10 +312,10 @@ export default function BrokerModal({ visible, onClose }: Props) {
                       try { await syncTrading212.mutateAsync() } catch { /* handled in hook */ }
                       setLoading(false)
                     }}
-                    className="flex-row items-center gap-1 bg-teal-500/15 border border-teal-500/30 rounded-lg px-2.5 py-1"
+                    className="flex-row items-center gap-1 bg-accent-soft border border-accent/30 rounded-lg px-2.5 py-1"
                   >
-                    {loading ? <ActivityIndicator size="small" color="#0d9488" /> : <Ionicons name="refresh-outline" size={12} color="#0d9488" />}
-                    <Text className="text-teal-600 text-xs font-semibold">Sync</Text>
+                    {loading ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name="refresh-outline" size={12} color={colors.accent} />}
+                    <Text className="text-accent text-xs font-semibold">Sync</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -322,7 +323,7 @@ export default function BrokerModal({ visible, onClose }: Props) {
           </View>
         )}
 
-        <Text className="text-dark-400 text-xs mb-3 font-semibold uppercase tracking-widest">Adicionar corretora</Text>
+        <Text className="text-muted text-xs mb-3 font-semibold uppercase tracking-widest">Adicionar corretora</Text>
         <ScrollView showsVerticalScrollIndicator={false}>
           <View className="gap-2">
             {BROKERS.map((b) => (
@@ -332,21 +333,21 @@ export default function BrokerModal({ visible, onClose }: Props) {
                   setBroker(b.id)
                   setStep(b.hasApi ? 'setup_api' : 'select_csv')
                 }}
-                className="flex-row items-center gap-3 bg-dark-800 border border-dark-600 rounded-2xl px-4 py-3.5"
+                className="flex-row items-center gap-3 bg-surface border border-line rounded-2xl px-4 py-3.5"
               >
                 <BrokerLogo id={b.id} size={40} />
                 <View className="flex-1">
-                  <Text className="text-dark-50 font-semibold text-sm">{b.label}</Text>
-                  <Text className="text-dark-400 text-xs mt-0.5">
+                  <Text className="text-ink font-semibold text-sm">{b.label}</Text>
+                  <Text className="text-muted text-xs mt-0.5">
                     {b.hasApi ? 'API key · Sincronização automática' : 'Importação via CSV'}
                   </Text>
                 </View>
                 {b.hasApi && (
-                  <View className="bg-teal-500/15 border border-teal-500/30 rounded-lg px-2 py-1">
-                    <Text className="text-teal-600 text-xs font-semibold">Tempo-real</Text>
+                  <View className="bg-accent-soft border border-accent/30 rounded-lg px-2 py-1">
+                    <Text className="text-accent text-xs font-semibold">Tempo-real</Text>
                   </View>
                 )}
-                <Ionicons name="chevron-forward" size={16} color="#94a3b8" />
+                <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
               </TouchableOpacity>
             ))}
           </View>
@@ -359,18 +360,18 @@ export default function BrokerModal({ visible, onClose }: Props) {
     return (
       <>
         <TouchableOpacity onPress={() => setStep('select_broker')} className="flex-row items-center gap-2 mb-4">
-          <Ionicons name="arrow-back" size={16} color="#64748b" />
-          <Text className="text-dark-400 text-sm">Corretoras</Text>
+          <Ionicons name="arrow-back" size={16} color={colors.muted} />
+          <Text className="text-muted text-sm">Corretoras</Text>
         </TouchableOpacity>
 
-        <Text className="text-dark-50 text-lg font-bold mb-1">Trading 212 — API Key</Text>
-        <Text className="text-dark-400 text-sm mb-5 leading-5">
+        <Text className="text-ink text-lg font-bold mb-1">Trading 212 — API Key</Text>
+        <Text className="text-muted text-sm mb-5 leading-5">
           Gera uma chave API no Trading 212 e cola aqui. O DeskMint irá sincronizar as tuas posições automaticamente.
         </Text>
 
-        <View className="bg-mint-50 border border-mint-200 rounded-xl p-4 mb-5">
-          <Text className="text-dark-300 text-xs font-semibold mb-2">Como obter a API key:</Text>
-          <Text className="text-dark-400 text-xs leading-5">
+        <View className="bg-accent-soft border border-accent/30 rounded-xl p-4 mb-5">
+          <Text className="text-ink-soft text-xs font-semibold mb-2">Como obter a API key:</Text>
+          <Text className="text-muted text-xs leading-5">
             1. Abre o Trading 212{'\n'}
             2. Menu → Definições → API{'\n'}
             3. Cria uma nova chave (só leitura é suficiente){'\n'}
@@ -378,31 +379,31 @@ export default function BrokerModal({ visible, onClose }: Props) {
           </Text>
         </View>
 
-        <Text className="text-dark-400 text-xs mb-1.5">API Key</Text>
+        <Text className="text-muted text-xs mb-1.5">API Key</Text>
         <TextInput
           value={apiKey}
           onChangeText={setApiKey}
           placeholder="Cole aqui a tua API key..."
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={colors.subtle}
           autoCapitalize="none"
           autoCorrect={false}
-          className="bg-dark-700 border border-dark-600 rounded-xl px-4 py-3 text-dark-50 text-sm mb-4"
+          className="bg-surface-muted border border-line rounded-xl px-4 py-3 text-ink text-sm mb-4"
         />
 
         {error && (
-          <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4">
-            <Text className="text-red-600 text-xs leading-5">{error}</Text>
+          <View className="bg-danger-soft border border-danger/30 rounded-xl p-3 mb-4">
+            <Text className="text-danger-text text-xs leading-5">{error}</Text>
           </View>
         )}
 
         <TouchableOpacity
           onPress={saveApiKeyAndSync}
           disabled={!apiKey.trim() || loading}
-          className="bg-teal-500 rounded-xl py-3.5 items-center"
+          className="bg-accent rounded-xl py-3.5 items-center"
         >
           {loading
-            ? <ActivityIndicator color="#fff" />
-            : <Text className="text-dark-50 font-semibold">Ligar e sincronizar</Text>}
+            ? <ActivityIndicator color={colors.onBrand} />
+            : <Text className="text-on-brand font-semibold">Ligar e sincronizar</Text>}
         </TouchableOpacity>
       </>
     )
@@ -412,38 +413,38 @@ export default function BrokerModal({ visible, onClose }: Props) {
     return (
       <>
         <TouchableOpacity onPress={() => setStep('select_broker')} className="flex-row items-center gap-2 mb-4">
-          <Ionicons name="arrow-back" size={16} color="#64748b" />
-          <Text className="text-dark-400 text-sm">Corretoras</Text>
+          <Ionicons name="arrow-back" size={16} color={colors.muted} />
+          <Text className="text-muted text-sm">Corretoras</Text>
         </TouchableOpacity>
 
-        <Text className="text-dark-50 text-lg font-bold mb-1">
+        <Text className="text-ink text-lg font-bold mb-1">
           {brokerInfo?.label} — {broker === 'xtb' ? 'Excel / HTML' : 'CSV'}
         </Text>
-        <Text className="text-dark-400 text-sm mb-5 leading-5">
+        <Text className="text-muted text-sm mb-5 leading-5">
           {broker === 'xtb'
             ? 'Exporta o teu portfolio em Excel ou HTML e importa aqui.'
             : 'Exporta o teu portfolio em CSV e importa aqui.'}
         </Text>
 
-        <View className="bg-mint-50 border border-mint-200 rounded-xl p-4 mb-5">
-          <Text className="text-dark-300 text-xs font-semibold mb-2">Como exportar:</Text>
-          <Text className="text-dark-400 text-xs leading-5">{brokerInfo?.csvHelp}</Text>
+        <View className="bg-accent-soft border border-accent/30 rounded-xl p-4 mb-5">
+          <Text className="text-ink-soft text-xs font-semibold mb-2">Como exportar:</Text>
+          <Text className="text-muted text-xs leading-5">{brokerInfo?.csvHelp}</Text>
         </View>
 
         {error && (
-          <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4">
-            <Text className="text-red-600 text-xs leading-5">{error}</Text>
+          <View className="bg-danger-soft border border-danger/30 rounded-xl p-3 mb-4">
+            <Text className="text-danger-text text-xs leading-5">{error}</Text>
           </View>
         )}
 
         <TouchableOpacity
           onPress={pickCSV}
-          className="flex-row items-center justify-center gap-3 border-2 border-dashed border-dark-600 rounded-2xl py-8 bg-dark-700"
+          className="flex-row items-center justify-center gap-3 border-2 border-dashed border-line rounded-2xl py-8 bg-surface-muted"
         >
-          <Ionicons name="document-attach-outline" size={28} color="#64748b" />
+          <Ionicons name="document-attach-outline" size={28} color={colors.muted} />
           <View>
-            <Text className="text-dark-200 font-semibold">Seleccionar ficheiro</Text>
-            <Text className="text-dark-500 text-xs mt-0.5">
+            <Text className="text-ink-soft font-semibold">Seleccionar ficheiro</Text>
+            <Text className="text-subtle text-xs mt-0.5">
               {broker === 'xtb' ? 'Excel (.xlsx) ou HTML' : 'CSV ou HTML'}{' (exportação do broker)'}
             </Text>
           </View>
@@ -457,50 +458,50 @@ export default function BrokerModal({ visible, onClose }: Props) {
     return (
       <>
         <TouchableOpacity onPress={() => setStep('select_csv')} className="flex-row items-center gap-2 mb-4">
-          <Ionicons name="arrow-back" size={16} color="#64748b" />
-          <Text className="text-dark-400 text-sm">Seleccionar ficheiro</Text>
+          <Ionicons name="arrow-back" size={16} color={colors.muted} />
+          <Text className="text-muted text-sm">Seleccionar ficheiro</Text>
         </TouchableOpacity>
 
         <View className="flex-row justify-between items-center mb-4">
-          <Text className="text-dark-50 text-lg font-bold">{parsed.length} posições encontradas</Text>
-          <Text className="text-dark-400 text-sm">{fmt(total)}</Text>
+          <Text className="text-ink text-lg font-bold">{parsed.length} posições encontradas</Text>
+          <Text className="text-muted text-sm">{fmt(total)}</Text>
         </View>
 
         <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false} className="mb-4">
           {parsed.map((p, i) => (
-            <View key={i} className="flex-row items-center justify-between py-2.5 border-b border-dark-600">
+            <View key={i} className="flex-row items-center justify-between py-2.5 border-b border-line">
               <View className="flex-1 min-w-0 mr-3">
-                <Text className="text-dark-100 text-sm font-semibold" numberOfLines={1}>{p.ticker}</Text>
-                <Text className="text-dark-400 text-xs" numberOfLines={1}>{p.name}</Text>
+                <Text className="text-ink text-sm font-semibold" numberOfLines={1}>{p.ticker}</Text>
+                <Text className="text-muted text-xs" numberOfLines={1}>{p.name}</Text>
               </View>
               <View className="items-end">
-                <Text className="text-dark-200 text-sm font-medium">{fmt(p.current_value)}</Text>
-                <Text className="text-dark-500 text-xs">{p.units.toFixed(4)} un.</Text>
+                <Text className="text-ink-soft text-sm font-medium">{fmt(p.current_value)}</Text>
+                <Text className="text-subtle text-xs">{p.units.toFixed(4)} un.</Text>
               </View>
             </View>
           ))}
         </ScrollView>
 
-        <View className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
-          <Text className="text-amber-700 text-xs leading-5">
+        <View className="bg-warning-soft border border-warning/40 rounded-xl p-3 mb-4">
+          <Text className="text-warning text-xs leading-5">
             Se já tens estes ativos no portfolio, os valores serão actualizados. Não serão criadas duplicações.
           </Text>
         </View>
 
         {error && (
-          <View className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4">
-            <Text className="text-red-600 text-xs leading-5">{error}</Text>
+          <View className="bg-danger-soft border border-danger/30 rounded-xl p-3 mb-4">
+            <Text className="text-danger-text text-xs leading-5">{error}</Text>
           </View>
         )}
 
         <TouchableOpacity
           onPress={importPositions}
           disabled={loading}
-          className="bg-teal-500 rounded-xl py-3.5 items-center"
+          className="bg-accent rounded-xl py-3.5 items-center"
         >
           {loading
-            ? <ActivityIndicator color="#fff" />
-            : <Text className="text-dark-50 font-semibold">Importar {parsed.length} posições</Text>}
+            ? <ActivityIndicator color={colors.onBrand} />
+            : <Text className="text-on-brand font-semibold">Importar {parsed.length} posições</Text>}
         </TouchableOpacity>
       </>
     )
@@ -509,12 +510,12 @@ export default function BrokerModal({ visible, onClose }: Props) {
   function renderSyncing() {
     return (
       <View className="flex-1 items-center justify-center gap-4">
-        <ActivityIndicator size="large" color="#0d9488" />
-        <Text className="text-dark-50 font-semibold text-base">A sincronizar com Trading 212…</Text>
-        <Text className="text-dark-400 text-sm text-center">A importar as tuas posições em tempo-real.</Text>
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text className="text-ink font-semibold text-base">A sincronizar com Trading 212…</Text>
+        <Text className="text-muted text-sm text-center">A importar as tuas posições em tempo-real.</Text>
         {error && (
-          <View className="bg-red-50 border border-red-200 rounded-xl p-3 mt-2">
-            <Text className="text-red-600 text-xs leading-5">{error}</Text>
+          <View className="bg-danger-soft border border-danger/30 rounded-xl p-3 mt-2">
+            <Text className="text-danger-text text-xs leading-5">{error}</Text>
           </View>
         )}
       </View>
@@ -523,11 +524,11 @@ export default function BrokerModal({ visible, onClose }: Props) {
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <SafeAreaView className="flex-1 bg-dark-900">
-        <View className="flex-row justify-between items-center px-4 py-3 border-b border-dark-600">
-          <Text className="text-dark-50 font-bold text-base">Corretoras</Text>
-          <TouchableOpacity onPress={close} className="w-8 h-8 rounded-full bg-dark-700 items-center justify-center">
-            <Ionicons name="close" size={18} color="#475569" />
+      <SafeAreaView className="flex-1 bg-canvas">
+        <View className="flex-row justify-between items-center px-4 py-3 border-b border-line">
+          <Text className="text-ink font-bold text-base">Corretoras</Text>
+          <TouchableOpacity onPress={close} className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center">
+            <Ionicons name="close" size={18} color={colors.inkSoft} />
           </TouchableOpacity>
         </View>
 

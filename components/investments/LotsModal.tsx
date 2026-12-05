@@ -81,35 +81,35 @@ function IrsNote({ status }: { status: LotTaxStatus }) {
 function LotRow({ lot, status, onDelete }: { lot: LotWithIrs; status: LotTaxStatus; onDelete: (id: string) => void }) {
   return (
     <View style={{
-      backgroundColor: '#f8faf9', borderWidth: 1, borderColor: '#c9d4cf',
+      backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.line,
       borderRadius: 14, padding: 14, marginBottom: 10,
     }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <Text style={{ color: '#0f172a', fontSize: 13, fontWeight: '700' }}>
+            <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700' }}>
               {lot.quantity} unid. @ {lot.unit_price.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €
             </Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Text style={{ color: '#64748b', fontSize: 11 }}>{fmtDate(lot.purchase_date)}</Text>
+            <Text style={{ color: colors.muted, fontSize: 11 }}>{fmtDate(lot.purchase_date)}</Text>
             {lot.broker ? (
-              <Text style={{ color: '#94a3b8', fontSize: 11 }}>· {lot.broker}</Text>
+              <Text style={{ color: colors.subtle, fontSize: 11 }}>· {lot.broker}</Text>
             ) : null}
             <IrsBadge status={status} />
           </View>
           <IrsNote status={status} />
         </View>
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
-          <Text style={{ color: '#0f172a', fontSize: 14, fontWeight: '700' }}>
+          <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700' }}>
             {lot.totalCost.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €
           </Text>
-          <Text style={{ color: '#94a3b8', fontSize: 10 }}>{lot.daysHeld} dias</Text>
+          <Text style={{ color: colors.subtle, fontSize: 10 }}>{lot.daysHeld} dias</Text>
           <TouchableOpacity
             onPress={() => onDelete(lot.id)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="trash-outline" size={15} color="#ef4444" />
+            <Ionicons name="trash-outline" size={15} color={colors.dangerText} />
           </TouchableOpacity>
         </View>
       </View>
@@ -204,25 +204,25 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#dfe8e3' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.surfaceMuted }}>
 
         {/* Header */}
         <View style={{
           flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
           paddingHorizontal: 16, paddingVertical: 14,
-          borderBottomWidth: 1, borderBottomColor: '#c9d4cf',
+          borderBottomWidth: 1, borderBottomColor: colors.line,
         }}>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Ionicons name="close" size={22} color="#64748b" />
+            <Ionicons name="close" size={22} color={colors.muted} />
           </TouchableOpacity>
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ color: '#0f172a', fontSize: 16, fontWeight: '700' }}>Lotes — {ticker}</Text>
+            <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '700' }}>Lotes — {ticker}</Text>
           </View>
           <TouchableOpacity
             onPress={() => { resetForm(); setShowForm((v) => !v) }}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name={showForm ? 'close-circle-outline' : 'add-circle-outline'} size={22} color="#14b8a6" />
+            <Ionicons name={showForm ? 'close-circle-outline' : 'add-circle-outline'} size={22} color={colors.accent} />
           </TouchableOpacity>
         </View>
 
@@ -237,13 +237,13 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
             {/* Resumo */}
             {lots.length > 0 && (
               <View style={{
-                backgroundColor: '#f8faf9', borderWidth: 1, borderColor: '#c9d4cf',
+                backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.line,
                 borderRadius: 16, padding: 14, marginBottom: 16,
                 flexDirection: 'row', justifyContent: 'space-between',
               }}>
                 <View>
-                  <Text style={{ color: '#64748b', fontSize: 11 }}>Custo total</Text>
-                  <Text style={{ color: '#0f172a', fontSize: 18, fontWeight: '800' }}>
+                  <Text style={{ color: colors.muted, fontSize: 11 }}>Custo total</Text>
+                  <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '800' }}>
                     {totalInvested.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €
                   </Text>
                 </View>
@@ -263,74 +263,74 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
             {/* Formulário novo lote */}
             {showForm && (
               <View style={{
-                backgroundColor: '#f8faf9', borderWidth: 1, borderColor: '#14b8a640',
+                backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.accent,
                 borderRadius: 16, padding: 16, marginBottom: 16,
               }}>
-                <Text style={{ color: '#0f172a', fontSize: 14, fontWeight: '700', marginBottom: 12 }}>
+                <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700', marginBottom: 12 }}>
                   Novo lote
                 </Text>
 
                 {/* Quantidade */}
                 <View style={{ marginBottom: 12 }}>
-                  <Text style={{ color: '#475569', fontSize: 11, marginBottom: 4 }}>Quantidade *</Text>
+                  <Text style={{ color: colors.inkSoft, fontSize: 11, marginBottom: 4 }}>Quantidade *</Text>
                   <TextInput
                     value={quantity}
                     onChangeText={setQuantity}
                     keyboardType="decimal-pad"
                     placeholder="ex: 10"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={colors.subtle}
                     style={{
-                      backgroundColor: '#fff', borderWidth: 1,
-                      borderColor: errors.quantity ? '#ef4444' : '#c9d4cf',
+                      backgroundColor: colors.surface, borderWidth: 1,
+                      borderColor: errors.quantity ? colors.danger : colors.line,
                       borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                      color: '#0f172a', fontSize: 14,
+                      color: colors.ink, fontSize: 14,
                     }}
                     autoCorrect={false}
                     autoComplete="off"
                     importantForAutofill="no"
                   />
                   {errors.quantity && (
-                    <Text style={{ color: '#ef4444', fontSize: 11, marginTop: 3 }}>{errors.quantity}</Text>
+                    <Text style={{ color: colors.dangerText, fontSize: 11, marginTop: 3 }}>{errors.quantity}</Text>
                   )}
                 </View>
 
                 {/* Preço unitário */}
                 <View style={{ marginBottom: 12 }}>
-                  <Text style={{ color: '#475569', fontSize: 11, marginBottom: 4 }}>Preço unitário (€) *</Text>
+                  <Text style={{ color: colors.inkSoft, fontSize: 11, marginBottom: 4 }}>Preço unitário (€) *</Text>
                   <TextInput
                     value={unitPrice}
                     onChangeText={setUnitPrice}
                     keyboardType="decimal-pad"
                     placeholder="ex: 95,40"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={colors.subtle}
                     style={{
-                      backgroundColor: '#fff', borderWidth: 1,
-                      borderColor: errors.unitPrice ? '#ef4444' : '#c9d4cf',
+                      backgroundColor: colors.surface, borderWidth: 1,
+                      borderColor: errors.unitPrice ? colors.danger : colors.line,
                       borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                      color: '#0f172a', fontSize: 14,
+                      color: colors.ink, fontSize: 14,
                     }}
                     autoCorrect={false}
                     autoComplete="off"
                     importantForAutofill="no"
                   />
                   {errors.unitPrice && (
-                    <Text style={{ color: '#ef4444', fontSize: 11, marginTop: 3 }}>{errors.unitPrice}</Text>
+                    <Text style={{ color: colors.dangerText, fontSize: 11, marginTop: 3 }}>{errors.unitPrice}</Text>
                   )}
                 </View>
 
                 {/* Data de compra */}
                 <View style={{ marginBottom: 12 }}>
-                  <Text style={{ color: '#475569', fontSize: 11, marginBottom: 4 }}>Data de compra *</Text>
+                  <Text style={{ color: colors.inkSoft, fontSize: 11, marginBottom: 4 }}>Data de compra *</Text>
                   <Pressable
                     onPress={() => setShowDatePicker(true)}
                     style={{
-                      backgroundColor: '#fff', borderWidth: 1, borderColor: '#c9d4cf',
+                      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
                       borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
                       flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
                     }}
                   >
-                    <Text style={{ color: '#0f172a', fontSize: 14 }}>{fmtDateLocal(purchaseDate)}</Text>
-                    <Ionicons name="calendar-outline" size={16} color="#475569" />
+                    <Text style={{ color: colors.ink, fontSize: 14 }}>{fmtDateLocal(purchaseDate)}</Text>
+                    <Ionicons name="calendar-outline" size={16} color={colors.inkSoft} />
                   </Pressable>
                   {showDatePicker && (
                     <DateTimePicker
@@ -349,17 +349,17 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
 
                 {/* Corretora */}
                 <View style={{ marginBottom: 16 }}>
-                  <Text style={{ color: '#475569', fontSize: 11, marginBottom: 4 }}>Corretora</Text>
+                  <Text style={{ color: colors.inkSoft, fontSize: 11, marginBottom: 4 }}>Corretora</Text>
                   <TextInput
                     value={broker}
                     onChangeText={setBroker}
                     maxLength={MAX_BROKER_LEN}
                     placeholder="ex: XTB, DEGIRO, Trading212…"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={colors.subtle}
                     style={{
-                      backgroundColor: '#fff', borderWidth: 1, borderColor: '#c9d4cf',
+                      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
                       borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
-                      color: '#0f172a', fontSize: 14,
+                      color: colors.ink, fontSize: 14,
                     }}
                     autoCorrect={false}
                     autoComplete="off"
@@ -370,11 +370,11 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
                 {/* Preview custo */}
                 {quantity && unitPrice && !isNaN(Number(quantity.replace(',', '.'))) && !isNaN(Number(unitPrice.replace(',', '.'))) && (
                   <View style={{
-                    backgroundColor: '#14b8a610', borderRadius: 8, padding: 10, marginBottom: 12,
+                    backgroundColor: colors.accentSoft, borderRadius: 8, padding: 10, marginBottom: 12,
                     flexDirection: 'row', justifyContent: 'space-between',
                   }}>
-                    <Text style={{ color: '#64748b', fontSize: 12 }}>Custo total do lote</Text>
-                    <Text style={{ color: '#14b8a6', fontSize: 13, fontWeight: '700' }}>
+                    <Text style={{ color: colors.muted, fontSize: 12 }}>Custo total do lote</Text>
+                    <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}>
                       {(Number(quantity.replace(',', '.')) * Number(unitPrice.replace(',', '.'))).toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €
                     </Text>
                   </View>
@@ -384,13 +384,13 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
                   onPress={handleSave}
                   disabled={create.isPending}
                   style={{
-                    backgroundColor: '#14b8a6', borderRadius: 10, paddingVertical: 12,
+                    backgroundColor: colors.accent, borderRadius: 10, paddingVertical: 12,
                     alignItems: 'center',
                   }}
                 >
                   {create.isPending
-                    ? <ActivityIndicator color="#fff" />
-                    : <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Guardar lote</Text>
+                    ? <ActivityIndicator color={colors.onBrand} />
+                    : <Text style={{ color: colors.onBrand, fontWeight: '700', fontSize: 14 }}>Guardar lote</Text>
                   }
                 </TouchableOpacity>
               </View>
@@ -398,11 +398,11 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
 
             {/* Lista de lotes */}
             {isLoading ? (
-              <ActivityIndicator color="#14b8a6" style={{ marginTop: 32 }} />
+              <ActivityIndicator color={colors.accent} style={{ marginTop: 32 }} />
             ) : lots.length === 0 && !showForm ? (
               <View style={{ alignItems: 'center', marginTop: 48 }}>
-                <Ionicons name="layers-outline" size={40} color="#94a3b8" />
-                <Text style={{ color: '#64748b', fontSize: 14, marginTop: 12, textAlign: 'center' }}>
+                <Ionicons name="layers-outline" size={40} color={colors.subtle} />
+                <Text style={{ color: colors.muted, fontSize: 14, marginTop: 12, textAlign: 'center' }}>
                   Sem lotes registados.{'\n'}Toca em + para adicionar o primeiro.
                 </Text>
               </View>

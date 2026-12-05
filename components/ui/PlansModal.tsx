@@ -3,6 +3,7 @@ import { Modal, View, Text, TouchableOpacity, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { usePlan, FOUNDER_SLOTS } from '../../hooks/usePlan'
+import { colors } from '../../lib/theme'
 
 interface Props {
   visible: boolean
@@ -14,7 +15,7 @@ function Check({ ok }: { ok: boolean }) {
     <Ionicons
       name={ok ? 'checkmark-circle' : 'close-circle'}
       size={16}
-      color={ok ? '#14b8a6' : '#334155'}
+      color={ok ? colors.accent : colors.inkSoft}
     />
   )
 }
@@ -36,7 +37,7 @@ const PLAN_DATA = [
   {
     key: 'FREE',
     name: 'Gratuito',
-    color: '#64748b',
+    color: colors.muted,
     monthlyPrice: 0,
     annualPrice: 0,
     cta: null,
@@ -46,7 +47,7 @@ const PLAN_DATA = [
   {
     key: 'PRO',
     name: 'Premium',
-    color: '#8b5cf6',
+    color: colors.wants,
     monthlyPrice: 9.99,
     annualPrice: 7.99,
     cta: 'Escolher Premium',
@@ -57,7 +58,7 @@ const PLAN_DATA = [
   {
     key: 'FOUNDER',
     name: 'Founder ⭐',
-    color: '#f59e0b',
+    color: colors.warning,
     monthlyPrice: 0,
     annualPrice: 0,
     cta: 'Quero ser Founder',
@@ -74,36 +75,36 @@ export default function PlansModal({ visible, onClose }: Props) {
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView className="flex-1 bg-dark-900">
+      <SafeAreaView className="flex-1 bg-canvas">
 
         {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-4 border-b border-dark-700">
-          <Text className="text-white text-lg font-bold">Planos DeskMint</Text>
+        <View className="flex-row items-center justify-between px-4 py-4 border-b border-line">
+          <Text className="text-ink text-lg font-bold">Planos DeskMint</Text>
           <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={24} color="#64748b" />
+            <Ionicons name="close" size={24} color={colors.muted} />
           </TouchableOpacity>
         </View>
 
         <ScrollView className="flex-1 px-4 pt-4" showsVerticalScrollIndicator={false}>
 
           {/* Plano actual */}
-          <View className="bg-dark-800 rounded-2xl px-4 py-3 mb-4 flex-row items-center gap-3">
-            <Ionicons name="person-circle-outline" size={20} color="#14b8a6" />
-            <Text className="text-dark-300 text-sm">
+          <View className="bg-surface rounded-2xl px-4 py-3 mb-4 flex-row items-center gap-3">
+            <Ionicons name="person-circle-outline" size={20} color={colors.accent} />
+            <Text className="text-ink-soft text-sm">
               Plano actual:{' '}
-              <Text className="font-semibold" style={{ color: '#0f172a' }}>
+              <Text className="font-semibold" style={{ color: colors.ink }}>
                 {plan === 'FOUNDER' ? `Founder #${founderNumber ?? '?'}` : plan === 'PRO' ? 'Premium' : plan}
               </Text>
             </Text>
           </View>
 
           {/* Toggle mensal / anual */}
-          <View className="flex-row bg-dark-800 rounded-xl p-1 mb-5">
+          <View className="flex-row bg-surface rounded-xl p-1 mb-5">
             <TouchableOpacity
               className={`flex-1 py-2 rounded-lg items-center ${billing === 'monthly' ? 'bg-accent-soft' : ''}`}
               onPress={() => setBilling('monthly')}
             >
-              <Text className={`text-sm font-medium ${billing === 'monthly' ? 'text-dark-50' : 'text-dark-500'}`}>
+              <Text className={`text-sm font-medium ${billing === 'monthly' ? 'text-ink' : 'text-subtle'}`}>
                 Mensal
               </Text>
             </TouchableOpacity>
@@ -111,10 +112,10 @@ export default function PlansModal({ visible, onClose }: Props) {
               className={`flex-1 py-2 rounded-lg items-center ${billing === 'annual' ? 'bg-accent-soft' : ''}`}
               onPress={() => setBilling('annual')}
             >
-              <Text className={`text-sm font-medium ${billing === 'annual' ? 'text-dark-50' : 'text-dark-500'}`}>
+              <Text className={`text-sm font-medium ${billing === 'annual' ? 'text-ink' : 'text-subtle'}`}>
                 Anual
               </Text>
-              <Text className="text-mint-800 text-xs font-semibold">-20%</Text>
+              <Text className="text-accent text-xs font-semibold">-20%</Text>
             </TouchableOpacity>
           </View>
 
@@ -135,32 +136,32 @@ export default function PlansModal({ visible, onClose }: Props) {
                 key={p.key}
                 className="rounded-2xl mb-4 overflow-hidden border"
                 style={{
-                  borderColor: isCurrent ? p.color : p.key === 'PRO' ? '#8b5cf644' : '#1e293b',
+                  borderColor: isCurrent ? p.color : colors.line,
                   borderWidth: isCurrent || p.key === 'PRO' ? 2 : 1,
-                  backgroundColor: p.key === 'FOUNDER' ? '#1c1200' : p.key === 'PRO' ? '#150d2e' : '#1e293b',
+                  backgroundColor: p.key === 'FOUNDER' ? colors.warningSoft : p.key === 'PRO' ? colors.wantsSoft : colors.surface,
                 }}
               >
                 {/* Header do plano */}
-                <View className="px-4 pt-4 pb-3" style={{ borderBottomWidth: 1, borderBottomColor: '#334155' }}>
+                <View className="px-4 pt-4 pb-3" style={{ borderBottomWidth: 1, borderBottomColor: colors.line }}>
                   <View className="flex-row items-center justify-between mb-2">
-                    <Text className="text-white font-bold text-base">{p.name}</Text>
+                    <Text className="text-ink font-bold text-base">{p.name}</Text>
                     <View className="flex-row items-center gap-2">
                       {p.badge && (
                         <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: p.color }}>
-                          <Text className="text-xs font-bold" style={{ color: p.key === 'FOUNDER' ? '#000' : '#fff' }}>
+                          <Text className="text-xs font-bold" style={{ color: p.key === 'FOUNDER' ? colors.ink : colors.onBrand }}>
                             {p.badge}
                           </Text>
                         </View>
                       )}
                       {isCurrent && (
-                        <View className="bg-mint-900 border border-mint-700 rounded-full px-2 py-0.5">
-                          <Text className="text-mint-400 text-xs font-semibold">Actual</Text>
+                        <View className="bg-accent-soft border border-accent rounded-full px-2 py-0.5">
+                          <Text className="text-accent text-xs font-semibold">Actual</Text>
                         </View>
                       )}
                     </View>
                   </View>
-                  <Text className="text-white text-xl font-bold">{priceLabel}</Text>
-                  {annualNote && <Text className="text-dark-500 text-xs mt-0.5">{annualNote}</Text>}
+                  <Text className="text-ink text-xl font-bold">{priceLabel}</Text>
+                  {annualNote && <Text className="text-subtle text-xs mt-0.5">{annualNote}</Text>}
                 </View>
 
                 {/* Lista de features */}
@@ -168,7 +169,7 @@ export default function PlansModal({ visible, onClose }: Props) {
                   {FEATURES.map((f, i) => (
                     <View key={f} className="flex-row items-center gap-2">
                       <Check ok={p.features[i]} />
-                      <Text className={`text-sm flex-1 ${p.features[i] ? 'text-white' : 'text-dark-500'}`}>
+                      <Text className={`text-sm flex-1 ${p.features[i] ? 'text-ink' : 'text-subtle'}`}>
                         {f}{f === 'Agente IA' ? ` · ${p.aiLabel}` : ''}
                       </Text>
                     </View>
@@ -184,7 +185,7 @@ export default function PlansModal({ visible, onClose }: Props) {
                     >
                       <Text
                         className="font-bold text-sm"
-                        style={{ color: p.key === 'FOUNDER' ? '#000' : '#fff' }}
+                        style={{ color: p.key === 'FOUNDER' ? colors.ink : colors.onBrand }}
                       >
                         {p.cta}
                       </Text>
@@ -195,7 +196,7 @@ export default function PlansModal({ visible, onClose }: Props) {
             )
           })}
 
-          <Text className="text-dark-300 text-xs text-center mb-8 leading-4">
+          <Text className="text-ink-soft text-xs text-center mb-8 leading-4">
             Pagamentos seguros via Stripe · Cancela quando quiseres{'\n'}
             Plano anual pago de uma vez, sem renovação automática
           </Text>
