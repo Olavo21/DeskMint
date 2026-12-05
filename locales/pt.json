@@ -102,7 +102,7 @@
     "goalOf": "de {{target}}",
     "goalRemaining": "faltam {{amount}}",
     "projectionTitle": "Projeção a {{years}} anos",
-    "projectionMeta": "{{rate}} ao ano · euros de hoje",
+    "projectionMeta": "{{profile}} · {{rate}} ao ano · euros de hoje",
     "estimateNote": "Estimativa, não garantia."
   },
   "budget": {
@@ -125,7 +125,7 @@
     "variableExpenses": "Despesas Variáveis",
     "recurringExpenses": "Despesas Recorrentes ({{count}})",
     "savingsInvestment": "Poupança & Investimento",
-    "savingsRate": "Taxa de poupança: {{rate}}%",
+    "savingsRate": "Taxa de poupança: {{rate}}",
     "noGoals": "Sem objetivos ainda",
     "noGoalsSub": "Cria o teu primeiro objetivo e começa a poupar para o que mais importa.",
     "createGoal": "Criar Objetivo",
@@ -133,7 +133,11 @@
     "removeRecurrence": "Remover recorrência",
     "removeRecurrenceMsg": "\"{{name}}\" deixa de ser criada automaticamente. As despesas já lançadas não são apagadas.",
     "remove": "Remover",
-    "new": "Nova"
+    "new": "Nova",
+    "linkedAmountNote": "O valor vem do crédito ligado. Muda-se no ecrã Créditos.",
+    "descriptionPlaceholder": "Descrição",
+    "amountLabel": "Valor",
+    "deleteGoalConfirm": "Tens a certeza? O progresso guardado será perdido."
   },
   "investments": {
     "title": "Investimentos",

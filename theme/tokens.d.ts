@@ -20,6 +20,7 @@ export type Colors = {
   neutralBar: string
   marker: string
   expense: string
+  wants: string
   danger: string
   warning: string
 }

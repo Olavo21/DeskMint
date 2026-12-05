@@ -36,6 +36,7 @@ const colors = {
 
   // Semânticas (não são cor de destaque)
   expense: '#F97316',      // despesas
+  wants: '#6366F1',        // lazer / desejos (categorias WANTS)
   danger: '#EF4444',       // valores negativos, erros, apagar
   warning: '#F59E0B',      // metas, Founder, avisos
 }

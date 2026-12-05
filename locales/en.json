@@ -102,7 +102,7 @@
     "goalOf": "of {{target}}",
     "goalRemaining": "{{amount}} to go",
     "projectionTitle": "{{years}}-year projection",
-    "projectionMeta": "{{rate}} a year · in today's money",
+    "projectionMeta": "{{profile}} · {{rate}} a year · in today’s money",
     "estimateNote": "An estimate, not a guarantee."
   },
   "budget": {
@@ -125,7 +125,7 @@
     "variableExpenses": "Variable Expenses",
     "recurringExpenses": "Recurring Expenses ({{count}})",
     "savingsInvestment": "Savings & Investment",
-    "savingsRate": "Savings rate: {{rate}}%",
+    "savingsRate": "Savings rate: {{rate}}",
     "noGoals": "No goals yet",
     "noGoalsSub": "Create your first goal and start saving for what matters most.",
     "createGoal": "Create Goal",
@@ -133,7 +133,11 @@
     "removeRecurrence": "Remove recurrence",
     "removeRecurrenceMsg": "\"{{name}}\" will no longer be created automatically. Existing expenses are not deleted.",
     "remove": "Remove",
-    "new": "New"
+    "new": "New",
+    "linkedAmountNote": "The amount comes from the linked loan. Change it on the Loans screen.",
+    "descriptionPlaceholder": "Description",
+    "amountLabel": "Amount",
+    "deleteGoalConfirm": "Are you sure? The saved progress will be lost."
   },
   "investments": {
     "title": "Investments",

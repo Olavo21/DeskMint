@@ -23,6 +23,7 @@ module.exports = {
         'on-brand': c.onBrand,
         track: c.track,
         expense: c.expense,
+        wants: c.wants,
         danger: c.danger,
         warning: c.warning,
 

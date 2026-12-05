@@ -102,7 +102,7 @@
     "goalOf": "de {{target}}",
     "goalRemaining": "faltan {{amount}}",
     "projectionTitle": "Proyección a {{years}} años",
-    "projectionMeta": "{{rate}} al año · euros de hoy",
+    "projectionMeta": "{{profile}} · {{rate}} al año · euros de hoy",
     "estimateNote": "Estimación, no garantía."
   },
   "budget": {
@@ -125,7 +125,7 @@
     "variableExpenses": "Gastos Variables",
     "recurringExpenses": "Gastos Recurrentes ({{count}})",
     "savingsInvestment": "Ahorro & Inversión",
-    "savingsRate": "Tasa de ahorro: {{rate}}%",
+    "savingsRate": "Tasa de ahorro: {{rate}}",
     "noGoals": "Sin objetivos todavía",
     "noGoalsSub": "Crea tu primer objetivo y empieza a ahorrar para lo que más importa.",
     "createGoal": "Crear Objetivo",
@@ -133,7 +133,11 @@
     "removeRecurrence": "Eliminar recurrencia",
     "removeRecurrenceMsg": "\"{{name}}\" dejará de crearse automáticamente. Los gastos ya registrados no se eliminarán.",
     "remove": "Eliminar",
-    "new": "Nueva"
+    "new": "Nueva",
+    "linkedAmountNote": "El importe viene del crédito vinculado. Se cambia en la pantalla Créditos.",
+    "descriptionPlaceholder": "Descripción",
+    "amountLabel": "Importe",
+    "deleteGoalConfirm": "¿Seguro? Se perderá el progreso guardado."
   },
   "investments": {
     "title": "Inversiones",

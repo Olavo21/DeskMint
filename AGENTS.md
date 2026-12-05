@@ -1748,6 +1748,21 @@ e a frase do objetivo (como na maqueta) e diz "Ganhos" e "Estimativa, não
 garantia". Os valores de 4 algarismos aparecem sem separador ("5405 €") porque o
 Intl pt-PT não agrupa abaixo de 10 000: é do `fmt` de sempre, não deste passo.
 
+**Orçamento (passo 3, 5 dez 2026):** saiu o cartão de resumo (está no Início, em
+"Este mês"; o rendimento edita-se lá). Saiu o botão "Editar": tocar numa despesa
+abre a edição na própria linha (descrição, valor, Guardar/Cancelar) e o
+"Eliminar" está lá dentro, com confirmação (`confirmDestructive`). Despesas
+ligadas a um crédito abrem só com a nota de que o valor vem do crédito e o
+Eliminar. Ícones: `lib/expenseIcon.ts` (Ionicons num círculo com a cor do tipo
+de categoria: necessidades `expense`, desejos `wants`, poupança `accent`;
+palavras-chave na descrição → nome da categoria → tipo). A coluna
+`dm_expense_categories.icon` (emoji) não foi tocada. `lib/expenseEmoji.ts` foi
+retirado (sem uso).
+
+**Saudação do Início:** sem nome, ou com um email no lugar do nome, mostra só
+"Olá". **Projeção:** mantém o nome do perfil ("Agressivo · 8% ao ano"), porque
+cada perfil tem a sua taxa.
+
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).
 

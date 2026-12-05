@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import type { SavingBucket } from '../../hooks/useSavingBuckets'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
 
 type Props = {
   bucket: SavingBucket
@@ -53,7 +54,7 @@ export default function BucketCard({ bucket, onAddAmount, onDelete, onEdit }: Pr
       <View className="h-2 bg-dark-700 rounded-full overflow-hidden mb-2">
         <View
           className="h-full rounded-full"
-          style={{ width: `${pct * 100}%`, backgroundColor: bucket.is_completed ? '#14b8a6' : bucket.color }}
+          style={{ width: `${pct * 100}%`, backgroundColor: bucket.is_completed ? colors.accent : bucket.color }}
         />
       </View>
 
@@ -69,9 +70,9 @@ export default function BucketCard({ bucket, onAddAmount, onDelete, onEdit }: Pr
           )}
         </View>
         {bucket.is_completed ? (
-          <View className="flex-row items-center gap-1 px-3 py-1 rounded-full" style={{ backgroundColor: '#14b8a620' }}>
+          <View className="flex-row items-center gap-1 px-3 py-1 rounded-full" style={{ backgroundColor: colors.accentSoft }}>
             <Ionicons name="checkmark-circle" size={14} color="#14b8a6" />
-            <Text style={{ color: '#14b8a6', fontSize: 12, fontWeight: '600' }}>Concluído</Text>
+            <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>Concluído</Text>
           </View>
         ) : (
           <TouchableOpacity
