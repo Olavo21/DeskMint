@@ -38,7 +38,23 @@ const colors = {
   expense: '#F97316',      // despesas
   wants: '#6366F1',        // lazer / desejos (categorias WANTS)
   danger: '#EF4444',       // valores negativos, erros, apagar
+  dangerText: '#DC2626',   // texto negativo pequeno (contraste >= 4,5:1 sobre branco)
   warning: '#F59E0B',      // metas, Founder, avisos
+
+  // Camadas
+  scrim: 'rgba(15,23,42,0.35)', // fundo escurecido atrás de folhas e modais
 }
 
-module.exports = { colors }
+// Grupos da Carteira (Investir, maqueta Carteira). Cada grupo tem tons do mais
+// escuro para o mais claro: o 1.º é a cor do grupo, os seguintes pintam as
+// posições dentro dele. Regras dos grupos: lib/portfolioGroups.ts.
+/** @type {import('./tokens').GroupShades} */
+const groupShades = {
+  core:       ['#1D4ED8', '#60A5FA', '#93C5FD', '#BFDBFE'], // Núcleo (azuis)
+  thematic:   ['#EA580C', '#FDBA74', '#FB923C', '#FED7AA'], // Temáticos (laranjas)
+  individual: ['#0F766E', '#14B8A6', '#5EEAD4', '#99F6E4'], // Individuais (verde-azulados)
+  crypto:     ['#7C3AED', '#A78BFA', '#C4B5FD', '#DDD6FE'], // Cripto (roxos)
+  other:      ['#64748B', '#94A3B8', '#CBD5E1', '#E2E8F0'], // Outros (cinzentos)
+}
+
+module.exports = { colors, groupShades }

@@ -22,7 +22,13 @@ export type Colors = {
   expense: string
   wants: string
   danger: string
+  dangerText: string
   warning: string
+  scrim: string
 }
 
+export type PortfolioGroupKey = 'core' | 'thematic' | 'individual' | 'crypto' | 'other'
+export type GroupShades = Record<PortfolioGroupKey, string[]>
+
 export declare const colors: Colors
+export declare const groupShades: GroupShades

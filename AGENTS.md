@@ -1792,6 +1792,19 @@ resultados por grupo da maqueta foram estimados: na app calculam-se com os custo
 reais dos lotes. Antes de começar, confirmar de onde vêm os grupos nos dados
 (tipo de ativo e "Posição satélite"?), sem inventar uma classificação nova.
 
+**Investir (passo 5, 5 dez 2026):** feito segundo a maqueta. Cabeçalho próprio
+("A minha carteira", corretoras dos ativos · data) com o botão **Adicionar** no
+topo, que abre uma folha com Novo ativo, Importar da XTB e Corretoras (saíram os
+três botões flutuantes, que tapavam valores). Donut por grupos
+(`lib/portfolioGroups.ts` → `buildPortfolioGroups`/`donutSlices`, cores em
+`groupShades` de `theme/tokens.js`) com total e resultado no centro; lista
+agrupada com peso e resultado por grupo e por posição. **Resultado = valor −
+custo**; o custo vem dos lotes (`useAllPortfolioLots`) quando a soma das
+quantidades bate com as unidades do ativo, senão do `capital_invested`.
+**Saíram as abas Ativos/Tipo/Setor**: os grupos substituem o "Tipo", e a vista
+por setor deixou de existir neste ecrã. Token novo `scrim` (fundo atrás das
+folhas). Testes: `lib/portfolioGroups.test.ts`.
+
 **Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
 estiverem passados (cores hex inline incluídas).
 

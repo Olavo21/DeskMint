@@ -1,18 +1,18 @@
-import Header from '../../components/ui/Header'
 import { useState, useMemo } from 'react'
 import {
-  ScrollView, View, Text, TouchableOpacity,
+  ScrollView, View, Text, TouchableOpacity, Pressable, Modal,
   ActivityIndicator, useWindowDimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
+import { useTranslation } from 'react-i18next'
 import { usePortfolio } from '../../hooks/usePortfolio'
+import { useAllPortfolioLots } from '../../hooks/usePortfolioLots'
 import { usePortfolioHistory } from '../../hooks/usePortfolioHistory'
 import DonutChart, { type DonutSegment } from '../../components/investments/DonutChart'
 import PortfolioLineChart, { type Range } from '../../components/investments/PortfolioLineChart'
 import MarketNews from '../../components/investments/MarketNews'
 import PortfolioInsights from '../../components/investments/PortfolioInsights'
-import { colors } from '../../lib/theme'
 import NovoAtivoModal from '../../components/investments/NovoAtivoModal'
 import BrokerModal from '../../components/investments/BrokerModal'
 import ManageAssetsModal from '../../components/investments/ManageAssetsModal'
@@ -21,298 +21,176 @@ import AnaliseModal from '../../components/investments/AnaliseModal'
 import ThresholdAlertsCard from '../../components/investments/ThresholdAlertsCard'
 import TickerBar from '../../components/TickerBar'
 import SavingsSection from '../../components/savings/SavingsSection'
-import { getColor } from '../../lib/portfolioColors'
-import { getSector, SECTOR_COLORS } from '../../lib/assetSectors'
-import { useFmt } from '../../utils/format'
-import { useTranslation } from 'react-i18next'
+import { colors, groupShades } from '../../lib/theme'
+import { buildPortfolioGroups, donutSlices, type PortfolioGroupKey, type PortfolioSummary } from '../../lib/portfolioGroups'
+import { useFmt, usePct, appLocale } from '../../utils/format'
 
-type Tab = 'ativos' | 'tipo' | 'setor'
+// Investir (1.9.0), segundo a maqueta "Carteira": donut por grupos (Núcleo,
+// Temáticos, Individuais, Cripto, Outros) com o total e o resultado no centro,
+// e a lista agrupada com peso e resultado. Os resultados usam o custo dos lotes
+// quando estes cobrem a posição inteira (lib/portfolioGroups.ts → costBasis).
+// As ações de adicionar (novo ativo, importar XTB, corretoras) estão no botão
+// "Adicionar" do topo; antes eram três botões flutuantes que tapavam valores.
+
 type Segment = 'stocks' | 'savings'
 
-const TABS: { key: Tab; labelKey: string; icon: string }[] = [
-  { key: 'ativos', labelKey: 'investments.assets', icon: 'list-outline'   },
-  { key: 'tipo',   labelKey: 'investments.type',   icon: 'shapes-outline' },
-  { key: 'setor',  labelKey: 'investments.sector',  icon: 'grid-outline'  },
-]
-
-const TYPE_LABELS: Record<string, string> = {
-  ETF: 'ETF', STOCK: 'Ação', CRYPTO: 'Crypto', BOND: 'Obrigação', OTHER: 'Outro',
+const GROUP_LABEL_KEY: Record<PortfolioGroupKey, string> = {
+  core:       'investments.groupCore',
+  thematic:   'investments.groupThematic',
+  individual: 'investments.groupIndividual',
+  crypto:     'investments.groupCrypto',
+  other:      'investments.groupOther',
 }
-const TYPE_COLORS: Record<string, string> = {
-  ETF: '#14b8a6', STOCK: '#6366f1', CRYPTO: '#f97316', BOND: '#10b981', OTHER: '#64748b',
+
+const CARD = {
+  backgroundColor: colors.surface,
+  borderRadius: 20,
+  borderWidth: 1,
+  borderColor: colors.line,
+  marginHorizontal: 16,
+} as const
+
+const shadeColor = (group: PortfolioGroupKey, shade: number) => {
+  const list = groupShades[group]
+  return list[Math.min(shade, list.length - 1)]
 }
 
 export default function InvestimentosScreen() {
   const { width: screenW } = useWindowDimensions()
+  const { t, i18n } = useTranslation()
   const { data, isLoading } = usePortfolio()
-  const [segment, setSegment]     = useState<Segment>('stocks')
-  const [activeTab, setActiveTab] = useState<Tab>('ativos')
+  const lotsQuery = useAllPortfolioLots()
+  const [segment, setSegment]         = useState<Segment>('stocks')
+  const [showAdd, setShowAdd]         = useState(false)
   const [showModal, setShowModal]     = useState(false)
   const [showBroker, setShowBroker]   = useState(false)
   const [showManage, setShowManage]   = useState(false)
-  const [showXtb,   setShowXtb]      = useState(false)
+  const [showXtb, setShowXtb]         = useState(false)
   const [showAnalise, setShowAnalise] = useState(false)
-  const [chartRange, setChartRange] = useState<Range>('1M')
+  const [chartRange, setChartRange]   = useState<Range>('1M')
   const historyQuery = usePortfolioHistory(chartRange)
 
-  const donutSize      = Math.min(Math.round(screenW * 0.72), 300)
+  const donutSize      = Math.min(Math.round(screenW * 0.6), 240)
   const donutThickness = Math.round(donutSize * 0.13)
 
-  const fmt   = useFmt()
-  const { t } = useTranslation()
-
-  const byAsset = useMemo<DonutSegment[]>(
-    () => (data?.assets ?? []).map((a, i) => ({ value: a.current_value, color: getColor(i), label: a.ticker, pl: a.pl })),
-    [data?.assets],
+  const summary = useMemo<PortfolioSummary>(
+    () => buildPortfolioGroups(
+      (data?.assets ?? []).map((a) => ({
+        id: a.id, ticker: a.ticker, name: a.name, asset_type: a.asset_type, is_extra: a.is_extra,
+        current_value: Number(a.current_value), capital_invested: Number(a.capital_invested), units: Number(a.units),
+      })),
+      lotsQuery.data ?? [],
+    ),
+    [data?.assets, lotsQuery.data],
   )
 
-  const byType = useMemo<DonutSegment[]>(() => {
-    const map: Record<string, { value: number; pl: number }> = {}
-    ;(data?.assets ?? []).forEach((a) => {
-      const cur = map[a.asset_type] ?? { value: 0, pl: 0 }
-      map[a.asset_type] = { value: cur.value + a.current_value, pl: cur.pl + a.pl }
-    })
-    return Object.entries(map).map(([t, v]) => ({
-      value: v.value,
-      color: TYPE_COLORS[t] ?? '#64748b',
-      label: TYPE_LABELS[t] ?? t,
-      pl: v.pl,
-    }))
+  const slices = useMemo<DonutSegment[]>(
+    () => donutSlices(summary).map((s) => ({
+      value: s.value,
+      color: shadeColor(s.group, s.shade),
+      label: s.label,
+      pl: s.result,
+    })),
+    [summary],
+  )
+
+  const brokers = useMemo(() => {
+    const set = new Set<string>()
+    for (const a of data?.assets ?? []) if (a.broker?.trim()) set.add(a.broker.trim())
+    return [...set]
   }, [data?.assets])
 
-  const bySector = useMemo<DonutSegment[]>(() => {
-    const map: Record<string, { value: number; pl: number }> = {}
-    ;(data?.assets ?? []).forEach((a) => {
-      const s = getSector(a.ticker, a.asset_type)
-      const cur = map[s] ?? { value: 0, pl: 0 }
-      map[s] = { value: cur.value + a.current_value, pl: cur.pl + a.pl }
-    })
-    return Object.entries(map).map(([s, v]) => ({
-      value: v.value,
-      color: SECTOR_COLORS[s as keyof typeof SECTOR_COLORS] ?? '#64748b',
-      label: s,
-      pl: v.pl,
-    }))
-  }, [data?.assets])
+  const today = new Intl.DateTimeFormat(appLocale(i18n.language), { day: 'numeric', month: 'long' }).format(new Date())
+  const subtitle = [...brokers, today].join(' · ')
 
-  if (isLoading) {
-    return (
-      <SafeAreaView className="flex-1 bg-dark-900 items-center justify-center">
-        <ActivityIndicator color="#14b8a6" />
-      </SafeAreaView>
-    )
+  function openFromSheet(open: () => void) {
+    setShowAdd(false)
+    // Deixa a folha fechar antes de abrir o modal seguinte (iOS não empilha modais).
+    setTimeout(open, 300)
   }
 
-  const totalValue = data?.totalValue ?? 0
-  const totalPL    = data?.totalPL    ?? 0
-  const totalPLPct = data?.totalPLPct ?? 0
-  const plPos      = totalPL >= 0
-
   return (
-    <SafeAreaView className="flex-1 bg-dark-900">
-      <Header title="Portfolio" />
-      <SegmentSelector value={segment} onChange={setSegment} />
-
-      {/* Poupança não tem cotações, análise nem botões de corretora: o resto do
-          ecrã (TickerBar, gráficos, FABs) só existe em Bolsa. */}
-      {segment === 'savings' ? (
-        <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
-          <SavingsSection />
-        </ScrollView>
-      ) : (
-      <>
-      <TickerBar />
-      <AnaliseModal visible={showAnalise} onClose={() => setShowAnalise(false)} />
-
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
-
-        {/* Summary */}
-        <View className="mx-4 mt-3 mb-4 bg-dark-800 border border-dark-600 rounded-2xl px-5 py-4">
-          <Text className="text-dark-400 text-xs mb-1">{t('investments.totalValue')}</Text>
-          <Text className="text-dark-50 text-3xl font-bold">{fmt(totalValue)}</Text>
-          <View className="flex-row items-center gap-2 mt-2">
-            <View
-              className="flex-row items-center gap-1 px-2 py-1 rounded-lg"
-              style={{ backgroundColor: plPos ? '#14b8a615' : '#ef444415' }}
-            >
-              <Ionicons
-                name={plPos ? 'trending-up-outline' : 'trending-down-outline'}
-                size={12}
-                color={plPos ? '#14b8a6' : '#ef4444'}
-              />
-              <Text className="text-xs font-semibold" style={{ color: plPos ? '#14b8a6' : '#ef4444' }}>
-                {plPos ? '+' : ''}{fmt(totalPL)} ({plPos ? '+' : ''}{(totalPLPct * 100).toFixed(2)}%)
-              </Text>
-            </View>
-            <Text className="text-dark-500 text-xs">{t('investments.pnlTotal')}</Text>
-          </View>
-
-          {/* Botão Análise */}
-          {totalValue > 0 && (
-            <TouchableOpacity
-              onPress={() => setShowAnalise(true)}
-              style={{
-                flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-                gap: 6, marginTop: 12,
-                backgroundColor: '#14b8a610', borderRadius: 12, paddingVertical: 10,
-                borderWidth: 1, borderColor: '#14b8a630',
-              }}
-            >
-              <Ionicons name="bar-chart-outline" size={15} color="#14b8a6" />
-              <Text style={{ color: '#14b8a6', fontSize: 13, fontWeight: '600' }}>Ver Análise Detalhada</Text>
-              <Ionicons name="chevron-forward" size={13} color="#14b8a6" />
-            </TouchableOpacity>
-          )}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }} edges={['top']}>
+      {/* Cabeçalho compacto: título, corretoras · data, e Adicionar */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>{subtitle}</Text>
+          <Text style={{ color: colors.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.4 }}>{t('investments.myPortfolio')}</Text>
         </View>
-
-        {/* ── Threshold Alerts ── */}
-        {totalValue > 0 && (
-          <ThresholdAlertsCard assets={data?.assets ?? []} />
+        {segment === 'stocks' && (
+          <TouchableOpacity
+            onPress={() => setShowAdd(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('investments.add')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 }}
+          >
+            <Ionicons name="add" size={18} color={colors.onBrand} />
+            <Text style={{ color: colors.onBrand, fontSize: 14, fontWeight: '600' }}>{t('investments.add')}</Text>
+          </TouchableOpacity>
         )}
-
-        {/* ── Portfolio History Chart ── */}
-        {(totalValue > 0) && (
-          <View className="mx-4 mb-4 bg-dark-800 border border-dark-600 rounded-2xl px-4 pt-4 pb-2">
-            <PortfolioLineChart
-              data={historyQuery.data ?? []}
-              range={chartRange}
-              onRangeChange={setChartRange}
-              isLoading={historyQuery.isLoading}
-            />
-          </View>
-        )}
-
-        {/* Tab bar */}
-        <View className="px-4 mb-5 flex-row gap-2">
-          {TABS.map((tab) => {
-            const active = activeTab === tab.key
-            return (
-              <TouchableOpacity
-                key={tab.key}
-                onPress={() => setActiveTab(tab.key)}
-                className={`flex-1 flex-row items-center justify-center gap-1.5 py-2 rounded-xl border ${
-                  active ? 'bg-teal-500/15 border-teal-500/40' : 'bg-dark-800 border-dark-600'
-                }`}
-              >
-                <Ionicons name={tab.icon as 'list-outline'} size={14} color={active ? '#14b8a6' : '#64748b'} />
-                <Text className={`text-sm font-medium ${active ? 'text-teal-400' : 'text-dark-400'}`}>
-                  {t(tab.labelKey)}
-                </Text>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
-
-        {/* ── Ativos ── */}
-        {activeTab === 'ativos' && (
-          <View>
-            {byAsset.length > 0 ? (
-              <>
-                <View className="items-center pt-2 pb-1">
-                  <DonutChart
-                    segments={byAsset}
-                    centerLabel={fmt(totalValue)}
-                    centerSub={t('investments.portfolio')}
-                    size={donutSize}
-                    thickness={donutThickness}
-                    showSegmentLabels
-                  />
-                </View>
-                <Legend segments={byAsset} assets={data?.assets ?? []} fmt={fmt} />
-
-                <View className="mx-4 mt-4">
-                  <TouchableOpacity
-                    onPress={() => setShowManage(true)}
-                    className="flex-row items-center justify-center gap-2 border border-teal-500/40 rounded-2xl py-3"
-                    style={{ backgroundColor: '#14b8a610' }}
-                  >
-                    <Ionicons name="create-outline" size={16} color="#14b8a6" />
-                    <Text className="text-teal-500 text-sm font-semibold">{t('investments.editAssets')}</Text>
-                  </TouchableOpacity>
-                </View>
-              </>
-            ) : (
-              <View className="mx-4 py-10 items-center">
-                <Ionicons name="pie-chart-outline" size={48} color="#94a3b8" />
-                <Text className="text-dark-400 text-sm mt-3">{t('investments.noAssets')}</Text>
-              </View>
-            )}
-
-            {/* Estatísticas do portfólio: estavam no separador Assistente (1.9.0). */}
-            <View style={{ marginHorizontal: 16, marginTop: 24 }}>
-              <Text style={{ fontSize: 16, fontWeight: '600', color: colors.ink }}>{t('investments.insightsTitle')}</Text>
-              <PortfolioInsights />
-            </View>
-
-            <View className="mx-4 mt-6 mb-2">
-              <MarketNews />
-            </View>
-          </View>
-        )}
-
-        {/* ── Tipo ── */}
-        {activeTab === 'tipo' && (
-          <View>
-            <DonutChart segments={byType} centerLabel={fmt(totalValue)} centerSub={t('investments.byType')} />
-            <View className="mx-4 mt-5 gap-2">
-              {byType.map((seg) => (
-                <GroupRow key={seg.label} seg={seg} total={totalValue} fmt={fmt} />
-              ))}
-            </View>
-            <View className="h-24" />
-          </View>
-        )}
-
-        {/* ── Setor ── */}
-        {activeTab === 'setor' && (
-          <View>
-            <DonutChart segments={bySector} centerLabel={fmt(totalValue)} centerSub={t('investments.bySector')} />
-            <View className="mx-4 mt-5 gap-2">
-              {bySector.slice().sort((a, b) => b.value - a.value).map((seg) => (
-                <GroupRow key={seg.label} seg={seg} total={totalValue} fmt={fmt} />
-              ))}
-            </View>
-            <View className="mx-4 mt-3 bg-dark-800/50 border border-dark-600/50 rounded-xl p-3">
-              <Text className="text-dark-500 text-xs">
-                {t('investments.sectorNote')}
-              </Text>
-            </View>
-            <View className="h-24" />
-          </View>
-        )}
-
-      </ScrollView>
-
-      {/* FABs */}
-      <View className="absolute bottom-20 right-4 gap-2.5 items-end">
-        <TouchableOpacity
-          onPress={() => setShowXtb(true)}
-          className="flex-row items-center gap-2 bg-dark-800 border border-dark-600 rounded-full px-4 py-2.5"
-          style={{ shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 4 }}
-        >
-          <Ionicons name="cloud-upload-outline" size={16} color="#0d9488" />
-          <Text className="text-teal-600 text-sm font-semibold">Importar XTB</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setShowBroker(true)}
-          className="flex-row items-center gap-2 bg-dark-800 border border-dark-600 rounded-full px-4 py-2.5"
-          style={{ shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 8, elevation: 4 }}
-        >
-          <Ionicons name="link-outline" size={16} color="#0d9488" />
-          <Text className="text-teal-600 text-sm font-semibold">{t('investments.brokers')}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setShowModal(true)}
-          className="flex-row items-center gap-2 bg-teal-500 rounded-full px-5 py-3"
-          style={{ shadowColor: '#14b8a6', shadowOpacity: 0.5, shadowRadius: 12, elevation: 8 }}
-        >
-          <Ionicons name="add" size={18} color="#fff" />
-          <Text className="text-dark-50 text-sm font-semibold">Novo Ativo</Text>
-        </TouchableOpacity>
       </View>
 
+      <SegmentSelector value={segment} onChange={setSegment} />
+
+      {/* Poupança não tem cotações, análise nem corretoras. */}
+      {segment === 'savings' ? (
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }}>
+          <SavingsSection />
+        </ScrollView>
+      ) : isLoading ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      ) : (
+        <>
+          <TickerBar />
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 12, paddingBottom: 120, gap: 14 }}>
+            {summary.groups.length === 0 ? (
+              <EmptyPortfolio onAdd={() => setShowAdd(true)} />
+            ) : (
+              <>
+                <DonutCard summary={summary} slices={slices} size={donutSize} thickness={donutThickness} />
+                <GroupedList
+                  summary={summary}
+                  onEdit={() => setShowManage(true)}
+                  onAnalysis={() => setShowAnalise(true)}
+                />
+
+                <ThresholdAlertsCard assets={data?.assets ?? []} />
+
+                <View style={{ ...CARD, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>
+                  <PortfolioLineChart
+                    data={historyQuery.data ?? []}
+                    range={chartRange}
+                    onRangeChange={setChartRange}
+                    isLoading={historyQuery.isLoading}
+                  />
+                </View>
+
+                {/* Estatísticas do portfólio: estavam no separador Assistente (1.9.0). */}
+                <View style={{ marginHorizontal: 16, marginTop: 10 }}>
+                  <Text style={{ fontSize: 16, fontWeight: '600', color: colors.ink }}>{t('investments.insightsTitle')}</Text>
+                  <PortfolioInsights />
+                </View>
+              </>
+            )}
+
+            <View style={{ marginHorizontal: 16, marginTop: 10 }}>
+              <MarketNews />
+            </View>
+          </ScrollView>
+
+          <AnaliseModal visible={showAnalise} onClose={() => setShowAnalise(false)} />
+        </>
+      )}
+
+      <AddSheet
+        visible={showAdd}
+        onClose={() => setShowAdd(false)}
+        onNewAsset={() => openFromSheet(() => setShowModal(true))}
+        onImportXtb={() => openFromSheet(() => setShowXtb(true))}
+        onBrokers={() => openFromSheet(() => setShowBroker(true))}
+      />
       <NovoAtivoModal visible={showModal} onClose={() => setShowModal(false)} />
       <BrokerModal visible={showBroker} onClose={() => setShowBroker(false)} />
       <ManageAssetsModal
@@ -321,16 +199,175 @@ export default function InvestimentosScreen() {
         onAdd={() => { setShowManage(false); setTimeout(() => setShowModal(true), 300) }}
       />
       <XtbImportModal visible={showXtb} onClose={() => setShowXtb(false)} />
-      </>
-      )}
     </SafeAreaView>
   )
 }
 
-// ── Sub-componentes ────────────────────────────────────────────────────────────
+// ── Resultado com seta e cor ─────────────────────────────────────────────────
 
-// Nível acima das abas Ativos/Tipo/Setor: tem de parecer diferente delas, para os
-// dois níveis não se confundirem (controlo segmentado a toda a largura).
+function useResultText() {
+  const fmt = useFmt()
+  const pct = usePct()
+  return (result: number, resultPct: number | null, withAmount = true) => {
+    const abs = Math.abs(result)
+    const zero = abs < 0.5
+    const sign = zero ? '' : result > 0 ? '+' : '−'
+    const arrow = zero ? '' : result > 0 ? '▲ ' : '▼ '
+    const amount = withAmount ? `${sign}${fmt(abs)}` : ''
+    const p = resultPct === null ? '' : `${sign}${pct(Math.abs(resultPct))}`
+    const text = arrow + [amount, p].filter(Boolean).join(' · ')
+    const color = zero ? colors.muted : result > 0 ? colors.accent : colors.dangerText
+    return { text, color }
+  }
+}
+
+// ── Donut com total e resultado no centro, e legenda por grupo ───────────────
+
+function DonutCard({ summary, slices, size, thickness }: {
+  summary: PortfolioSummary; slices: DonutSegment[]; size: number; thickness: number
+}) {
+  const { t } = useTranslation()
+  const fmt = useFmt()
+  const pct = usePct()
+  const res = useResultText()(summary.result, summary.resultPct)
+  return (
+    <View style={{ ...CARD, padding: 20, alignItems: 'center', gap: 16 }}>
+      <DonutChart
+        segments={slices}
+        size={size}
+        thickness={thickness}
+        center={
+          <View style={{ alignItems: 'center', gap: 2 }}>
+            <Text style={{ color: colors.muted, fontSize: 12 }}>{t('investments.total')}</Text>
+            <Text style={{ color: colors.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }} numberOfLines={1} adjustsFontSizeToFit>
+              {fmt(summary.total)}
+            </Text>
+            <Text style={{ color: res.color, fontSize: 12, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>{res.text}</Text>
+          </View>
+        }
+      />
+      <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {summary.groups.map((g) => (
+          <View key={g.key} style={{ flexBasis: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.canvas, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: shadeColor(g.key, 0) }} />
+            <Text style={{ flex: 1, color: colors.ink, fontSize: 13 }} numberOfLines={1}>{t(GROUP_LABEL_KEY[g.key])}</Text>
+            <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '600' }}>{pct(g.weight)}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+// ── Lista agrupada ───────────────────────────────────────────────────────────
+
+function GroupedList({ summary, onEdit, onAnalysis }: {
+  summary: PortfolioSummary; onEdit: () => void; onAnalysis: () => void
+}) {
+  const { t } = useTranslation()
+  const fmt = useFmt()
+  const pct = usePct()
+  const result = useResultText()
+  return (
+    <View style={{ ...CARD, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 }}>
+      {summary.groups.map((g) => {
+        const gr = result(g.result, g.resultPct, false)
+        return (
+          <View key={g.key}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 14, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+              <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' }}>
+                {t(GROUP_LABEL_KEY[g.key])} · {pct(g.weight)}
+              </Text>
+              <Text style={{ color: gr.color, fontSize: 12, fontWeight: '600' }}>{gr.text}</Text>
+            </View>
+            {g.items.map((it) => {
+              const r = result(it.result, it.resultPct, false)
+              return (
+                <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
+                  <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: shadeColor(g.key, it.shade) }} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '500' }} numberOfLines={1}>{it.ticker}</Text>
+                    <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
+                      {t('investments.ofPortfolio', { pct: pct(it.weight) })}
+                    </Text>
+                  </View>
+                  <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                    <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '600' }}>{fmt(it.value)}</Text>
+                    <Text style={{ color: r.color, fontSize: 12, fontWeight: '600' }}>{r.text}</Text>
+                  </View>
+                </View>
+              )
+            })}
+          </View>
+        )
+      })}
+
+      <View style={{ flexDirection: 'row', gap: 8, borderTopWidth: 1, borderTopColor: colors.line, marginTop: 6, paddingTop: 10 }}>
+        <TouchableOpacity onPress={onAnalysis} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}>
+          <Ionicons name="bar-chart-outline" size={15} color={colors.accent} />
+          <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600' }}>{t('investments.detailedAnalysis')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={onEdit} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10 }}>
+          <Ionicons name="create-outline" size={15} color={colors.accent} />
+          <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600' }}>{t('investments.editAssets')}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  )
+}
+
+function EmptyPortfolio({ onAdd }: { onAdd: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <View style={{ ...CARD, padding: 28, alignItems: 'center', gap: 10 }}>
+      <Ionicons name="pie-chart-outline" size={44} color={colors.subtle} />
+      <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '600' }}>{t('investments.noAssets')}</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>{t('investments.emptyHint')}</Text>
+      <TouchableOpacity onPress={onAdd} style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 }}>
+        <Ionicons name="add" size={18} color={colors.onBrand} />
+        <Text style={{ color: colors.onBrand, fontSize: 14, fontWeight: '600' }}>{t('investments.add')}</Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
+// ── Folha "Adicionar" ────────────────────────────────────────────────────────
+
+function AddSheet({ visible, onClose, onNewAsset, onImportXtb, onBrokers }: {
+  visible: boolean; onClose: () => void; onNewAsset: () => void; onImportXtb: () => void; onBrokers: () => void
+}) {
+  const { t } = useTranslation()
+  const options: { icon: keyof typeof Ionicons.glyphMap; title: string; desc: string; onPress: () => void }[] = [
+    { icon: 'add-circle-outline',   title: t('investments.addNewAsset'), desc: t('investments.addNewAssetDesc'), onPress: onNewAsset },
+    { icon: 'cloud-upload-outline', title: t('investments.addImportXtb'), desc: t('investments.addImportXtbDesc'), onPress: onImportXtb },
+    { icon: 'link-outline',         title: t('investments.brokers'),      desc: t('investments.addBrokersDesc'),  onPress: onBrokers },
+  ]
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }} onPress={onClose}>
+        <Pressable onPress={(e) => e.stopPropagation()} style={{ backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 32 }}>
+          <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.neutralBar, marginBottom: 14 }} />
+          <Text style={{ color: colors.ink, fontSize: 17, fontWeight: '700', marginBottom: 8 }}>{t('investments.add')}</Text>
+          {options.map((o) => (
+            <TouchableOpacity key={o.title} onPress={o.onPress} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 }}>
+              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={o.icon} size={20} color={colors.accent} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '600' }}>{o.title}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{o.desc}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.subtle} />
+            </TouchableOpacity>
+          ))}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  )
+}
+
+// ── Bolsa / Poupança ─────────────────────────────────────────────────────────
+
 function SegmentSelector({ value, onChange }: { value: Segment; onChange: (s: Segment) => void }) {
   const { t } = useTranslation()
   const items: { key: Segment; label: string }[] = [
@@ -338,68 +375,21 @@ function SegmentSelector({ value, onChange }: { value: Segment; onChange: (s: Se
     { key: 'savings', label: t('savingsProducts.segmentSavings') },
   ]
   return (
-    <View className="mx-4 mt-2 mb-1 flex-row bg-dark-800 border border-dark-600 rounded-2xl p-1">
+    <View style={{ marginHorizontal: 16, marginTop: 4, marginBottom: 4, flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: 14, padding: 4 }}>
       {items.map((it) => {
         const active = it.key === value
         return (
           <TouchableOpacity
             key={it.key}
             onPress={() => onChange(it.key)}
-            className={`flex-1 py-2 rounded-xl items-center ${active ? 'bg-teal-500' : ''}`}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            style={{ flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center', backgroundColor: active ? colors.surface : 'transparent' }}
           >
-            <Text className={`text-sm font-semibold ${active ? 'text-white' : 'text-dark-400'}`}>{it.label}</Text>
+            <Text style={{ color: active ? colors.ink : colors.muted, fontSize: 14, fontWeight: '600' }}>{it.label}</Text>
           </TouchableOpacity>
         )
       })}
-    </View>
-  )
-}
-
-function Legend({ segments, assets, fmt }: {
-  segments: DonutSegment[]
-  assets?: { ticker: string; pl: number; plPct: number }[]
-  fmt: (n: number) => string
-}) {
-  const total = segments.reduce((s, seg) => s + seg.value, 0)
-  return (
-    <View className="mx-4 mt-4 gap-1.5">
-      {segments.map((seg, i) => {
-        const asset = assets?.find((a) => a.ticker === seg.label)
-        return (
-          <View key={i} className="flex-row items-center justify-between py-1">
-            <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
-              <View className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: seg.color }} />
-              <Text className="text-dark-300 text-sm flex-1" numberOfLines={1}>{seg.label}</Text>
-            </View>
-            <View className="flex-row items-center gap-3">
-              {asset && (
-                <Text className="text-xs" style={{ color: asset.pl >= 0 ? '#14b8a6' : '#ef4444' }}>
-                  {asset.pl >= 0 ? '+' : ''}{(asset.plPct * 100).toFixed(1)}%
-                </Text>
-              )}
-              <Text className="text-dark-300 text-sm font-semibold w-24 text-right">{fmt(seg.value)}</Text>
-              <Text className="text-dark-500 text-xs w-10 text-right">
-                {total > 0 ? ((seg.value / total) * 100).toFixed(1) : 0}%
-              </Text>
-            </View>
-          </View>
-        )
-      })}
-    </View>
-  )
-}
-
-function GroupRow({ seg, total, fmt }: { seg: DonutSegment; total: number; fmt: (n: number) => string }) {
-  return (
-    <View className="flex-row items-center justify-between bg-dark-800 border border-dark-600 rounded-xl px-4 py-3">
-      <View className="flex-row items-center gap-3">
-        <View className="w-3 h-3 rounded-full" style={{ backgroundColor: seg.color }} />
-        <Text className="text-dark-200 font-medium">{seg.label}</Text>
-      </View>
-      <View className="items-end">
-        <Text className="text-dark-200 font-semibold">{fmt(seg.value)}</Text>
-        <Text className="text-dark-500 text-xs">{total > 0 ? ((seg.value / total) * 100).toFixed(1) : 0}%</Text>
-      </View>
     </View>
   )
 }

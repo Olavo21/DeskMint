@@ -58,6 +58,7 @@ export function usePortfolioLots(assetId: string | null) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['portfolio-lots', assetId] })
+      queryClient.invalidateQueries({ queryKey: ['portfolio', 'lots-all'] })
     },
   })
 
@@ -72,8 +73,28 @@ export function usePortfolioLots(assetId: string | null) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['portfolio-lots', assetId] })
+      queryClient.invalidateQueries({ queryKey: ['portfolio', 'lots-all'] })
     },
   })
 
   return { ...query, create, remove }
+}
+
+// Todos os lotes do utilizador (só o necessário para o custo das posições na
+// Carteira: lib/portfolioGroups.ts → costBasis).
+export function useAllPortfolioLots() {
+  const session = useAuthStore((s) => s.session)
+  return useQuery({
+    queryKey: ['portfolio', 'lots-all', session?.user.id],
+    enabled: !!session,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('dm_portfolio_lots')
+        .select('asset_id, quantity, unit_price')
+        .eq('user_id', session!.user.id)
+      if (error) throw error
+      return (data ?? []).map((l) => ({ asset_id: l.asset_id, quantity: Number(l.quantity), unit_price: Number(l.unit_price) }))
+    },
+  })
 }

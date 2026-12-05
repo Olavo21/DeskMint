@@ -18,6 +18,8 @@ interface Props {
   thickness?: number
   centerLabel?: string
   centerSub?: string
+  /** Conteúdo próprio para o centro (substitui centerLabel/centerSub). */
+  center?: React.ReactNode
   showSegmentLabels?: boolean
 }
 
@@ -81,6 +83,7 @@ export default function DonutChart({
   thickness = 34,
   centerLabel,
   centerSub,
+  center,
   showSegmentLabels = false,
 }: Props) {
   const fmt = useFmt()
@@ -244,7 +247,8 @@ export default function DonutChart({
           }}
         >
           <Animated.View style={{ opacity: fadeAnim, alignItems: 'center' }}>
-            {centerLabel && (
+            {center}
+            {!center && centerLabel && (
               <Text
                 style={{ color: '#134e4a', fontSize: 16, fontWeight: '800', textAlign: 'center' }}
                 numberOfLines={2}
@@ -253,7 +257,7 @@ export default function DonutChart({
                 {centerLabel}
               </Text>
             )}
-            {centerSub && (
+            {!center && centerSub && (
               <Text style={{ color: '#64748b', fontSize: 11, textAlign: 'center', marginTop: 3, fontWeight: '500' }}>
                 {centerSub}
               </Text>

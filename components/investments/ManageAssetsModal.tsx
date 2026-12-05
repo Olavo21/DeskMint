@@ -136,7 +136,7 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
               <Switch
                 value={editState.isSatellite}
                 onValueChange={(v) => setEditState((prev) => prev ? { ...prev, isSatellite: v } : prev)}
-                trackColor={{ false: colors.line, true: colors.accent }}
+                trackColor={{ false: colors.neutralBar, true: colors.accent }}
                 thumbColor={colors.surface}
                 accessibilityLabel={t('investments.satellite')}
               />
