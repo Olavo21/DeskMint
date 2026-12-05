@@ -19,7 +19,10 @@ export default function HomeHeader() {
     weekday: 'long', day: 'numeric', month: 'long',
   }).format(new Date())
   const today = raw.charAt(0).toUpperCase() + raw.slice(1)
-  const firstName = profile?.name?.split(' ')[0]
+  // Sem nome, ou com o email no lugar do nome (quem não preencheu o nome no
+  // registo), mostra só "Olá".
+  const rawName = profile?.name?.trim() ?? ''
+  const firstName = rawName && !rawName.includes('@') ? rawName.split(' ')[0] : null
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingBottom: 4, paddingHorizontal: 4 }}>

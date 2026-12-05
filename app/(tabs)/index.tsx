@@ -418,15 +418,17 @@ function ProjectionCard({ startingCapital, profile }: { startingCapital: number;
 
   // ── Cálculo ───────────────────────────────────────────────────────────────
   const result = computeProjection({ startingCapital, monthlyInvest: pmt, annualRate: rate, years })
+  // O nome do perfil explica de onde vem a taxa: cada perfil tem a sua.
+  const investorLabel = t(INVESTOR_TYPE_KEYS[profile!.investor_type!] ?? 'investorTypes.moderate')
 
   return (
     <View style={{ ...HOME_CARD, gap: 12 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+      <View style={{ gap: 2 }}>
         <Text style={{ fontSize: 16, fontWeight: '600', color: colors.ink }}>
           {t('dashboard.projectionTitle', { years })}
         </Text>
-        <Text style={{ fontSize: 12, color: colors.muted, flexShrink: 1, textAlign: 'right' }}>
-          {t('dashboard.projectionMeta', { rate: pctFmt(rate, 0) })}
+        <Text style={{ fontSize: 12, color: colors.muted }}>
+          {t('dashboard.projectionMeta', { profile: investorLabel, rate: pctFmt(rate, 0) })}
         </Text>
       </View>
       {/* Número principal em euros de hoje: é o que fica na cabeça, e o nominal a
