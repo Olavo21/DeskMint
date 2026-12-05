@@ -17,15 +17,17 @@ import { CURRENCIES, getSavedCurrency, saveUserCurrency, type SupportedCurrency 
 import { usePreferencesStore } from '../stores/preferencesStore'
 import { saveTickerBarEnabled } from '../lib/tickerBarPref'
 import ThemedSwitch from '../components/ui/ThemedSwitch'
+import Header from '../components/ui/Header'
+import { colors } from '../lib/theme'
 
 type InvestorType = 'CONSERVATIVE' | 'MODERATE' | 'AGGRESSIVE' | 'SPECULATIVE'
 type TimeHorizon  = 'SHORT' | 'MEDIUM' | 'LONG'
 
-const INVESTOR_TYPES: { key: InvestorType; label: string; color: string }[] = [
-  { key: 'CONSERVATIVE', label: 'Conservador',  color: '#22c55e' },
-  { key: 'MODERATE',     label: 'Moderado',     color: '#3b82f6' },
-  { key: 'AGGRESSIVE',   label: 'Agressivo',    color: '#f59e0b' },
-  { key: 'SPECULATIVE',  label: 'Especulativo', color: '#ef4444' },
+const INVESTOR_TYPES: { key: InvestorType; label: string }[] = [
+  { key: 'CONSERVATIVE', label: 'Conservador', },
+  { key: 'MODERATE',     label: 'Moderado', },
+  { key: 'AGGRESSIVE',   label: 'Agressivo', },
+  { key: 'SPECULATIVE',  label: 'Especulativo', },
 ]
 
 const HORIZONS: { key: TimeHorizon; label: string; sub: string }[] = [
@@ -137,7 +139,7 @@ export default function DefinicoesScreen() {
 
   const soma    = needs + wants + savings
   const somaOk  = soma === 100
-  const planColor = PLAN_COLORS[plan.plan as keyof typeof PLAN_COLORS] ?? '#64748b'
+  const planColor = PLAN_COLORS[plan.plan as keyof typeof PLAN_COLORS] ?? colors.muted
   const planName  = PLAN_NAMES[plan.plan  as keyof typeof PLAN_NAMES]  ?? plan.plan
 
   async function guardar() {
@@ -169,19 +171,8 @@ export default function DefinicoesScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#0f172a' }}>
-
-      {/* ── Barra de topo ─────────────────────────────────────────── */}
-      <View style={{
-        flexDirection: 'row', alignItems: 'center', gap: 12,
-        paddingHorizontal: 16, paddingVertical: 14,
-        borderBottomWidth: 1, borderBottomColor: '#1e293b',
-      }}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="arrow-back-outline" size={22} color="#64748b" />
-        </TouchableOpacity>
-        <Text style={{ color: '#f8fafc', fontSize: 17, fontWeight: '700', flex: 1 }}>Definições</Text>
-      </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <Header title={t('navigation.settings')} showBack />
 
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 14 }}
@@ -189,16 +180,16 @@ export default function DefinicoesScreen() {
       >
 
         {/* ── Perfil de Investidor ─────────────────────────────────── */}
-        <View style={{ backgroundColor: '#1e293b', borderRadius: 20, borderWidth: 1, borderColor: '#334155', padding: 20 }}>
-          <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 2 }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 20 }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 2 }}>
             Perfil de Investidor
           </Text>
-          <Text style={{ color: '#64748b', fontSize: 12, marginBottom: 16 }}>
+          <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 16 }}>
             Usado para personalizar recomendações e metas
           </Text>
 
           {/* Tipo de investidor */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>Tipo</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 12, fontWeight: '600', marginBottom: 8 }}>Tipo</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
             {INVESTOR_TYPES.map((t) => {
               const active = investorType === t.key
@@ -211,12 +202,12 @@ export default function DefinicoesScreen() {
                     flexDirection: 'row', alignItems: 'center', gap: 6,
                     paddingHorizontal: 14, paddingVertical: 8,
                     borderRadius: 10, borderWidth: 1.5,
-                    borderColor: active ? t.color : '#334155',
-                    backgroundColor: active ? t.color + '18' : 'transparent',
+                    borderColor: active ? colors.accent : colors.neutralBar,
+                    backgroundColor: active ? colors.accentSoft : colors.surface,
                   }}
                 >
-                  {active && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.color }} />}
-                  <Text style={{ color: active ? t.color : '#64748b', fontSize: 12, fontWeight: active ? '700' : '500' }}>
+                  {active && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent }} />}
+                  <Text style={{ color: active ? colors.accent : colors.inkSoft, fontSize: 12, fontWeight: active ? '700' : '500' }}>
                     {t.label}
                   </Text>
                 </TouchableOpacity>
@@ -226,7 +217,7 @@ export default function DefinicoesScreen() {
 
           {/* O "Objetivo" (invest_goal) saiu na 1.9.0: não era usado em lado nenhum. */}
           {/* Horizonte temporal */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>Horizonte Temporal</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 12, fontWeight: '600', marginBottom: 8 }}>Horizonte Temporal</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {HORIZONS.map((h) => {
               const active = timeHorizon === h.key
@@ -238,14 +229,14 @@ export default function DefinicoesScreen() {
                   style={{
                     flex: 1, alignItems: 'center', paddingVertical: 10,
                     borderRadius: 10, borderWidth: 1.5,
-                    borderColor: active ? '#8b5cf6' : '#334155',
-                    backgroundColor: active ? '#8b5cf618' : 'transparent',
+                    borderColor: active ? colors.accent : colors.neutralBar,
+                    backgroundColor: active ? colors.accentSoft : colors.surface,
                   }}
                 >
-                  <Text style={{ color: active ? '#8b5cf6' : '#64748b', fontSize: 12, fontWeight: active ? '700' : '500' }}>
+                  <Text style={{ color: active ? colors.accent : colors.inkSoft, fontSize: 12, fontWeight: active ? '700' : '500' }}>
                     {h.label}
                   </Text>
-                  <Text style={{ color: active ? '#8b5cf680' : '#475569', fontSize: 10, marginTop: 2 }}>
+                  <Text style={{ color: active ? colors.accent : colors.muted, fontSize: 10, marginTop: 2 }}>
                     {h.sub}
                   </Text>
                 </TouchableOpacity>
@@ -254,69 +245,69 @@ export default function DefinicoesScreen() {
           </View>
 
           {/* Aporte Mensal */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8, marginTop: 18 }}>
+          <Text style={{ color: colors.inkSoft, fontSize: 12, fontWeight: '600', marginBottom: 8, marginTop: 18 }}>
             Aporte Mensal
           </Text>
           <View style={{
             flexDirection: 'row', alignItems: 'center',
-            backgroundColor: '#0f172a', borderRadius: 10,
-            borderWidth: 1.5, borderColor: '#334155',
+            backgroundColor: colors.surfaceMuted, borderRadius: 10,
+            borderWidth: 1, borderColor: colors.line,
             paddingHorizontal: 14, paddingVertical: 10,
           }}>
-            <Text style={{ color: '#475569', fontSize: 16, fontWeight: '600', marginRight: 6 }}>€</Text>
+            <Text style={{ color: colors.muted, fontSize: 16, fontWeight: '600', marginRight: 6 }}>€</Text>
             <TextInput
               value={monthlyInvest}
               onChangeText={(t) => setMonthlyInvest(t.replace(/[^0-9,.]/g, ''))}
               keyboardType="decimal-pad"
               placeholder="0"
-              placeholderTextColor="#475569"
-              style={{ color: '#f8fafc', fontSize: 16, fontWeight: '600', flex: 1 }}
+              placeholderTextColor={colors.subtle}
+              style={{ color: colors.ink, fontSize: 16, fontWeight: '600', flex: 1 }}
             />
           </View>
-          <Text style={{ color: '#475569', fontSize: 11, marginTop: 5 }}>
+          <Text style={{ color: colors.muted, fontSize: 11, marginTop: 5 }}>
             Valor que planeias investir mensalmente
           </Text>
         </View>
 
         {/* ── Regra Orçamental ─────────────────────────────────────── */}
-        <View style={{ backgroundColor: '#1e293b', borderRadius: 20, borderWidth: 1, borderColor: '#334155', padding: 20 }}>
-          <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 2 }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 20 }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 2 }}>
             Regra Orçamental
           </Text>
-          <Text style={{ color: '#64748b', fontSize: 12, marginBottom: 14 }}>
+          <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 14 }}>
             Define como distribuir o teu rendimento mensal
           </Text>
 
-          <StepperInput label="Necessidades" value={needs}   step={5} min={5} max={90} suffix="%" onChange={setNeeds}   layout="horizontal" dotColor="#f59e0b" valueColor="#f59e0b" controlHeight={42} />
-          <View style={{ height: 1, backgroundColor: '#0f172a' }} />
-          <StepperInput label="Lazer"        value={wants}   step={5} min={5} max={90} suffix="%" onChange={setWants}   layout="horizontal" dotColor="#8b5cf6" valueColor="#8b5cf6" controlHeight={42} />
-          <View style={{ height: 1, backgroundColor: '#0f172a' }} />
-          <StepperInput label="Poupança"     value={savings} step={5} min={5} max={90} suffix="%" onChange={setSavings} layout="horizontal" dotColor="#2dd4bf"                       controlHeight={42} />
+          <StepperInput label="Necessidades" value={needs}   step={5} min={5} max={90} suffix="%" onChange={setNeeds}   layout="horizontal" dotColor={colors.expense} valueColor={colors.expense} controlHeight={42} />
+          <View style={{ height: 1, backgroundColor: colors.line }} />
+          <StepperInput label="Lazer"        value={wants}   step={5} min={5} max={90} suffix="%" onChange={setWants}   layout="horizontal" dotColor={colors.wants} valueColor={colors.wants} controlHeight={42} />
+          <View style={{ height: 1, backgroundColor: colors.line }} />
+          <StepperInput label="Poupança"     value={savings} step={5} min={5} max={90} suffix="%" onChange={setSavings} layout="horizontal" dotColor={colors.accent} valueColor={colors.accent} controlHeight={42} />
 
           {/* Barra tricolor */}
-          <View style={{ flexDirection: 'row', height: 10, borderRadius: 6, overflow: 'hidden', backgroundColor: '#0f172a', marginTop: 18 }}>
-            <View style={{ flex: needs,   backgroundColor: '#f59e0b' }} />
-            <View style={{ flex: wants,   backgroundColor: '#8b5cf6' }} />
-            <View style={{ flex: savings, backgroundColor: '#2dd4bf' }} />
-            {soma < 100 && <View style={{ flex: 100 - soma, backgroundColor: '#334155' }} />}
+          <View style={{ flexDirection: 'row', height: 10, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.track, marginTop: 18 }}>
+            <View style={{ flex: needs,   backgroundColor: colors.expense }} />
+            <View style={{ flex: wants,   backgroundColor: colors.wants }} />
+            <View style={{ flex: savings, backgroundColor: colors.accent }} />
+            {soma < 100 && <View style={{ flex: 100 - soma, backgroundColor: colors.neutralBar }} />}
           </View>
 
           {/* Indicador soma */}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
-            <Text style={{ color: '#475569', fontSize: 12 }}>Total alocado</Text>
+            <Text style={{ color: colors.muted, fontSize: 12 }}>Total alocado</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={{ color: somaOk ? '#34d399' : '#ef4444', fontSize: 14, fontWeight: '700' }}>
+              <Text style={{ color: somaOk ? colors.accent : colors.dangerText, fontSize: 14, fontWeight: '700' }}>
                 {soma}%
               </Text>
               <Ionicons
                 name={somaOk ? 'checkmark-circle' : 'close-circle'}
                 size={16}
-                color={somaOk ? '#34d399' : '#ef4444'}
+                color={somaOk ? colors.accent : colors.dangerText}
               />
             </View>
           </View>
           {!somaOk && (
-            <Text style={{ color: '#ef4444', fontSize: 11, marginTop: 4 }}>
+            <Text style={{ color: colors.dangerText, fontSize: 11, marginTop: 4 }}>
               {soma < 100
                 ? `A soma tem de ser 100%. Faltam +${100 - soma}%.`
                 : `A soma tem de ser 100%. Excede em ${soma - 100}%.`}
@@ -329,34 +320,34 @@ export default function DefinicoesScreen() {
           onPress={guardar}
           disabled={!somaOk || saving}
           style={{
-            backgroundColor: !somaOk || saving ? '#1e293b' : '#14b8a6',
+            backgroundColor: !somaOk || saving ? colors.surfaceMuted : colors.accent,
             borderRadius: 16, padding: 16, alignItems: 'center',
             borderWidth: 1,
-            borderColor: !somaOk || saving ? '#334155' : '#14b8a6',
+            borderColor: !somaOk || saving ? colors.line : colors.accent,
           }}
         >
           {saving ? (
-            <ActivityIndicator size="small" color="#ccfbef" />
+            <ActivityIndicator size="small" color={colors.onBrand} />
           ) : success ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Ionicons name="checkmark-circle" size={18} color="#ccfbef" />
-              <Text style={{ color: '#ccfbef', fontSize: 15, fontWeight: '700' }}>Guardado!</Text>
+              <Ionicons name="checkmark-circle" size={18} color={colors.onBrand} />
+              <Text style={{ color: colors.onBrand, fontSize: 15, fontWeight: '700' }}>Guardado!</Text>
             </View>
           ) : (
-            <Text style={{ color: !somaOk ? '#475569' : '#ccfbef', fontSize: 15, fontWeight: '700' }}>
+            <Text style={{ color: !somaOk ? colors.muted : colors.onBrand, fontSize: 15, fontWeight: '700' }}>
               Guardar alterações
             </Text>
           )}
         </TouchableOpacity>
 
         {/* ── Língua & Moeda ─────────────────────────────────────────── */}
-        <View style={{ backgroundColor: '#1e293b', borderRadius: 20, borderWidth: 1, borderColor: '#334155', padding: 20 }}>
-          <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 14 }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 20 }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 14 }}>
             Língua & Moeda
           </Text>
 
           {/* Idioma */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>Idioma</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 12, fontWeight: '600', marginBottom: 8 }}>Idioma</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 18 }}>
             {LANGUAGES.map((l) => {
               const active = currentLang === l.code
@@ -368,12 +359,12 @@ export default function DefinicoesScreen() {
                   style={{
                     flex: 1, alignItems: 'center', paddingVertical: 10,
                     borderRadius: 10, borderWidth: 1.5,
-                    borderColor: active ? '#14b8a6' : '#334155',
-                    backgroundColor: active ? '#14b8a618' : 'transparent',
+                    borderColor: active ? colors.accent : colors.neutralBar,
+                    backgroundColor: active ? colors.accentSoft : colors.surface,
                   }}
                 >
                   <Text style={{ fontSize: 18, marginBottom: 2 }}>{l.flag}</Text>
-                  <Text style={{ color: active ? '#14b8a6' : '#64748b', fontSize: 11, fontWeight: active ? '700' : '500' }}>
+                  <Text style={{ color: active ? colors.accent : colors.inkSoft, fontSize: 11, fontWeight: active ? '700' : '500' }}>
                     {l.label}
                   </Text>
                 </TouchableOpacity>
@@ -382,7 +373,7 @@ export default function DefinicoesScreen() {
           </View>
 
           {/* Moeda */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>Moeda Principal</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 12, fontWeight: '600', marginBottom: 8 }}>Moeda Principal</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
             {Object.values(CURRENCIES).map((c) => {
               const active = currency === c.code
@@ -395,14 +386,14 @@ export default function DefinicoesScreen() {
                     flexDirection: 'row', alignItems: 'center', gap: 6,
                     paddingHorizontal: 12, paddingVertical: 8,
                     borderRadius: 10, borderWidth: 1.5,
-                    borderColor: active ? '#f59e0b' : '#334155',
-                    backgroundColor: active ? '#f59e0b18' : 'transparent',
+                    borderColor: active ? colors.accent : colors.neutralBar,
+                    backgroundColor: active ? colors.accentSoft : colors.surface,
                   }}
                 >
-                  <Text style={{ color: active ? '#f59e0b' : '#475569', fontSize: 13, fontWeight: '700' }}>
+                  <Text style={{ color: active ? colors.accent : colors.muted, fontSize: 13, fontWeight: '700' }}>
                     {c.symbol}
                   </Text>
-                  <Text style={{ color: active ? '#f59e0b' : '#64748b', fontSize: 12, fontWeight: active ? '700' : '500' }}>
+                  <Text style={{ color: active ? colors.accent : colors.inkSoft, fontSize: 12, fontWeight: active ? '700' : '500' }}>
                     {c.code}
                   </Text>
                 </TouchableOpacity>
@@ -411,7 +402,7 @@ export default function DefinicoesScreen() {
           </View>
 
           {/* País */}
-          <Text style={{ color: '#94a3b8', fontSize: 11, fontWeight: '600', marginBottom: 8 }}>{t('settings.country')}</Text>
+          <Text style={{ color: colors.inkSoft, fontSize: 12, fontWeight: '600', marginBottom: 8 }}>{t('settings.country')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {COUNTRIES.map((c) => {
               const active = country === c.code
@@ -423,11 +414,11 @@ export default function DefinicoesScreen() {
                   style={{
                     paddingHorizontal: 12, paddingVertical: 8,
                     borderRadius: 10, borderWidth: 1.5,
-                    borderColor: active ? '#8b5cf6' : '#334155',
-                    backgroundColor: active ? '#8b5cf618' : 'transparent',
+                    borderColor: active ? colors.accent : colors.neutralBar,
+                    backgroundColor: active ? colors.accentSoft : colors.surface,
                   }}
                 >
-                  <Text style={{ color: active ? '#8b5cf6' : '#64748b', fontSize: 12, fontWeight: active ? '700' : '500' }}>
+                  <Text style={{ color: active ? colors.accent : colors.inkSoft, fontSize: 12, fontWeight: active ? '700' : '500' }}>
                     {t(`countries.${c.code}`)} {c.flag}
                   </Text>
                 </TouchableOpacity>
@@ -437,15 +428,15 @@ export default function DefinicoesScreen() {
         </View>
 
         {/* ── Ecrã ──────────────────────────────────────────────────── */}
-        <View style={{ backgroundColor: '#1e293b', borderRadius: 20, borderWidth: 1, borderColor: '#334155', overflow: 'hidden' }}>
-          <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', padding: 16, paddingBottom: 8 }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', padding: 16, paddingBottom: 8 }}>
             Ecrã
           </Text>
 
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#0f172a' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: colors.line }}>
             <View style={{ flex: 1, marginRight: 12 }}>
-              <Text style={{ color: '#94a3b8', fontSize: 13, fontWeight: '600' }}>Ticker Bar</Text>
-              <Text style={{ color: '#475569', fontSize: 11, marginTop: 2 }}>
+              <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '600' }}>Ticker Bar</Text>
+              <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>
                 Faixa de cotações a deslizar no topo do Portfolio
               </Text>
             </View>
@@ -457,21 +448,21 @@ export default function DefinicoesScreen() {
         </View>
 
         {/* ── Conta ─────────────────────────────────────────────────── */}
-        <View style={{ backgroundColor: '#1e293b', borderRadius: 20, borderWidth: 1, borderColor: '#334155', overflow: 'hidden' }}>
-          <Text style={{ color: '#475569', fontSize: 10, fontWeight: '600', letterSpacing: 1.5, textTransform: 'uppercase', padding: 16, paddingBottom: 8 }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase', padding: 16, paddingBottom: 8 }}>
             Conta
           </Text>
 
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#0f172a' }}>
-            <Text style={{ color: '#64748b', fontSize: 13 }}>Nome</Text>
-            <Text style={{ color: '#94a3b8', fontSize: 13 }}>{profile?.name ?? '—'}</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: colors.line }}>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>Nome</Text>
+            <Text style={{ color: colors.ink, fontSize: 13 }}>{profile?.name ?? '—'}</Text>
           </View>
 
           {/* Com preços: o plano de cada um. Sem preços (testes): só o selo de
               Founder, para quem o é; os outros não veem linha de plano. */}
           {SHOW_PRICING ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#0f172a' }}>
-              <Text style={{ color: '#64748b', fontSize: 13 }}>Plano</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: colors.line }}>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>Plano</Text>
               <View style={{ backgroundColor: planColor + '20', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: planColor + '40' }}>
                 <Text style={{ color: planColor, fontSize: 12, fontWeight: '700' }}>
                   {plan.isFounder ? `Founder #${plan.founderNumber ?? '?'}` : planName}
@@ -479,8 +470,8 @@ export default function DefinicoesScreen() {
               </View>
             </View>
           ) : plan.isFounder ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: '#0f172a' }}>
-              <Text style={{ color: '#64748b', fontSize: 13 }}>{t('settings.founderLabel')}</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13, borderTopWidth: 1, borderTopColor: colors.line }}>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{t('settings.founderLabel')}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: PLAN_COLORS.FOUNDER + '20', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1, borderColor: PLAN_COLORS.FOUNDER + '40' }}>
                 <Text style={{ fontSize: 11 }}>⭐</Text>
                 <Text style={{ color: PLAN_COLORS.FOUNDER, fontSize: 12, fontWeight: '700' }}>
@@ -494,19 +485,19 @@ export default function DefinicoesScreen() {
 
           <TouchableOpacity
             onPress={() => supabase.auth.signOut()}
-            style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: '#0f172a' }}
+            style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: colors.line }}
           >
-            <Text style={{ color: '#ef4444', fontSize: 13, fontWeight: '600' }}>Terminar sessão</Text>
-            <Ionicons name="log-out-outline" size={18} color="#ef4444" />
+            <Text style={{ color: colors.dangerText, fontSize: 13, fontWeight: '600' }}>Terminar sessão</Text>
+            <Ionicons name="log-out-outline" size={18} color={colors.dangerText} />
           </TouchableOpacity>
         </View>
 
-        <Text style={{ color: '#334155', fontSize: 10, textAlign: 'center', lineHeight: 15 }}>
+        <Text style={{ color: colors.subtle, fontSize: 10, textAlign: 'center', lineHeight: 15 }}>
           DeskMint · Finanças pessoais
         </Text>
         {/* Identifica o binário instalado: já se testou o build errado sem dar por isso
             (13 contra 14, 15 contra 16), e o APK preview contra o da Play. */}
-        <Text style={{ color: '#94a3b8', fontSize: 10, textAlign: 'center', lineHeight: 15 }}>
+        <Text style={{ color: colors.subtle, fontSize: 10, textAlign: 'center', lineHeight: 15 }}>
           {appVersion} ({versionCode ?? '?'}) · {buildChannel}
         </Text>
 

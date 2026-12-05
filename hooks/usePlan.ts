@@ -1,3 +1,4 @@
+import { colors } from '../lib/theme'
 import { useAuthStore } from '../stores/authStore'
 import { SHOW_PRICING } from '../lib/config'
 
@@ -43,9 +44,9 @@ export const PLAN_NAMES: Record<Plan, string> = {
 }
 
 export const PLAN_COLORS: Record<Plan, string> = {
-  FREE:    '#64748b',
-  PRO:     '#8b5cf6',
-  FOUNDER: '#f59e0b',
+  FREE:    colors.muted,
+  PRO:     colors.wants,
+  FOUNDER: colors.warning,
 }
 
 export const FOUNDER_SLOTS = 10
