@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useExpenseCategories } from '../../hooks/useExpenseCategories'
 import { useExpenses } from '../../hooks/useExpenses'
 import { useIncome } from '../../hooks/useIncome'
+import { colors } from '../../lib/theme'
 
 const TODAY = new Date()
 const THIS_MONTH = TODAY.getMonth() + 1
@@ -133,22 +134,22 @@ export default function QuickAddFab() {
         >
           <View style={{
             width: 56, height: 56, borderRadius: 28,
-            backgroundColor: '#0d9488',
+            backgroundColor: colors.accent,
             alignItems: 'center', justifyContent: 'center',
-            shadowColor: '#0d9488', shadowOpacity: 0.45, shadowRadius: 10, elevation: 10,
+            shadowColor: colors.accent, shadowOpacity: 0.45, shadowRadius: 10, elevation: 10,
           }}>
-            <Ionicons name="add" size={28} color="white" />
+            <Ionicons name="add" size={28} color={colors.onBrand} />
           </View>
         </Animated.View>
       </View>
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={close} statusBarTranslucent>
-        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={close}>
+        <Pressable style={{ flex: 1, backgroundColor: colors.scrim }} onPress={close}>
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
               position: 'absolute', bottom: 0, left: 0, right: 0,
-              backgroundColor: '#f8faf9',
+              backgroundColor: colors.surface,
               borderTopLeftRadius: 24, borderTopRightRadius: 24,
               paddingTop: 18, paddingBottom: 18 + insets.bottom,
               paddingHorizontal: 20,
@@ -158,7 +159,7 @@ export default function QuickAddFab() {
 
               {/* Toggle Despesa / Rendimento */}
               <View style={{
-                flexDirection: 'row', backgroundColor: '#f1f5f9',
+                flexDirection: 'row', backgroundColor: colors.surfaceMuted,
                 borderRadius: 10, padding: 3, marginBottom: 16,
               }}>
                 {(['expense', 'income'] as Mode[]).map((m) => {
@@ -170,12 +171,12 @@ export default function QuickAddFab() {
                       activeOpacity={0.8}
                       style={{
                         flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center',
-                        backgroundColor: active ? '#ffffff' : 'transparent',
-                        shadowColor: active ? '#000' : 'transparent',
+                        backgroundColor: active ? colors.surface : 'transparent',
+                        shadowColor: active ? colors.shadow : 'transparent',
                         shadowOpacity: 0.06, shadowRadius: 3, elevation: active ? 2 : 0,
                       }}
                     >
-                      <Text style={{ fontSize: 13, fontWeight: '600', color: active ? '#0f172a' : '#94a3b8' }}>
+                      <Text style={{ fontSize: 13, fontWeight: '600', color: active ? colors.ink : colors.subtle }}>
                         {m === 'expense' ? '💸 Despesa' : '💰 Rendimento'}
                       </Text>
                     </TouchableOpacity>
@@ -184,28 +185,28 @@ export default function QuickAddFab() {
               </View>
 
               {/* Prompt */}
-              <Text style={{ color: '#64748b', fontSize: 13, marginBottom: 10, textAlign: 'center' }}>
+              <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 10, textAlign: 'center' }}>
                 {mode === 'expense' ? 'Quanto gastaste?' : 'Qual o teu rendimento líquido?'}
               </Text>
 
               {/* Input de valor */}
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
-                <Text style={{ color: '#0f172a', fontSize: 32, fontWeight: '700', marginRight: 4 }}>€</Text>
+                <Text style={{ color: colors.ink, fontSize: 32, fontWeight: '700', marginRight: 4 }}>€</Text>
                 <TextInput
                   value={amount}
                   onChangeText={setAmount}
                   keyboardType="decimal-pad"
                   placeholder="0,00"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor={colors.subtle}
                   autoFocus
-                  style={{ color: '#0f172a', fontSize: 32, fontWeight: '700', minWidth: 80, textAlign: 'center' }}
+                  style={{ color: colors.ink, fontSize: 32, fontWeight: '700', minWidth: 80, textAlign: 'center' }}
                 />
               </View>
 
               {/* Modo Despesa — grelha de categorias */}
               {mode === 'expense' && (
                 <>
-                  <Text style={{ color: '#64748b', fontSize: 13, marginBottom: 10 }}>
+                  <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 10 }}>
                     {amountValid ? 'Escolhe a categoria' : 'Escreve o valor para continuar'}
                   </Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, opacity: amountValid ? 1 : 0.4 }}>
@@ -216,16 +217,16 @@ export default function QuickAddFab() {
                         disabled={!amountValid || !!savingId}
                         style={{
                           width: '30%', alignItems: 'center', gap: 4,
-                          backgroundColor: '#ffffff',
-                          borderWidth: 1, borderColor: '#e2e8f0',
+                          backgroundColor: colors.surface,
+                          borderWidth: 1, borderColor: colors.line,
                           borderRadius: 14, paddingVertical: 12,
                         }}
                       >
                         {savingId === cat.id
-                          ? <ActivityIndicator size="small" color="#0d9488" />
+                          ? <ActivityIndicator size="small" color={colors.accent} />
                           : <Text style={{ fontSize: 22 }}>{cat.icon ?? '💸'}</Text>
                         }
-                        <Text style={{ color: '#334155', fontSize: 11, textAlign: 'center' }} numberOfLines={1}>
+                        <Text style={{ color: colors.inkSoft, fontSize: 11, textAlign: 'center' }} numberOfLines={1}>
                           {cat.name}
                         </Text>
                       </TouchableOpacity>
@@ -241,18 +242,18 @@ export default function QuickAddFab() {
                   disabled={!amountValid || savingIncome}
                   activeOpacity={0.85}
                   style={{
-                    backgroundColor: amountValid ? '#0d9488' : '#e2e8f0',
+                    backgroundColor: amountValid ? colors.accent : colors.track,
                     borderRadius: 14, paddingVertical: 16, alignItems: 'center',
                     opacity: amountValid ? 1 : 0.5,
-                    shadowColor: '#0d9488',
+                    shadowColor: colors.accent,
                     shadowOffset: { width: 0, height: 4 },
                     shadowOpacity: amountValid ? 0.25 : 0,
                     shadowRadius: 8, elevation: amountValid ? 4 : 0,
                   }}
                 >
                   {savingIncome
-                    ? <ActivityIndicator color="white" />
-                    : <Text style={{ color: amountValid ? 'white' : '#94a3b8', fontWeight: '700', fontSize: 15 }}>
+                    ? <ActivityIndicator color={colors.onBrand} />
+                    : <Text style={{ color: amountValid ? colors.onBrand : colors.subtle, fontWeight: '700', fontSize: 15 }}>
                         Guardar Rendimento
                       </Text>
                   }

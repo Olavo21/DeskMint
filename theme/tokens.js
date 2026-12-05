@@ -48,6 +48,7 @@ const colors = {
   dangerSoft: '#FEF2F2',   // fundo de células/blocos negativos (dias com comissão cancelada)
 
   // Camadas
+  shadow: '#0F172A',       // sombras (shadowColor)
   scrim: 'rgba(15,23,42,0.35)', // fundo escurecido atrás de folhas e modais
 }
 

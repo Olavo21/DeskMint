@@ -31,13 +31,13 @@ const REAL_YEAR  = REAL_TODAY.getFullYear()
 type AssetWithLiveDebt = DmAsset & { effectiveDebt: number; linkedCredit?: DmCredit }
 
 const CARD = {
-  backgroundColor: '#ffffff',
+  backgroundColor: colors.surface,
   borderRadius: 16,
   borderWidth: 1,
-  borderColor: '#e2e8f0',
+  borderColor: colors.line,
   flex: 1,
   padding: 16,
-  shadowColor: '#000',
+  shadowColor: colors.shadow,
   shadowOffset: { width: 0, height: 1 },
   shadowOpacity: 0.05,
   shadowRadius: 3,
@@ -53,14 +53,14 @@ function MiniCard({ label, value, sub, icon, color, onPress }: {
         <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: color + '1a' }}>
           <Ionicons name={icon as any} size={14} color={color} />
         </View>
-        <Text style={{ color: '#64748b', fontSize: 10, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' }} numberOfLines={1}>
+        <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' }} numberOfLines={1}>
           {label}
         </Text>
       </View>
-      <Text style={{ color: '#0f172a', fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={{ color: colors.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-      {sub && <Text style={{ color: '#94a3b8', fontSize: 10, marginTop: 5 }}>{sub}</Text>}
+      {sub && <Text style={{ color: colors.subtle, fontSize: 10, marginTop: 5 }}>{sub}</Text>}
     </TouchableOpacity>
   )
 }
@@ -69,19 +69,19 @@ function DashboardError({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation()
   return (
     <View className="items-center justify-center mt-20 px-6">
-      <Ionicons name="cloud-offline-outline" size={48} color="#94a3b8" />
-      <Text className="text-dark-50 text-base font-semibold mt-4 text-center">
+      <Ionicons name="cloud-offline-outline" size={48} color={colors.subtle} />
+      <Text className="text-ink text-base font-semibold mt-4 text-center">
         {t('dashboard.noConnection')}
       </Text>
-      <Text className="text-dark-400 text-sm mt-1 text-center">
+      <Text className="text-muted text-sm mt-1 text-center">
         {t('dashboard.checkConnection')}
       </Text>
       <TouchableOpacity
         onPress={onRetry}
-        className="bg-mint-600 rounded-xl px-5 py-3 mt-5 flex-row items-center gap-2"
+        className="bg-accent rounded-xl px-5 py-3 mt-5 flex-row items-center gap-2"
       >
-        <Ionicons name="refresh" size={16} color="white" />
-        <Text className="text-white font-semibold text-sm">{t('common.retry')}</Text>
+        <Ionicons name="refresh" size={16} color={colors.onBrand} />
+        <Text className="text-on-brand font-semibold text-sm">{t('common.retry')}</Text>
       </TouchableOpacity>
     </View>
   )
@@ -89,10 +89,10 @@ function DashboardError({ onRetry }: { onRetry: () => void }) {
 
 function KpiCard({ label, value, sub, valueColor }: { label: string; value: string; sub?: string; valueColor?: string }) {
   return (
-    <View className="bg-dark-800 rounded-2xl p-4 flex-1">
-      <Text className="text-dark-400 text-xs mb-1">{label}</Text>
-      <Text className="text-xl font-bold" style={{ color: valueColor ?? '#0f172a' }}>{value}</Text>
-      {sub ? <Text className="text-dark-400 text-xs mt-1">{sub}</Text> : null}
+    <View className="bg-surface rounded-2xl p-4 flex-1">
+      <Text className="text-muted text-xs mb-1">{label}</Text>
+      <Text className="text-xl font-bold" style={{ color: valueColor ?? colors.ink }}>{value}</Text>
+      {sub ? <Text className="text-muted text-xs mt-1">{sub}</Text> : null}
     </View>
   )
 }
@@ -105,35 +105,35 @@ function EmergencyCard({ atual, despesaMensal }: { atual: number; despesaMensal:
   const progress    = alvo > 0 ? Math.min(atual / alvo, 1) : 0
   const faltam      = Math.max(0, alvo - atual)
   const isOk        = progress >= 1
-  const barColor    = isOk ? '#14b8a6' : '#3b82f6'
+  const barColor    = isOk ? colors.accent : colors.wants
 
   return (
     <View style={{ ...CARD, overflow: 'hidden' }}>
       {/* Cabeçalho idêntico ao MiniCard */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-        <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#14b8a61a' }}>
-          <Ionicons name="shield-checkmark-outline" size={14} color="#14b8a6" />
+        <View style={{ width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft }}>
+          <Ionicons name="shield-checkmark-outline" size={14} color={colors.accent} />
         </View>
-        <Text style={{ color: '#64748b', fontSize: 10, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' }}>
+        <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' }}>
           {t('dashboard.emergencyCard')}
         </Text>
       </View>
 
       {/* Valor — mesma tipografia que MiniCard */}
-      <Text style={{ color: '#0f172a', fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={{ color: colors.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }} numberOfLines={1} adjustsFontSizeToFit>
         {fmt(atual)}
       </Text>
 
       {/* Linhas secundárias discretas */}
-      <Text style={{ color: '#94a3b8', fontSize: 10, marginTop: 4 }}>
+      <Text style={{ color: colors.subtle, fontSize: 10, marginTop: 4 }}>
         {isOk ? t('dashboard.goalReached') : t('dashboard.remaining', { amount: fmt(faltam) })}
       </Text>
-      <Text style={{ color: '#94a3b8', fontSize: 10, marginTop: 1 }}>
+      <Text style={{ color: colors.subtle, fontSize: 10, marginTop: 1 }}>
         {t('dashboard.targetLabel', { amount: fmt(alvo) })}
       </Text>
 
       {/* Barra em fluxo normal — sem position absolute */}
-      <View style={{ width: '100%', height: 4, backgroundColor: '#f1f5f9', borderRadius: 2, marginTop: 10, flexDirection: 'row', overflow: 'hidden' }}>
+      <View style={{ width: '100%', height: 4, backgroundColor: colors.surfaceMuted, borderRadius: 2, marginTop: 10, flexDirection: 'row', overflow: 'hidden' }}>
         {progress > 0 && <View style={{ flex: progress,     backgroundColor: barColor, borderRadius: 2 }} />}
         {progress < 1 && <View style={{ flex: 1 - progress                                             }} />}
       </View>
@@ -249,14 +249,14 @@ function AssetRow({
 
   if (isEditing) {
     return (
-      <View className="py-3 border-b border-dark-700">
+      <View className="py-3 border-b border-line">
         <TextInput
-          className="bg-dark-700 rounded-lg px-3 py-2 text-sm mb-2 border border-dark-600"
-          style={{ color: '#0f172a' }}
+          className="bg-surface-muted rounded-lg px-3 py-2 text-sm mb-2 border border-line"
+          style={{ color: colors.ink }}
           value={localName}
           onChangeText={setLocalName}
           placeholder="Nome"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={colors.subtle}
           autoFocus
           autoCorrect={false}
           autoComplete="off"
@@ -264,37 +264,37 @@ function AssetRow({
         />
         <View className="flex-row gap-2 mb-2">
           <TextInput
-            className="bg-dark-700 rounded-lg px-3 py-2 text-sm flex-1 border border-dark-600"
-            style={{ color: '#0f172a', minWidth: 0 }}
+            className="bg-surface-muted rounded-lg px-3 py-2 text-sm flex-1 border border-line"
+            style={{ color: colors.ink, minWidth: 0 }}
             value={localValue}
             onChangeText={setLocalValue}
             keyboardType="decimal-pad"
             placeholder="Valor de mercado"
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={colors.subtle}
             autoCorrect={false}
             autoComplete="off"
             importantForAutofill="no"
           />
           {isLinked ? (
-            <View className="flex-1 bg-dark-700 rounded-lg px-3 py-2 border border-dark-600 justify-center">
-              <Text className="text-dark-400 text-xs" numberOfLines={1}>{t('dashboard.debtAutomatic')}</Text>
+            <View className="flex-1 bg-surface-muted rounded-lg px-3 py-2 border border-line justify-center">
+              <Text className="text-muted text-xs" numberOfLines={1}>{t('dashboard.debtAutomatic')}</Text>
             </View>
           ) : (
             <TextInput
-              className="bg-dark-700 rounded-lg px-3 py-2 text-sm flex-1 border border-dark-600"
-              style={{ color: '#0f172a', minWidth: 0 }}
+              className="bg-surface-muted rounded-lg px-3 py-2 text-sm flex-1 border border-line"
+              style={{ color: colors.ink, minWidth: 0 }}
               value={localDebt}
               onChangeText={setLocalDebt}
               keyboardType="decimal-pad"
               placeholder="Dívida"
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={colors.subtle}
               autoCorrect={false}
               autoComplete="off"
               importantForAutofill="no"
             />
           )}
           <TouchableOpacity
-            className="bg-mint-600 rounded-lg px-4 items-center justify-center"
+            className="bg-accent rounded-lg px-4 items-center justify-center"
             onPress={() => {
               const val = parseFloat(localValue.replace(',', '.'))
               const debt = parseFloat(localDebt.replace(',', '.'))
@@ -303,22 +303,22 @@ function AssetRow({
               }
             }}
           >
-            <Ionicons name="checkmark" size={18} color="white" />
+            <Ionicons name="checkmark" size={18} color={colors.onBrand} />
           </TouchableOpacity>
           <TouchableOpacity
-            className="bg-dark-700 rounded-lg px-3 items-center justify-center"
+            className="bg-surface-muted rounded-lg px-3 items-center justify-center"
             onPress={onCancelEdit}
           >
-            <Ionicons name="close" size={18} color="#64748b" />
+            <Ionicons name="close" size={18} color={colors.muted} />
           </TouchableOpacity>
         </View>
 
         {isLinked ? (
-          <View className="flex-row items-center gap-1.5 bg-mint-900/40 rounded-lg px-2.5 py-1.5 self-start">
-            <Ionicons name="link" size={12} color="#2dd4bf" />
-            <Text className="text-mint-800 text-xs">{t('dashboard.linkedTo', { name: asset.linkedCredit!.name })}</Text>
+          <View className="flex-row items-center gap-1.5 bg-accent-soft/40 rounded-lg px-2.5 py-1.5 self-start">
+            <Ionicons name="link" size={12} color={colors.accent} />
+            <Text className="text-accent text-xs">{t('dashboard.linkedTo', { name: asset.linkedCredit!.name })}</Text>
             <TouchableOpacity onPress={() => onLinkCredit(asset.id, null)} hitSlop={8} className="ml-1">
-              <Ionicons name="close-circle" size={14} color="#2dd4bf" />
+              <Ionicons name="close-circle" size={14} color={colors.accent} />
             </TouchableOpacity>
           </View>
         ) : credits.length > 0 ? (
@@ -336,11 +336,11 @@ function AssetRow({
                   }
                   onLinkCredit(asset.id, c.id)
                 }}
-                className="flex-row items-center gap-1 border border-dashed border-dark-600 rounded-lg px-2 py-1"
+                className="flex-row items-center gap-1 border border-dashed border-line rounded-lg px-2 py-1"
                 style={{ opacity: canLinkCreditToAsset ? 1 : 0.5 }}
               >
-                <Ionicons name={canLinkCreditToAsset ? 'link-outline' : 'lock-closed-outline'} size={12} color="#94a3b8" />
-                <Text className="text-dark-400 text-xs">{t('dashboard.linkTo', { name: c.name })}</Text>
+                <Ionicons name={canLinkCreditToAsset ? 'link-outline' : 'lock-closed-outline'} size={12} color={colors.subtle} />
+                <Text className="text-muted text-xs">{t('dashboard.linkTo', { name: c.name })}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -350,24 +350,24 @@ function AssetRow({
   }
 
   return (
-    <View className="flex-row justify-between items-center py-3 border-b border-dark-700">
+    <View className="flex-row justify-between items-center py-3 border-b border-line">
       <View className="flex-1 mr-2">
-        <Text className="text-dark-300 text-sm">{asset.name}</Text>
+        <Text className="text-ink-soft text-sm">{asset.name}</Text>
         {isLinked && (
           <View className="flex-row items-center gap-1 mt-0.5">
-            <Ionicons name="link" size={10} color="#64748b" />
-            <Text className="text-dark-500 text-xs">{asset.linkedCredit!.name}</Text>
+            <Ionicons name="link" size={10} color={colors.muted} />
+            <Text className="text-subtle text-xs">{asset.linkedCredit!.name}</Text>
           </View>
         )}
       </View>
       <View className="flex-row items-center gap-3">
-        <Text className="text-dark-50 text-sm font-semibold">{fmt(asset.value - asset.effectiveDebt)}</Text>
+        <Text className="text-ink text-sm font-semibold">{fmt(asset.value - asset.effectiveDebt)}</Text>
         {editMode && (
           <TouchableOpacity
             onPress={() => onStartEdit(asset.id)}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Ionicons name="pencil-outline" size={17} color="#94a3b8" />
+            <Ionicons name="pencil-outline" size={17} color={colors.subtle} />
           </TouchableOpacity>
         )}
       </View>
@@ -785,11 +785,11 @@ export default function DashboardScreen() {
         presentationStyle="pageSheet"
         onRequestClose={() => { setBensAtivosVisible(false); setAssetsEditMode(false); setEditingAssetId(null) }}
       >
-        <SafeAreaView className="flex-1 bg-dark-900">
-          <View className="flex-row items-center justify-between px-4 py-4 border-b border-dark-700">
+        <SafeAreaView className="flex-1 bg-canvas">
+          <View className="flex-row items-center justify-between px-4 py-4 border-b border-line">
             <View>
-              <Text className="text-dark-50 text-base font-bold">Bens Ativos</Text>
-              <Text className="text-dark-400 text-xs mt-0.5">Carro, Casa, …</Text>
+              <Text className="text-ink text-base font-bold">Bens Ativos</Text>
+              <Text className="text-muted text-xs mt-0.5">Carro, Casa, …</Text>
             </View>
             <View className="flex-row items-center gap-3">
               <TouchableOpacity
@@ -799,32 +799,32 @@ export default function DashboardScreen() {
                 <Ionicons
                   name={assetsEditMode ? 'checkmark-done-outline' : 'create-outline'}
                   size={20}
-                  color={assetsEditMode ? '#14b8a6' : '#94a3b8'}
+                  color={assetsEditMode ? colors.accent : colors.subtle}
                 />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => { setBensAtivosVisible(false); setAssetsEditMode(false); setEditingAssetId(null) }}
-                className="w-8 h-8 rounded-full bg-dark-700 items-center justify-center"
+                className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center"
               >
-                <Ionicons name="close" size={18} color="#64748b" />
+                <Ionicons name="close" size={18} color={colors.muted} />
               </TouchableOpacity>
             </View>
           </View>
 
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
             <ScrollView className="flex-1 px-4" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <View className="mt-4 mb-2 flex-row items-center gap-2 bg-dark-800 border border-dark-700 rounded-xl px-3 py-2.5">
-                <Ionicons name="information-circle-outline" size={15} color="#64748b" />
-                <Text className="text-dark-400 text-xs flex-1">
+              <View className="mt-4 mb-2 flex-row items-center gap-2 bg-surface border border-line rounded-xl px-3 py-2.5">
+                <Ionicons name="information-circle-outline" size={15} color={colors.muted} />
+                <Text className="text-muted text-xs flex-1">
                   Os bens permanecem no Património Líquido mesmo após o crédito associado ser liquidado.
                 </Text>
               </View>
 
               {(data?.assets ?? []).length === 0 ? (
                 <View className="items-center py-20">
-                  <Ionicons name="home-outline" size={44} color="#94a3b8" />
-                  <Text className="text-dark-400 text-sm mt-3 font-medium">Sem bens registados</Text>
-                  <Text className="text-dark-500 text-xs mt-1">Adiciona bens em Definições</Text>
+                  <Ionicons name="home-outline" size={44} color={colors.subtle} />
+                  <Text className="text-muted text-sm mt-3 font-medium">Sem bens registados</Text>
+                  <Text className="text-subtle text-xs mt-1">Adiciona bens em Definições</Text>
                 </View>
               ) : (
                 (data?.assets ?? []).map((asset) => (
