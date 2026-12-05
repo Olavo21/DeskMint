@@ -22,7 +22,7 @@ interface Props {
 
 export default function AnaliseModal({ visible, onClose }: Props) {
   const [range, setRange]             = useState<Range>('1M')
-  const [lotsAsset, setLotsAsset]     = useState<{ id: string; ticker: string } | null>(null)
+  const [lotsAsset, setLotsAsset]     = useState<{ id: string; ticker: string; assetType: string } | null>(null)
   const [compEtf, setCompEtf]         = useState<{ id: string; ticker: string } | null>(null)
   const [fundAsset, setFundAsset]     = useState<{ id: string; ticker: string; price?: number } | null>(null)
   const { data }                      = usePortfolio()
@@ -69,6 +69,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
       onClose={() => setLotsAsset(null)}
       assetId={lotsAsset?.id ?? ''}
       ticker={lotsAsset?.ticker ?? ''}
+      assetType={lotsAsset?.assetType}
     />
     <EtfCompositionModal
       visible={!!compEtf}
@@ -224,7 +225,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
                         <Text style={{ color: '#0f172a', fontSize: 13, fontWeight: '600' }}>{asset.ticker}</Text>
                         <TouchableOpacity
-                          onPress={() => setLotsAsset({ id: asset.id, ticker: asset.ticker })}
+                          onPress={() => setLotsAsset({ id: asset.id, ticker: asset.ticker, assetType: asset.asset_type })}
                           style={{
                             flexDirection: 'row', alignItems: 'center', gap: 3,
                             backgroundColor: '#14b8a610', borderRadius: 6,

@@ -210,6 +210,8 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
         onClose={() => setShowLots(false)}
         assetId={assetId}
         ticker={ticker}
+        // A análise fundamental só abre para ações (AnaliseModal).
+        assetType="STOCK"
       />
 
       <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -577,7 +579,7 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                   <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700' }}>Registar compra</Text>
                 </TouchableOpacity>
                 <Text style={{ color: '#94a3b8', fontSize: 11, textAlign: 'center', marginTop: 6 }}>
-                  Regista o lote para controlo fiscal e rastreamento dos 365 dias
+                  Regista o lote para controlo fiscal (dias e anos de detenção)
                 </Text>
               </ScrollView>
             )}

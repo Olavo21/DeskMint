@@ -60,7 +60,8 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "db:export": "node scripts/export-dm-tables.mjs"
+    "db:export": "node scripts/export-dm-tables.mjs",
+    "test": "node --test \"lib/**/*.test.ts\""
   },
   "private": true
 }

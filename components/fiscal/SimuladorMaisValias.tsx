@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { usePortfolio } from '../../hooks/usePortfolio'
 import CrossDateTimePicker from '../ui/CrossDateTimePicker'
 import { fmt2 as fmt } from '../../utils/format'
+import { lotTaxStatus } from '../../lib/irsLots'
 
 // ── Tipos ──────────────────────────────────────────────────────────────────
 
@@ -18,7 +19,14 @@ interface CalcResult {
   ganhoLiquido:     number
   precoVendaTotal:  number
   custoBaseTotal:   number
+  /** Fração do ganho excluída por anos de detenção (ações/ETF ≥ 2 anos). */
+  exclusao:         number
+  /** Ação/ETF com menos de 365 dias (possível englobamento obrigatório). */
+  curtoPrazo:       boolean
 }
+
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 type PortfolioPos = {
   id: string; ticker: string; name: string; asset_type: string
@@ -39,8 +47,11 @@ function calcularImpostoMaisValias(
     (Date.now() - acquisitionDate.getTime()) / (1000 * 60 * 60 * 24),
   )
 
-  const isCrypto = assetType === 'CRYPTO'
-  const isIsento = isCrypto && diasDetidos >= 365
+  // Regras por tipo de ativo em lib/irsLots.ts: só a cripto fica isenta aos
+  // 365 dias; ações/ETF com 2+ anos têm exclusão parcial do ganho.
+  const status   = lotTaxStatus(assetType, isoDate(acquisitionDate), isoDate(new Date()))
+  const isIsento = status.kind === 'crypto_exempt'
+  const exclusao = status.kind === 'securities_partial' ? status.pct : 0
 
   const precoVendaTotal  = currentPricePerUnit * unitsToSell
   const custoBaseTotal   = avgPrice * unitsToSell
@@ -51,7 +62,7 @@ function calcularImpostoMaisValias(
     : isIsento             ? 'isento_cripto_365'
     :                        'taxa_28'
 
-  const impostoEstimado = regime === 'taxa_28' ? maisValiasBrutas * 0.28 : 0
+  const impostoEstimado = regime === 'taxa_28' ? maisValiasBrutas * (1 - exclusao) * 0.28 : 0
   const ganhoLiquido    = maisValiasBrutas - impostoEstimado
 
   return {
@@ -59,6 +70,8 @@ function calcularImpostoMaisValias(
     taxa:            regime === 'taxa_28' ? 0.28 : 0,
     impostoEstimado, ganhoLiquido,
     precoVendaTotal, custoBaseTotal,
+    exclusao,
+    curtoPrazo: status.kind === 'securities_short',
   }
 }
 
@@ -151,7 +164,11 @@ function ResultCard({ result }: { result: CalcResult }) {
         bold
       />
       <ResultRow
-        label={isIsento ? 'Imposto estimado (isento)' : `Imposto estimado (${(result.taxa * 100).toFixed(0)}%)`}
+        label={isIsento
+          ? 'Imposto estimado (isento)'
+          : result.exclusao > 0
+            ? `Imposto estimado (28% sobre ${Math.round((1 - result.exclusao) * 100)}% do ganho)`
+            : `Imposto estimado (${(result.taxa * 100).toFixed(0)}%)`}
         value={isIsento ? '0,00 €' : `− ${fmt(result.impostoEstimado)}`}
         color={isIsento || isMenosValia ? '#34d399' : '#f87171'}
       />
@@ -176,6 +193,19 @@ function ResultCard({ result }: { result: CalcResult }) {
           <Text style={{ color: '#64748b', fontSize: 11, lineHeight: 17, flex: 1 }}>
             <Text style={{ fontWeight: '700', color: '#94a3b8' }}>Englobamento:</Text>
             {' '}se a tua taxa marginal de IRS for inferior a 28%, somar estas mais-valias ao rendimento colectável pode ser mais vantajoso. Consulta sempre um fiscalista.
+          </Text>
+        </View>
+      )}
+
+      {/* Ações/ETF: exclusão parcial ou possível englobamento obrigatório */}
+      {result.regime === 'taxa_28' && (result.exclusao > 0 || result.curtoPrazo) && (
+        <View style={{ marginTop: 10, backgroundColor: '#1e293b', borderRadius: 12, padding: 12, flexDirection: 'row', gap: 8 }}>
+          <Ionicons name="information-circle-outline" size={14} color="#475569" style={{ marginTop: 1 }} />
+          <Text style={{ color: '#64748b', fontSize: 11, lineHeight: 17, flex: 1 }}>
+            {result.exclusao > 0
+              ? `Detido há 2 anos ou mais: ${Math.round(result.exclusao * 100)}% do ganho fica fora do imposto.`
+              : 'Menos de 365 dias: pode ter englobamento obrigatório se estiver no último escalão de IRS.'}
+            {' '}Informação geral, não substitui um contabilista.
           </Text>
         </View>
       )}

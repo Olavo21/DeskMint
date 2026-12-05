@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Session } from '@supabase/supabase-js'
 import type { DmBudgetRule } from '../types/database'
+import { cryptoLotsBecomingExempt } from '../lib/irsLots'
 
 type Targets = { needs: number; wants: number; savings: number }
 
@@ -84,4 +85,62 @@ export function useNotificationEngine({
       )
     }
   }, [userId, availableBalance, needsPct, lazerPct, targets.needs, targets.wants])
+}
+
+// ── Cripto prestes a ficar isenta (só cripto: ações/ETF não têm isenção) ──
+// Um aviso por ativo de cripto, no máximo de 30 em 30 dias, quando um lote
+// fica isento de IRS dentro de CRYPTO_ALERT_WINDOW_DAYS. Vender antes disso
+// paga imposto sobre o ganho.
+const CRYPTO_ALERT_WINDOW_DAYS = 30
+
+function isoToday(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const fmtPt = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/')
+
+export function useCryptoExemptionAlerts(session: Session | null) {
+  const userId = session?.user.id
+
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    ;(async () => {
+      const { data: assets } = await supabase
+        .from('dm_portfolio_assets')
+        .select('id, ticker')
+        .eq('user_id', userId)
+        .eq('asset_type', 'CRYPTO')
+      if (cancelled || !assets?.length) return
+
+      const { data: lots } = await supabase
+        .from('dm_portfolio_lots')
+        .select('asset_id, ticker, purchase_date')
+        .eq('user_id', userId)
+        .in('asset_id', assets.map((a) => a.id))
+      if (cancelled || !lots?.length) return
+
+      const today = isoToday()
+      const soon  = cryptoLotsBecomingExempt(lots, today, CRYPTO_ALERT_WINDOW_DAYS)
+      // O lote mais próximo de cada ativo.
+      const byTicker = new Map<string, (typeof soon)[number]>()
+      for (const l of soon) {
+        const prev = byTicker.get(l.ticker)
+        if (!prev || l.daysToExempt < prev.daysToExempt) byTicker.set(l.ticker, l)
+      }
+      for (const l of byTicker.values()) {
+        const when = new Date(Date.parse(today) + l.daysToExempt * 86_400_000).toISOString()
+        const dias = l.daysToExempt === 1 ? '1 dia' : `${l.daysToExempt} dias`
+        await upsertIfNew(
+          userId,
+          `Cripto isenta em breve — ${l.ticker}`,
+          `Um lote de ${l.ticker} comprado a ${fmtPt(l.purchase_date)} fica isento de IRS daqui a ${dias} (${fmtPt(when)}). Se venderes antes, a mais-valia é tributada.`,
+          'info',
+          CRYPTO_ALERT_WINDOW_DAYS,
+        )
+      }
+    })()
+    return () => { cancelled = true }
+  }, [userId])
 }

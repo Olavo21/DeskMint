@@ -421,5 +421,22 @@
     "CH": "Suíça",
     "AO": "Angola",
     "BR": "Brasil"
+  },
+  "lots": {
+    "cryptoExempt": "Isenta de IRS",
+    "cryptoExemptIn_one": "Isenta em {{count}} dia",
+    "cryptoExemptIn_other": "Isenta em {{count}} dias",
+    "under365": "Menos de 365 dias",
+    "under365Note": "Pode ter englobamento obrigatório se estiver no último escalão de IRS.",
+    "exclusionIn_one": "Exclusão de {{pct}} em {{count}} dia",
+    "exclusionIn_other": "Exclusão de {{pct}} em {{count}} dias",
+    "exclusion": "Exclusão de {{pct}} do ganho",
+    "nextExclusion_one": "Passa a {{pct}} daqui a {{count}} dia.",
+    "nextExclusion_other": "Passa a {{pct}} daqui a {{count}} dias.",
+    "summaryExempt": "Isentos",
+    "summaryExclusion": "Com exclusão parcial"
+  },
+  "tax": {
+    "disclaimer": "Informação geral, não substitui um contabilista."
   }
 }

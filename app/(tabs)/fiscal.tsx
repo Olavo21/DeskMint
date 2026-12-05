@@ -4,14 +4,19 @@ import { ScrollView, View, Text, TouchableOpacity, TextInput } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import SimuladorMaisValias from '../../components/fiscal/SimuladorMaisValias'
+import { colors } from '../../lib/theme'
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
-type Status = 'obrigatorio' | 'atencao' | 'isento' | 'info'
+// "isento" só para o que está mesmo fora de imposto (cripto ≥ 365 dias).
+// Vantagens fiscais que não são isenção (ETF acumulativos, compensar perdas…)
+// usam "vantagem", para nunca aparecer "Isento" ao lado de um ETF.
+type Status = 'obrigatorio' | 'atencao' | 'isento' | 'vantagem' | 'info'
 
 const STATUS_CFG: Record<Status, { color: string; bg: string; icon: keyof typeof Ionicons.glyphMap; label: string }> = {
   obrigatorio: { color: '#dc2626', bg: '#fef2f2', icon: 'alert-circle',        label: 'Obrigatório' },
   atencao:     { color: '#d97706', bg: '#fffbeb', icon: 'warning-outline',      label: 'Atenção' },
   isento:      { color: '#059669', bg: '#ecfdf5', icon: 'checkmark-circle',     label: 'Isento' },
+  vantagem:    { color: colors.accent, bg: colors.accentSoft, icon: 'thumbs-up-outline', label: 'Vantagem' },
   info:        { color: '#2563eb', bg: '#eff6ff', icon: 'information-circle',   label: 'Info' },
 }
 
@@ -93,7 +98,7 @@ function Alert({ status, text }: { status: Status; text: string }) {
 type TipoAtivo = 'etf' | 'cripto_curto' | 'cripto_longo'
 
 const TIPOS_ATIVO: { key: TipoAtivo; label: string }[] = [
-  { key: 'etf',          label: 'ETF / Ação'  },
+  { key: 'etf',          label: 'ETF / Ação'  },  // sem isenção; não considera a exclusão parcial
   { key: 'cripto_curto', label: 'Cripto <365d' },
   { key: 'cripto_longo', label: 'Cripto ≥365d' },
 ]
@@ -103,6 +108,8 @@ const fmtCalc = (v: number) =>
 
 // ─── ECRÃ PRINCIPAL ──────────────────────────────────────────────────────────
 export default function FiscalScreen() {
+  // Ano de entrega do IRS: declara-se em AAAA os rendimentos de AAAA−1.
+  const anoEntrega = new Date().getFullYear()
   const [tipoAtivo, setTipoAtivo] = useState<TipoAtivo>('etf')
   const [compra,   setCompra]     = useState('')
   const [venda,    setVenda]      = useState('')
@@ -124,7 +131,7 @@ export default function FiscalScreen() {
 
         {/* Header */}
         <View className="mt-4 mb-4">
-          <Text className="text-dark-400 text-sm">Portugal · IRS 2025</Text>
+          <Text className="text-dark-400 text-sm">Portugal · IRS</Text>
           <Text className="text-dark-50 text-2xl font-bold">Fiscalidade</Text>
         </View>
 
@@ -132,9 +139,8 @@ export default function FiscalScreen() {
         <View className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 mb-5 flex-row gap-3 items-start">
           <Text className="text-lg">⚠️</Text>
           <Text className="text-amber-700 text-xs leading-5 flex-1">
-            Este conteúdo é informativo e baseado na legislação portuguesa em vigor para 2025.
-            Não substitui aconselhamento de um contabilista ou consultor fiscal certificado.
-            Consulta sempre um profissional para a tua situação específica.
+            Informação geral, não substitui um contabilista. As regras fiscais mudam
+            com frequência: confirma sempre a tua situação com um profissional.
           </Text>
         </View>
 
@@ -206,10 +212,15 @@ export default function FiscalScreen() {
                status="obrigatorio"
                note="Se o broker fez retenção na fonte (ex: 15% nos EUA via W-8BEN), a diferença até 28% deve ser regularizada em Portugal. Declarar Anexo J." />
 
-          <Row label="Ações detidas < 365 dias"
-               value="28%"
-               status="info"
-               note="Não existe em Portugal a distinção short-term vs long-term como nos EUA. A taxa é sempre 28% independentemente do período de detenção." />
+          <Row label="Ações e ETF detidos < 365 dias"
+               value="Pode haver englobamento"
+               status="atencao"
+               note="Não há isenção aos 365 dias para ações e ETF. Se os títulos forem detidos menos de 365 dias e o teu rendimento coletável estiver no último escalão de IRS, o englobamento é obrigatório (deixa de valer a taxa de 28%)." />
+
+          <Row label="Ações e ETF detidos 2 anos ou mais"
+               value="Exclusão parcial"
+               status="vantagem"
+               note="Parte do ganho fica de fora do imposto: 10% entre 2 e 5 anos de detenção, 20% entre 5 e 8 anos, 30% a partir de 8 anos. O resto é tributado normalmente." />
 
           <Row label="Ação vendida com PERDA (menos-valia)"
                value="Declarar em Anexo G"
@@ -230,7 +241,7 @@ export default function FiscalScreen() {
 
           <Row label="ETFs Acumulativos (ex: VWCE, SXRV, LSMC)"
                value="Só na venda"
-               status="isento"
+               status="vantagem"
                note="Reinvestem os dividendos internamente. Não há tributação anual. Só pagas 28% na mais-valia quando venderes. Vantagem: compound interest sem fricção fiscal anual." />
 
           <Row label="ETFs Distributivos (ex: VWRL, IWDA.AS)"
@@ -240,7 +251,7 @@ export default function FiscalScreen() {
 
           <Row label="ETFs domiciliados na Irlanda (.IE ISIN)"
                value="Vantajoso"
-               status="isento"
+               status="vantagem"
                note="Portugal tem convenção de dupla tributação com a Irlanda. ETFs como VWCE.DE (domiciliado na Irlanda, listado em Frankfurt) beneficiam de 0% withholding tax interno." />
 
           <Row label="ETFs americanos (ex: QQQ, SPY, VTI)"
@@ -262,7 +273,7 @@ export default function FiscalScreen() {
           <Row label="Mais-valias detidas < 365 dias"
                value="28%"
                status="obrigatorio"
-               note="Declarar em Anexo G. Inclui troca entre criptomoedas (ex: BTC → ETH é um facto tributável)." />
+               note="Declarar em Anexo G. As trocas entre criptoativos têm regras próprias: confirma com um contabilista." />
 
           <Row label="Staking / Mining / Airdrop"
                value="IRS progressivo"
@@ -305,7 +316,7 @@ export default function FiscalScreen() {
           <Row label="Prazo de entrega"
                value="1 Abril – 30 Junho"
                status="atencao"
-               note="IRS do ano anterior. Por exemplo, os rendimentos de 2024 declaram-se entre Abril e Junho de 2025." />
+               note={`IRS do ano anterior: os rendimentos de ${anoEntrega - 1} declaram-se entre abril e junho de ${anoEntrega}.`} />
 
           <Alert status="atencao"
             text="Guarda TODOS os comprovativos de compra e venda (notas de execução, extractos do broker) durante pelo menos 4 anos — o prazo de caducidade do AT é 4 anos." />
@@ -315,7 +326,7 @@ export default function FiscalScreen() {
         <Section title="Dicas de Optimização Fiscal" icon="💡">
           <Row label="Preferir ETFs acumulativos"
                value="Diferimento fiscal"
-               status="isento"
+               status="vantagem"
                note="Com ETFs acumulativos (VWCE, etc.) adiás o pagamento de impostos para quando venderes — permite que os dividendos compostos trabalhem sem tributação anual." />
           <Row label="Englobamento: quando vale a pena?"
                value="Rendimento colectável baixo"
@@ -323,7 +334,7 @@ export default function FiscalScreen() {
                note="Se a tua taxa marginal de IRS for inferior a 28%, podes optar pelo englobamento (somar as mais-valias ao rendimento colectável). Calcula os dois cenários antes de escolher." />
           <Row label="Compensar mais-valias com menos-valias"
                value="Poupança real"
-               status="isento"
+               status="vantagem"
                note="Se tens ETF A em lucro e ETF B em prejuízo, vender ambos no mesmo ano compensa fiscalmente. Técnica conhecida como 'tax-loss harvesting'." />
           <Row label="W-8BEN no broker americano"
                value="Reduz withholding EUA"
@@ -386,7 +397,7 @@ export default function FiscalScreen() {
           )}
 
           <Text className="text-dark-300 text-xs leading-5">
-            * Estimativa simplificada. Não considera custos de transação, deduções ou englobamento. Consulta sempre um fiscalista.
+            * Estimativa simplificada. Não considera custos de transação, englobamento nem a exclusão parcial por anos de detenção (ações e ETF com 2 anos ou mais). Informação geral, não substitui um contabilista.
           </Text>
         </Section>
 

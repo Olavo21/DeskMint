@@ -10,7 +10,7 @@ import { useSavingBuckets } from '../../hooks/useSavingBuckets'
 import { supabase } from '../../lib/supabase'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useFixedBudget } from '../../hooks/useFixedBudget'
-import { useNotificationEngine } from '../../hooks/useNotificationEngine'
+import { useNotificationEngine, useCryptoExemptionAlerts } from '../../hooks/useNotificationEngine'
 import { useAssets } from '../../hooks/useAssets'
 import { useCredits } from '../../hooks/useCredits'
 import { useEmergencyFund } from '../../hooks/useEmergencyFund'
@@ -468,6 +468,7 @@ export default function DashboardScreen() {
   const targets = useBudgetTargets()
   const { data: buckets } = useSavingBuckets()
 
+  useCryptoExemptionAlerts(session)
   useNotificationEngine({
     availableBalance: data?.availableBalance,
     budgetRule:       data?.budgetRule ?? null,

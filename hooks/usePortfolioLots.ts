@@ -4,14 +4,14 @@ import { useAuthStore } from '../stores/authStore'
 import type { DmPortfolioLot } from '../types/database'
 import type { TablesInsert } from '../types/database'
 
+// A situação fiscal de cada lote depende do tipo de ativo: calcula-se com
+// `lotTaxStatus` (lib/irsLots.ts) onde o tipo é conhecido (LotsModal).
 export type LotWithIrs = DmPortfolioLot & {
   daysHeld: number
-  irsExempt: boolean
-  daysToExemption: number
   totalCost: number
 }
 
-function localIsoToday(): string {
+export function localIsoToday(): string {
   const d = new Date()
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, '0')
@@ -24,10 +24,8 @@ function enrichLot(lot: DmPortfolioLot): LotWithIrs {
   const daysHeld = Math.floor(
     (Date.parse(localIsoToday()) - Date.parse(lot.purchase_date)) / 86_400_000,
   )
-  const irsExempt = daysHeld >= 365
-  const daysToExemption = Math.max(0, 365 - daysHeld)
   const totalCost = lot.quantity * lot.unit_price
-  return { ...lot, daysHeld, irsExempt, daysToExemption, totalCost }
+  return { ...lot, daysHeld, totalCost }
 }
 
 export function usePortfolioLots(assetId: string | null) {

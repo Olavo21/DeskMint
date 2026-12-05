@@ -323,7 +323,7 @@ function CardTax({ assets, totalValue, totalCapital, totalPL }: {
       <View style={{ marginTop: 14, flexDirection: 'row', gap: 8, backgroundColor: '#fffbeb', borderWidth: 1, borderColor: '#fde68a', borderRadius: 12, padding: 12 }}>
         <Ionicons name="information-circle-outline" size={14} color="#d97706" style={{ marginTop: 1 }} />
         <Text style={{ color: '#92400e', fontSize: 11, lineHeight: 17, flex: 1 }}>
-          Simulação com taxa autónoma de 28% (PT). Cripto detida {'>'} 365 dias pode estar isenta. Consulta sempre um fiscalista.
+          Simulação com taxa de 28% sobre todo o ganho. Não considera a isenção da cripto detida 365 dias ou mais, a exclusão parcial de ações e ETF com 2 anos ou mais, nem o englobamento. Informação geral, não substitui um contabilista.
         </Text>
       </View>
     </View>

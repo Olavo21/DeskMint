@@ -1815,6 +1815,23 @@ supabase/functions/<nome>/index.ts` (cache global do Deno); se o tipo
 `Database` precisar do `node_modules`, correr num clone à parte. Se a web local
 mostrar "Invalid hook call", ver primeiro se existe `node_modules/.deno`.
 
+## Regras de IRS por lote (5 dez 2026)
+
+**Só a cripto tem isenção aos 365 dias.** Até à 1.9.0 qualquer lote com ≥ 365 dias
+aparecia "Isento IRS", também ações e ETF. A regra vive só em `lib/irsLots.ts`
+(`lotTaxStatus`, `cryptoLotsBecomingExempt`); `LotsModal`, o simulador do Fiscal e o
+alerta "Cripto isenta em breve" (`useCryptoExemptionAlerts`) usam-na. Ações/ETF:
+< 365 dias → aviso de englobamento obrigatório; ≥ 2 anos → exclusão parcial de 10/20/30%
+aos 2/5/8 anos (aniversário da compra). No ecrã Fiscal, "Isento" só para cripto; as
+vantagens que não são isenção usam a etiqueta "Vantagem".
+
+- Testes: `npm test` (`node --test`, sem dependências; `lib/**/*.test.ts`). Os testes
+  importam com extensão `.ts` (`allowImportingTsExtensions` no tsconfig, que tem `noEmit`).
+- O `investment-chat` passou a mandar `criptoIsentaMaisValias365` (só cripto) — **por
+  publicar**; publicar antes de ligar o chat.
+- Texto fiscal por rever por um contabilista: `notes/04-Revisao/frases-fiscais-para-contabilista.md`.
+  Não mostrar o Fiscal a testadores antes dessa revisão.
+
 ## Backlog decidido a 5 dez 2026
 
 - **Chat do Sr. Mint em produção:** antes de ligar

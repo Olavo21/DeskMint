@@ -421,5 +421,22 @@
     "CH": "Switzerland",
     "AO": "Angola",
     "BR": "Brazil"
+  },
+  "lots": {
+    "cryptoExempt": "Exempt from tax",
+    "cryptoExemptIn_one": "Exempt in {{count}} day",
+    "cryptoExemptIn_other": "Exempt in {{count}} days",
+    "under365": "Under 365 days",
+    "under365Note": "Gains may have to be added to your income (englobamento) if you are in the top IRS bracket.",
+    "exclusionIn_one": "{{pct}} exclusion in {{count}} day",
+    "exclusionIn_other": "{{pct}} exclusion in {{count}} days",
+    "exclusion": "{{pct}} of the gain excluded",
+    "nextExclusion_one": "Rises to {{pct}} in {{count}} day.",
+    "nextExclusion_other": "Rises to {{pct}} in {{count}} days.",
+    "summaryExempt": "Exempt",
+    "summaryExclusion": "With partial exclusion"
+  },
+  "tax": {
+    "disclaimer": "General information, not a substitute for an accountant."
   }
 }

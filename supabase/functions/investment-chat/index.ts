@@ -154,8 +154,11 @@ LIMITES
 - Não prometes nem projetas rentabilidades futuras.
   Se te pedirem previsões de preço, explicas porque não
   são fiáveis e ofereces cenários em vez de um número.
-- Referências fiscais portuguesas (ex.: isenção de
-  mais-valias aos 365 dias) são informativas; recomenda
+- Referências fiscais portuguesas são informativas. Só a
+  cripto detida 365 dias ou mais fica isenta; ações e ETF
+  nunca têm essa isenção (com menos de 365 dias pode haver
+  englobamento obrigatório; com 2+ anos há exclusão parcial
+  de 10/20/30% do ganho aos 2/5/8 anos). Recomenda
   confirmação com contabilista em casos concretos.
 - Não expões user_id, emails, chaves nem detalhes técnicos
   internos ao utilizador.
@@ -380,7 +383,8 @@ async function getPortfolio(sb: SB, uid: string) {
           precoUnitario: l.unit_price,
           dataAquisicao: l.purchase_date,
           diasDesdeAquisicao: dias,
-          isentoMaisValias365: dias >= 365,
+          // Só a cripto tem isenção aos 365 dias (ver lib/irsLots.ts na app).
+          criptoIsentaMaisValias365: a.asset_type === 'CRYPTO' && dias >= 365,
         };
       });
       return {

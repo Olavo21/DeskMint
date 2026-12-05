@@ -421,5 +421,22 @@
     "CH": "Suiza",
     "AO": "Angola",
     "BR": "Brasil"
+  },
+  "lots": {
+    "cryptoExempt": "Exenta de IRPF",
+    "cryptoExemptIn_one": "Exenta en {{count}} día",
+    "cryptoExemptIn_other": "Exenta en {{count}} días",
+    "under365": "Menos de 365 días",
+    "under365Note": "Puede tener englobamento obligatorio si está en el último tramo del IRS.",
+    "exclusionIn_one": "Exclusión del {{pct}} en {{count}} día",
+    "exclusionIn_other": "Exclusión del {{pct}} en {{count}} días",
+    "exclusion": "Exclusión del {{pct}} de la ganancia",
+    "nextExclusion_one": "Pasa al {{pct}} dentro de {{count}} día.",
+    "nextExclusion_other": "Pasa al {{pct}} dentro de {{count}} días.",
+    "summaryExempt": "Exentos",
+    "summaryExclusion": "Con exclusión parcial"
+  },
+  "tax": {
+    "disclaimer": "Información general, no sustituye a un asesor fiscal."
   }
 }

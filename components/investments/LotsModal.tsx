@@ -7,14 +7,20 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import DateTimePicker from '../ui/CrossDateTimePicker'
-import { usePortfolioLots } from '../../hooks/usePortfolioLots'
+import { useTranslation } from 'react-i18next'
+import { usePortfolioLots, localIsoToday } from '../../hooks/usePortfolioLots'
 import type { LotWithIrs } from '../../hooks/usePortfolioLots'
+import { lotTaxStatus, type LotTaxStatus } from '../../lib/irsLots'
+import { colors } from '../../lib/theme'
+import { formatPercent } from '../../utils/format'
 
 interface Props {
   visible: boolean
   onClose: () => void
   assetId: string
   ticker: string
+  /** Define a regra de IRS dos lotes (só a cripto tem isenção aos 365 dias). */
+  assetType: string | null | undefined
 }
 
 function fmtDate(dateStr: string) {
@@ -22,34 +28,57 @@ function fmtDate(dateStr: string) {
   return `${d}/${m}/${y}`
 }
 
-function IrsBadge({ lot }: { lot: LotWithIrs }) {
-  if (lot.irsExempt) {
-    return (
-      <View style={{
-        flexDirection: 'row', alignItems: 'center', gap: 3,
-        backgroundColor: '#14b8a615', borderRadius: 6,
-        paddingHorizontal: 6, paddingVertical: 2,
-      }}>
-        <Ionicons name="shield-checkmark-outline" size={11} color="#14b8a6" />
-        <Text style={{ color: '#14b8a6', fontSize: 10, fontWeight: '700' }}>Isento IRS</Text>
-      </View>
-    )
+// Selo fiscal do lote. Regras em lib/irsLots.ts: só a cripto fica isenta aos
+// 365 dias; ações e ETF nunca mostram "isento".
+function IrsBadge({ status }: { status: LotTaxStatus }) {
+  const { t, i18n } = useTranslation()
+  const pct = (v: number) => formatPercent(v, i18n.language, 0)
+  let icon: keyof typeof Ionicons.glyphMap
+  let tone: string
+  let label: string
+  switch (status.kind) {
+    case 'crypto_exempt':
+      icon = 'shield-checkmark-outline'; tone = colors.accent
+      label = t('lots.cryptoExempt'); break
+    case 'crypto_pending':
+      icon = 'time-outline'; tone = colors.warning
+      label = t('lots.cryptoExemptIn', { count: status.daysToExempt }); break
+    case 'securities_short':
+      icon = 'alert-circle-outline'; tone = colors.warning
+      label = t('lots.under365'); break
+    case 'securities_standard':
+      icon = 'time-outline'; tone = colors.muted
+      label = t('lots.exclusionIn', { pct: pct(status.nextPct), count: status.daysToNext }); break
+    case 'securities_partial':
+      icon = 'trending-down-outline'; tone = colors.accent
+      label = t('lots.exclusion', { pct: pct(status.pct) }); break
+    default:
+      return null
   }
   return (
     <View style={{
       flexDirection: 'row', alignItems: 'center', gap: 3,
-      backgroundColor: '#f9731615', borderRadius: 6,
+      backgroundColor: tone + '1A', borderRadius: 6,
       paddingHorizontal: 6, paddingVertical: 2,
     }}>
-      <Ionicons name="time-outline" size={11} color="#f97316" />
-      <Text style={{ color: '#f97316', fontSize: 10, fontWeight: '600' }}>
-        {lot.daysToExemption}d para isenção
-      </Text>
+      <Ionicons name={icon} size={11} color={tone} />
+      <Text style={{ color: tone, fontSize: 10, fontWeight: '700' }}>{label}</Text>
     </View>
   )
 }
 
-function LotRow({ lot, onDelete }: { lot: LotWithIrs; onDelete: (id: string) => void }) {
+// Frase por baixo do selo, quando o selo sozinho não chega.
+function IrsNote({ status }: { status: LotTaxStatus }) {
+  const { t, i18n } = useTranslation()
+  let text: string | null = null
+  if (status.kind === 'securities_short') text = t('lots.under365Note')
+  else if (status.kind === 'securities_partial' && status.nextPct !== null && status.daysToNext !== null)
+    text = t('lots.nextExclusion', { pct: formatPercent(status.nextPct, i18n.language, 0), count: status.daysToNext })
+  if (!text) return null
+  return <Text style={{ color: colors.muted, fontSize: 11, marginTop: 6 }}>{text}</Text>
+}
+
+function LotRow({ lot, status, onDelete }: { lot: LotWithIrs; status: LotTaxStatus; onDelete: (id: string) => void }) {
   return (
     <View style={{
       backgroundColor: '#f8faf9', borderWidth: 1, borderColor: '#c9d4cf',
@@ -67,8 +96,9 @@ function LotRow({ lot, onDelete }: { lot: LotWithIrs; onDelete: (id: string) => 
             {lot.broker ? (
               <Text style={{ color: '#94a3b8', fontSize: 11 }}>· {lot.broker}</Text>
             ) : null}
-            <IrsBadge lot={lot} />
+            <IrsBadge status={status} />
           </View>
+          <IrsNote status={status} />
         </View>
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
           <Text style={{ color: '#0f172a', fontSize: 14, fontWeight: '700' }}>
@@ -104,7 +134,8 @@ function toIsoDate(d: Date) {
   return `${y}-${m}-${day}`
 }
 
-export default function LotsModal({ visible, onClose, assetId, ticker }: Props) {
+export default function LotsModal({ visible, onClose, assetId, ticker, assetType }: Props) {
+  const { t, i18n } = useTranslation()
   const { data: lots = [], isLoading, create, remove } = usePortfolioLots(assetId)
 
   const [showForm, setShowForm]       = useState(false)
@@ -160,7 +191,16 @@ export default function LotsModal({ visible, onClose, assetId, ticker }: Props) 
   }
 
   const totalInvested = lots.reduce((s, l) => s + l.totalCost, 0)
-  const exemptLots    = lots.filter((l) => l.irsExempt).length
+  const today         = localIsoToday()
+  const statusOf      = (l: LotWithIrs) => lotTaxStatus(assetType, l.purchase_date, today)
+  // Resumo à direita: cripto conta lotes isentos; ações/ETF contam lotes com
+  // exclusão parcial do ganho; outros tipos não têm resumo fiscal.
+  const isCrypto      = assetType === 'CRYPTO'
+  const isSecurities  = assetType === 'STOCK' || assetType === 'ETF'
+  const favourable    = lots.filter((l) => {
+    const k = statusOf(l).kind
+    return k === 'crypto_exempt' || k === 'securities_partial'
+  }).length
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -207,12 +247,16 @@ export default function LotsModal({ visible, onClose, assetId, ticker }: Props) 
                     {totalInvested.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €
                   </Text>
                 </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={{ color: '#64748b', fontSize: 11 }}>Isentos IRS</Text>
-                  <Text style={{ color: '#14b8a6', fontSize: 18, fontWeight: '800' }}>
-                    {exemptLots}/{lots.length}
-                  </Text>
-                </View>
+                {(isCrypto || isSecurities) && (
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ color: colors.muted, fontSize: 11 }}>
+                      {isCrypto ? t('lots.summaryExempt') : t('lots.summaryExclusion')}
+                    </Text>
+                    <Text style={{ color: colors.accent, fontSize: 18, fontWeight: '800' }}>
+                      {favourable}/{lots.length}
+                    </Text>
+                  </View>
+                )}
               </View>
             )}
 
@@ -364,8 +408,14 @@ export default function LotsModal({ visible, onClose, assetId, ticker }: Props) 
               </View>
             ) : (
               lots.map((lot) => (
-                <LotRow key={lot.id} lot={lot} onDelete={handleDelete} />
+                <LotRow key={lot.id} lot={lot} status={statusOf(lot)} onDelete={handleDelete} />
               ))
+            )}
+
+            {lots.length > 0 && (
+              <Text style={{ color: colors.subtle, fontSize: 11, textAlign: 'center', marginTop: 8 }}>
+                {t('tax.disclaimer')}
+              </Text>
             )}
 
           </ScrollView>
