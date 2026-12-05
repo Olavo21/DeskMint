@@ -174,7 +174,9 @@
       "bond": "Bond",
       "other": "Other"
     },
-    "insightsTitle": "Portfolio analysis"
+    "insightsTitle": "Portfolio analysis",
+    "satellite": "Satellite position",
+    "satelliteHint": "Outside the core of the portfolio (e.g. thematic ETF)"
   },
   "assistant": {
     "title": "Investment Assistant",

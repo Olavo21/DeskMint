@@ -174,7 +174,9 @@
       "bond": "Obrigação",
       "other": "Outro"
     },
-    "insightsTitle": "Análise do portfólio"
+    "insightsTitle": "Análise do portfólio",
+    "satellite": "Posição satélite",
+    "satelliteHint": "Fora do núcleo da carteira (ex.: ETF temático)"
   },
   "assistant": {
     "title": "Assistente de Investimentos",

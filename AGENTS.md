@@ -1830,6 +1830,19 @@ mostrar "Invalid hook call", ver primeiro se existe `node_modules/.deno`.
 - **Fonte Inter:** declarada no Tailwind mas nunca carregada (a app usa a fonte
   do sistema). No Android cada peso precisa de família própria (`Inter_700Bold`);
   há 298 `fontWeight` inline. Fazer só com teste num build.
+- **Classificação na importação XTB/Trading 212:** as importações gravam todos
+  os ativos com `is_extra = false` (núcleo), por isso um ETF temático cai no
+  grupo Núcleo da Carteira. Hoje corrige-se à mão com o interruptor "Posição
+  satélite" em Gerir Ativos → editar. Mais tarde, a importação pode sugerir a
+  classificação (ex.: ETF temático/setorial → satélite) para o utilizador
+  confirmar.
+
+**Grupos da Carteira (1.9.0, decidido a 5 dez).** Derivados de dados que já
+existem, sem coluna nova: ETF com `is_extra = false` → Núcleo; ETF com
+`is_extra = true` → Temáticos; `STOCK` → Individuais; `CRYPTO` → Cripto;
+`BOND` → Núcleo; `OTHER` → "Outros", só se houver algum. O `is_extra` edita-se
+no interruptor "Posição satélite" de Gerir Ativos (antes só se escolhia ao
+criar o ativo).
 
 ## Backlog para a 1.7.0 e seguintes (25 out 2026)
 

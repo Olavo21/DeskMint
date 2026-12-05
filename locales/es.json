@@ -174,7 +174,9 @@
       "bond": "Bono",
       "other": "Otro"
     },
-    "insightsTitle": "Análisis de la cartera"
+    "insightsTitle": "Análisis de la cartera",
+    "satellite": "Posición satélite",
+    "satelliteHint": "Fuera del núcleo de la cartera (ej.: ETF temático)"
   },
   "assistant": {
     "title": "Asistente de Inversiones",

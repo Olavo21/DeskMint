@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Modal, View, Text, TouchableOpacity,
-  ScrollView, TextInput, ActivityIndicator,
+  ScrollView, TextInput, ActivityIndicator, Switch,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -9,15 +9,19 @@ import { usePortfolio } from '../../hooks/usePortfolio'
 import { getColor } from '../../lib/portfolioColors'
 import TickerLogo from '../ui/TickerLogo'
 import { useFmt } from '../../utils/format'
+import { colors } from '../../lib/theme'
+import { useTranslation } from 'react-i18next'
 
 type Asset = {
   id: string; name: string; ticker: string; broker: string; asset_type: string
   units: number; avg_price: number; capital_invested: number
   current_value: number; pl: number; plPct: number; allocation: number | null
+  is_extra: boolean
 }
 
 type EditState = {
   id: string; currentValue: string; capitalInvested: string; units: string; avgPrice: string
+  isSatellite: boolean
 }
 
 interface Props {
@@ -38,6 +42,7 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
   const assets = (data?.assets ?? []) as Asset[]
 
   const fmt = useFmt()
+  const { t } = useTranslation()
   const [editState, setEditState] = useState<EditState | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
@@ -50,6 +55,7 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
       capitalInvested:String(asset.capital_invested),
       units:          String(asset.units),
       avgPrice:       String(asset.avg_price),
+      isSatellite:    asset.is_extra,
     })
   }
 
@@ -69,6 +75,7 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
       capitalInvested: isNaN(ci) ? cv : ci,
       units:           isNaN(u)  ? undefined : u,
       avgPrice:        isNaN(ap) ? undefined : ap,
+      isExtra:         editState.isSatellite,
     })
     cancelEdit()
   }
@@ -117,6 +124,23 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
                 />
               </View>
             ))}
+
+            {/* Posição satélite: até aqui só se escolhia ao criar o ativo, e as
+                importações da XTB/Trading 212 deixam tudo como núcleo. Define o
+                grupo na Carteira (ETF núcleo → Núcleo, ETF satélite → Temáticos). */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 16 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 14, fontWeight: '500', color: colors.ink }}>{t('investments.satellite')}</Text>
+                <Text style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{t('investments.satelliteHint')}</Text>
+              </View>
+              <Switch
+                value={editState.isSatellite}
+                onValueChange={(v) => setEditState((prev) => prev ? { ...prev, isSatellite: v } : prev)}
+                trackColor={{ false: colors.line, true: colors.accent }}
+                thumbColor={colors.surface}
+                accessibilityLabel={t('investments.satellite')}
+              />
+            </View>
 
             <View className="mt-4 border-t border-dark-600 pt-6">
               <Text className="text-dark-500 text-xs mb-3 uppercase tracking-widest">Zona de perigo</Text>

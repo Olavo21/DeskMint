@@ -10,13 +10,15 @@ export function usePortfolio() {
 
   const updateAsset = useMutation({
     mutationFn: async ({
-      id, currentValue, capitalInvested, units, avgPrice,
+      id, currentValue, capitalInvested, units, avgPrice, isExtra,
     }: {
       id: string
       currentValue: number
       capitalInvested: number
       units?: number
       avgPrice?: number
+      // "Posição satélite" (fora do núcleo). Define o grupo na Carteira.
+      isExtra?: boolean
     }) => {
       const { error } = await supabase
         .from('dm_portfolio_assets')
@@ -25,6 +27,7 @@ export function usePortfolio() {
           capital_invested: capitalInvested,
           ...(units    !== undefined ? { units }     : {}),
           ...(avgPrice !== undefined ? { avg_price: avgPrice } : {}),
+          ...(isExtra  !== undefined ? { is_extra: isExtra }   : {}),
           last_updated: new Date().toISOString(),
         })
         .eq('id', id)
