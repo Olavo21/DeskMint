@@ -4,17 +4,18 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useNotifications, type DmNotification } from '../hooks/useNotifications'
+import { colors } from '../lib/theme'
 
 const TYPE_COLOR: Record<string, string> = {
-  warning: '#f59e0b',
-  info:    '#14b8a6',
-  success: '#22c55e',
+  warning: colors.warning,
+  info:    colors.wants,
+  success: colors.accent,
 }
 
 const TYPE_BG: Record<string, string> = {
-  warning: '#fffbeb',
-  info:    '#f0fdfa',
-  success: '#f0fdf4',
+  warning: colors.warningSoft,
+  info:    colors.wantsSoft,
+  success: colors.accentSoft,
 }
 
 const TYPE_ICON: Record<string, string> = {
@@ -24,8 +25,8 @@ const TYPE_ICON: Record<string, string> = {
 }
 
 function NotificationCard({ item }: { item: DmNotification }) {
-  const color = TYPE_COLOR[item.type] ?? '#64748b'
-  const bg    = TYPE_BG[item.type]   ?? '#f8fafc'
+  const color = TYPE_COLOR[item.type] ?? colors.muted
+  const bg    = TYPE_BG[item.type]   ?? colors.surface
   const icon  = TYPE_ICON[item.type] ?? 'notifications-outline'
   const date  = new Date(item.created_at)
   const label = date.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' })
@@ -44,12 +45,12 @@ function NotificationCard({ item }: { item: DmNotification }) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
         <Ionicons name={icon as any} size={16} color={color} />
-        <Text style={{ color: '#0f172a', fontSize: 13, fontWeight: '700', flex: 1 }}>
+        <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700', flex: 1 }}>
           {item.title}
         </Text>
-        <Text style={{ color: '#94a3b8', fontSize: 11 }}>{label}</Text>
+        <Text style={{ color: colors.subtle, fontSize: 11 }}>{label}</Text>
       </View>
-      <Text style={{ color: '#475569', fontSize: 12, lineHeight: 18 }}>{item.message}</Text>
+      <Text style={{ color: colors.inkSoft, fontSize: 12, lineHeight: 18 }}>{item.message}</Text>
     </View>
   )
 }
@@ -62,31 +63,29 @@ export default function NotificacoesScreen() {
   }, [])
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#f8fafc' }}>
-      {/* Cabeçalho */}
-      <View
-        style={{
-          flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16,
-          paddingTop: 8, paddingBottom: 12,
-          borderBottomWidth: 1, borderBottomColor: '#e2e8f0',
-          backgroundColor: '#115e59',
-        }}
-      >
-        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={{ marginRight: 12 }}>
-          <Ionicons name="arrow-back" size={20} color="#ccfbef" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+      {/* Cabeçalho compacto, como o components/ui/Header (sem o sino: é este ecrã). */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
+        <TouchableOpacity
+          onPress={() => (router.canGoBack() ? router.back() : router.navigate('/(tabs)' as any))}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Ionicons name="arrow-back" size={18} color={colors.ink} />
         </TouchableOpacity>
-        <Text style={{ color: '#ffffff', fontSize: 17, fontWeight: '700', flex: 1 }}>
+        <Text style={{ color: colors.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.4, flex: 1 }} accessibilityRole="header">
           Notificações
         </Text>
-        <Ionicons name="notifications-outline" size={18} color="#ccfbef" />
       </View>
 
       {isLoading ? (
-        <ActivityIndicator color="#14b8a6" style={{ marginTop: 60 }} />
+        <ActivityIndicator color={colors.accent} style={{ marginTop: 60 }} />
       ) : notifications.length === 0 ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, opacity: 0.5 }}>
-          <Ionicons name="notifications-off-outline" size={44} color="#94a3b8" />
-          <Text style={{ color: '#64748b', fontSize: 14 }}>Sem notificações</Text>
+          <Ionicons name="notifications-off-outline" size={44} color={colors.subtle} />
+          <Text style={{ color: colors.muted, fontSize: 14 }}>Sem notificações</Text>
         </View>
       ) : (
         <ScrollView
