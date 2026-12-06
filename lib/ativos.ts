@@ -85,7 +85,8 @@ export function gerarHistorico(ativo: Ativo) {
 
 export function calcMetricas(h: { preco: number }[]) {
   const preco = h.at(-1)!.preco;
-  const perf = (a: number, b: number) => (((b - a) / a) * 100).toFixed(1);
+  // Fração (0.123 = 12,3%); o ecrã formata com pct()/signedPct().
+  const perf = (a: number, b: number) => (b - a) / a;
   return {
     preco,
     p1m:  perf(h[h.length - 2]?.preco  ?? h[0].preco, preco),

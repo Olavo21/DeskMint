@@ -8,7 +8,7 @@ import { View, Text, TouchableOpacity, ScrollView, TextInput, ActivityIndicator 
 import { Ionicons } from '@expo/vector-icons'
 import { usePortfolioResults, type PositionResult, type ResultSummary } from '../../hooks/usePortfolioResults'
 import { useAuthStore } from '../../stores/authStore'
-import { useFmt, formatPercent } from '../../utils/format'
+import { useFmt, formatPercent, withMinus, withSign, formatSignedPercent } from '../../utils/format'
 import { colors } from '../../lib/theme'
 import i18n from '../../lib/i18n'
 import { RATE_BY_INVESTOR_TYPE } from '../../lib/projection'
@@ -61,7 +61,7 @@ function pmt(pvVal: number, fvTarget: number, rAnnual: number, years: number): n
 }
 
 // Com sinal, na língua da app ("+4,8%" em pt).
-function pct(v: number) { return `${v >= 0 ? '+' : ''}${formatPercent(v, i18n.language)}` }
+function pct(v: number) { return formatSignedPercent(v, i18n.language) }
 const pct0 = (v: number) => formatPercent(v, i18n.language, 0)
 const resultColor = (v: number | null) => (v === null ? colors.muted : v >= 0 ? colors.accent : colors.dangerText)
 
@@ -146,7 +146,7 @@ function CardTotal({ assets, totalValue, summary, results }: {
       <Row label="Valor atual" value={fmt(totalValue)} />
       <Row
         label="Lucro / Prejuízo"
-        value={result === null ? '—' : `${result >= 0 ? '+' : ''}${fmt(result)}`}
+        value={result === null ? '—' : withSign(result, fmt)}
         sub={result === null ? undefined : `${resultPct === null ? '' : pct(resultPct)}${partial ? ` · ${i18n.t('investments.partialShort')}` : ''}`}
         color={resultColor(result)}
       />
@@ -194,7 +194,7 @@ function CardTops({ assets, results }: { assets: Asset[]; results: Results }) {
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={{ color, fontWeight: '700', fontSize: 13 }}>{pct(r.resultPct)}</Text>
-          <Text style={{ color: colors.muted, fontSize: 12 }}>{`${r.result >= 0 ? '+' : '−'}${fmt(Math.abs(r.result))}`}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }}>{withSign(r.result, fmt)}</Text>
         </View>
       </View>
     )
@@ -400,13 +400,13 @@ function CardTax({ assets, summary, results }: {
       <Row label={partial ? 'Valor de venda (mesmas posições)' : 'Valor de venda atual'} value={fmt(knownValue)} />
       <Row
         label="Mais-valias brutas"
-        value={`${result >= 0 ? '+' : ''}${fmt(result)}`}
+        value={withSign(result, fmt)}
         sub={partial ? i18n.t('investments.partialShort') : undefined}
         color={resultColor(result)}
       />
       {result > 0 ? (
         <>
-          <Row label="Imposto estimado (28%)" value={`− ${fmt(taxEstimated)}`} color={colors.dangerText} />
+          <Row label="Imposto estimado (28%)" value={withMinus(taxEstimated, fmt, 0, true)} color={colors.dangerText} />
           <Row label="Ganho líquido"           value={fmt(netGain)} color={colors.accent} />
         </>
       ) : (

@@ -21,6 +21,7 @@ import {
 import { usePortfolioLimits, STATUS_COLOR } from '../../hooks/usePortfolioLimits'
 import { usePortfolio } from '../../hooks/usePortfolio'
 import { colors } from '../../lib/theme'
+import { pctPoints } from '../../utils/format'
 
 interface Props {
   visible: boolean
@@ -560,8 +561,8 @@ export default function FundamentalsModal({ visible, onClose, assetId, ticker, c
                           {check.wouldExceed ? 'Teto excedido' : 'Próximo do teto'}
                         </Text>
                         <Text style={{ color: colors.inkSoft, fontSize: 11, marginTop: 2 }}>
-                          {ticker} — Atual: {check.currentPct.toFixed(1)}% · Após compra: {check.afterPct.toFixed(1)}% · Limite: {check.maxPct}%
-                          {check.wouldExceed ? ` · Excede em ${check.exceedBy.toFixed(1)}%` : ''}
+                          {ticker} — Atual: {pctPoints(check.currentPct, 1)} · Após compra: {pctPoints(check.afterPct, 1)} · Limite: {pctPoints(check.maxPct, 2, 0)}
+                          {check.wouldExceed ? ` · Excede em ${pctPoints(check.exceedBy, 1)}` : ''}
                         </Text>
                       </View>
                     </View>

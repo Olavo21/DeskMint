@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect, router } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Ionicons } from '@expo/vector-icons'
-import { useFmt, usePct } from '../../utils/format'
+import { useFmt, usePct, withMinus } from '../../utils/format'
 import { colors } from '../../lib/theme'
 import { useSavingBuckets } from '../../hooks/useSavingBuckets'
 import { supabase } from '../../lib/supabase'
@@ -582,7 +582,7 @@ export default function DashboardScreen() {
       // contar: editá-lo aqui não mudaria nada, por isso leva à Poupança.
       onPress: data?.emergencyFromProduct ? () => router.push('/(tabs)/investimentos') : startEditEmergencyFund,
     },
-    { key: 'credits', label: t('dashboard.tileCredits'), value: `−${fmt(data?.totalCreditDebt ?? 0)}`, negative: true, onPress: () => router.push('/(tabs)/creditos') },
+    { key: 'credits', label: t('dashboard.tileCredits'), value: withMinus(data?.totalCreditDebt ?? 0, fmt), negative: true, onPress: () => router.push('/(tabs)/creditos') },
   ]
   // Poupança: só com produtos registados (os marcados como fundo estão no mosaico do fundo).
   if ((data?.savingsTotal ?? 0) > 0) {

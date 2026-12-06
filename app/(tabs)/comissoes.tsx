@@ -10,10 +10,11 @@ import { confirmDestructive } from '../../lib/confirmDialog'
 import NovaComissaoModal from '../../components/commissions/NovaComissaoModal'
 import CommissionsCalendar from '../../components/commissions/CommissionsCalendar'
 import type { DmCommission } from '../../types/database'
+import { formatCurrency } from '../../lib/currencies'
 
 type Status = DmCommission['status']
 
-const fmt = (n: number) => n.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })
+const fmt = (n: number) => formatCurrency(n, 'EUR', 2)
 const fmtDate = (s: string | null) =>
   s ? new Date(s).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }) : '—'
 const fmtTime = (s: string) => s.slice(0, 5) // "HH:mm:ss" -> "HH:mm"

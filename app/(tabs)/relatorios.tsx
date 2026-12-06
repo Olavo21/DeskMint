@@ -8,10 +8,12 @@ import { useMonthlyReport, useAllTimeReport } from '../../hooks/useReports'
 import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import type { DmCommissionType } from '../../types/database'
 import { colors } from '../../lib/theme'
+import { formatCurrency } from '../../lib/currencies'
+import { withSign } from '../../utils/format'
 
 type Tab = 'mensal' | 'sempre'
 
-function fmt(n: number) { return n.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' }) }
+function fmt(n: number) { return formatCurrency(n, 'EUR', 2) }
 
 function TypeBadge({ type }: { type: DmCommissionType | null }) {
   const color = type?.color ?? colors.muted
@@ -97,7 +99,7 @@ function MensalTab() {
   const plPositive  = (portfolioPL ?? 0) >= 0
   const plText = portfolioPL === null
     ? '—'
-    : `${plPositive ? '+' : ''}${fmt(portfolioPL)}${results.summary.partial ? ` · ${t('investments.partialShort')}` : ''}`
+    : `${withSign(portfolioPL, fmt, 2)}${results.summary.partial ? ` · ${t('investments.partialShort')}` : ''}`
 
   // Dias do serviço ao pagamento, em dias de calendário. service_date e não earned_at:
   // earned_at é a data de registo e chegou a ser posterior ao pagamento (−2 dias).

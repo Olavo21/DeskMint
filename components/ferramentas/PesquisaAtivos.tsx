@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons'
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg'
 import { ATIVOS, gerarHistorico, calcMetricas, type Ativo } from '../../lib/ativos'
-import { useFmt2 } from '../../utils/format'
+import { useFmt2, pct, signedPct } from '../../utils/format'
 import { colors } from '../../lib/theme'
 
 type Filtro = 'Todos' | 'ETF' | 'Ação'
@@ -41,7 +41,7 @@ function AtivoCard({ ativo, onSelect, selected }: { ativo: Ativo; onSelect: () =
   const fmt = useFmt2()
   const historico = useMemo(() => gerarHistorico(ativo), [ativo])
   const metricas  = useMemo(() => calcMetricas(historico), [historico])
-  const positivo  = parseFloat(metricas.p1a) >= 0
+  const positivo  = metricas.p1a >= 0
   const cor       = positivo ? colors.accent : colors.danger
 
   return (
@@ -67,7 +67,7 @@ function AtivoCard({ ativo, onSelect, selected }: { ativo: Ativo; onSelect: () =
         <View className="items-end ml-2">
           <Text className="text-ink font-semibold text-sm">{fmt(ativo.precoBase)}</Text>
           <Text className="text-xs" style={{ color: cor }}>
-            {positivo ? '+' : ''}{metricas.p1a}% (1a)
+            {signedPct(metricas.p1a)} (1a)
           </Text>
         </View>
       </View>
@@ -75,16 +75,16 @@ function AtivoCard({ ativo, onSelect, selected }: { ativo: Ativo; onSelect: () =
       <View className="flex-row justify-between mt-2">
         <View>
           <Text className="text-subtle text-xs">Retorno anual</Text>
-          <Text className="text-ink-soft text-xs font-semibold">{(ativo.retornoAnual * 100).toFixed(0)}%</Text>
+          <Text className="text-ink-soft text-xs font-semibold">{pct(ativo.retornoAnual, 0)}</Text>
         </View>
         <View>
           <Text className="text-subtle text-xs">Volatilidade</Text>
-          <Text className="text-ink-soft text-xs font-semibold">{(ativo.volatilidade * 100).toFixed(0)}%</Text>
+          <Text className="text-ink-soft text-xs font-semibold">{pct(ativo.volatilidade, 0)}</Text>
         </View>
         {ativo.dividendYield > 0 && (
           <View>
             <Text className="text-subtle text-xs">Yield div.</Text>
-            <Text className="text-warning text-xs font-semibold">{(ativo.dividendYield * 100).toFixed(1)}%</Text>
+            <Text className="text-warning text-xs font-semibold">{pct(ativo.dividendYield, 1)}</Text>
           </View>
         )}
         <View>
@@ -100,7 +100,7 @@ function DetalheAtivo({ ativo, onBack }: { ativo: Ativo; onBack: () => void }) {
   const fmt = useFmt2()
   const historico = useMemo(() => gerarHistorico(ativo), [ativo])
   const metricas  = useMemo(() => calcMetricas(historico), [historico])
-  const positivo  = parseFloat(metricas.p1a) >= 0
+  const positivo  = metricas.p1a >= 0
   const cor       = positivo ? colors.accent : colors.danger
 
   return (
@@ -119,7 +119,7 @@ function DetalheAtivo({ ativo, onBack }: { ativo: Ativo; onBack: () => void }) {
           <View className="items-end">
             <Text className="text-ink text-xl font-bold">{fmt(ativo.precoBase)}</Text>
             <Text style={{ color: cor }} className="text-sm font-semibold">
-              {positivo ? '+' : ''}{metricas.p1a}% (1 ano)
+              {signedPct(metricas.p1a)} (1 ano)
             </Text>
           </View>
         </View>
@@ -137,16 +137,16 @@ function DetalheAtivo({ ativo, onBack }: { ativo: Ativo; onBack: () => void }) {
         <Text className="text-muted text-xs uppercase tracking-widest mb-3">Métricas</Text>
         <View className="flex-row flex-wrap gap-3">
           {[
-            { label: '1 mês',  value: metricas.p1m + '%' },
-            { label: '6 meses', value: metricas.p6m + '%' },
-            { label: '1 ano',  value: metricas.p1a + '%' },
-            { label: '3 anos', value: metricas.p3a + '%' },
-            { label: '5 anos', value: metricas.p5a + '%' },
-            { label: 'Volatilidade', value: (ativo.volatilidade * 100).toFixed(0) + '%' },
-          ].map(({ label, value }) => {
-            const v = parseFloat(value)
+            { label: '1 mês',  n: metricas.p1m },
+            { label: '6 meses', n: metricas.p6m },
+            { label: '1 ano',  n: metricas.p1a },
+            { label: '3 anos', n: metricas.p3a },
+            { label: '5 anos', n: metricas.p5a },
+            { label: 'Volatilidade', n: ativo.volatilidade },
+          ].map(({ label, n }) => {
             const isMetrica = label === 'Volatilidade'
-            const isPos = v >= 0
+            const isPos = n >= 0
+            const value = isMetrica ? pct(n, 0) : signedPct(n)
             return (
               <View key={label} className="bg-surface-muted rounded-xl px-3 py-2.5" style={{ minWidth: '28%' }}>
                 <Text className="text-muted text-xs">{label}</Text>
@@ -154,7 +154,7 @@ function DetalheAtivo({ ativo, onBack }: { ativo: Ativo; onBack: () => void }) {
                   className="text-sm font-bold mt-0.5"
                   style={{ color: isMetrica ? colors.subtle : isPos ? colors.accent : colors.dangerText }}
                 >
-                  {!isMetrica && isPos ? '+' : ''}{value}
+                  {value}
                 </Text>
               </View>
             )
@@ -169,8 +169,8 @@ function DetalheAtivo({ ativo, onBack }: { ativo: Ativo; onBack: () => void }) {
             { label: 'Tipo', value: ativo.tipo },
             { label: 'Categoria', value: ativo.categoria },
             { label: 'Acumulativo', value: ativo.acumulativo ? 'Sim (reinveste dividendos)' : 'Não (paga dividendos)' },
-            ...(ativo.dividendYield > 0 ? [{ label: 'Dividend Yield', value: (ativo.dividendYield * 100).toFixed(1) + '% estimado' }] : []),
-            { label: 'Retorno anual esperado', value: (ativo.retornoAnual * 100).toFixed(0) + '% (histórico simulado)' },
+            ...(ativo.dividendYield > 0 ? [{ label: 'Dividend Yield', value: pct(ativo.dividendYield, 1) + ' estimado' }] : []),
+            { label: 'Retorno anual esperado', value: pct(ativo.retornoAnual, 0) + ' (histórico simulado)' },
           ].map(({ label, value }) => (
             <View key={label} className="flex-row justify-between py-1.5 border-b border-line/50">
               <Text className="text-muted text-sm">{label}</Text>

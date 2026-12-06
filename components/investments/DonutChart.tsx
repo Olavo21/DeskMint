@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react'
-import { useFmt } from '../../utils/format'
+import { useFmt, pct } from '../../utils/format'
 import { View, Text, Animated, PanResponder, type GestureResponderEvent } from 'react-native'
 import Svg, { Path, Circle, Text as SvgText } from 'react-native-svg'
 import { colors } from '../../lib/theme'
@@ -222,7 +222,7 @@ export default function DonutChart({
                 textAnchor="middle"
                 alignmentBaseline="middle"
               >
-                {(arc.pct * 100).toFixed(0)}%
+                {pct(arc.pct, 0)}
               </SvgText>
             )
           })}
@@ -286,7 +286,7 @@ export default function DonutChart({
               {active.label}
             </Text>
             <Text style={{ color: colors.onBrandMuted, fontSize: 11, marginTop: 3 }}>
-              Alocação: {(active.pct * 100).toFixed(1)}%
+              Alocação: {pct(active.pct, 1)}
             </Text>
             {active.pl !== undefined && (
               <Text

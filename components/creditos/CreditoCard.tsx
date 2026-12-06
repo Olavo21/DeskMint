@@ -5,7 +5,7 @@ import { getCreditOutstandingBalance, calcMonthlyPayment } from '../../lib/credi
 import type { DmCredit } from '../../types/database'
 import AmortizacaoPanel from './AmortizacaoPanel'
 import { confirmDestructive } from '../../lib/confirmDialog'
-import { useFmt2 } from '../../utils/format'
+import { useFmt2, pctPoints } from '../../utils/format'
 import { colors } from '../../lib/theme'
 
 const KIND_LABEL: Record<DmCredit['kind'], { label: string; icon: string }> = {
@@ -78,7 +78,7 @@ export default function CreditoCard({ credit, onEdit, onDelete, isDeleting }: Pr
         </View>
         <View>
           <Text className="text-muted text-xs">Taxa</Text>
-          <Text className="text-ink font-semibold">{credit.interest_rate.toFixed(2)}%</Text>
+          <Text className="text-ink font-semibold">{pctPoints(credit.interest_rate, 2)}</Text>
         </View>
         <View>
           <Text className="text-muted text-xs">Meses Restantes</Text>

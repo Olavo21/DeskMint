@@ -7,7 +7,7 @@ import {
   simulateExtraAmortization,
 } from '../../lib/creditMath'
 import type { DmCredit } from '../../types/database'
-import { fmt, fmt2 } from '../../utils/format'
+import { fmt, fmt2, pctPoints } from '../../utils/format'
 import StepperInput from '../ui/StepperInput'
 import { colors } from '../../lib/theme'
 
@@ -103,7 +103,7 @@ function CreditCard({ credit, selected, balance, remainingMonths, onPress }: {
         </View>
         <View style={{ alignItems: 'flex-end', marginLeft: 12 }}>
           <Text style={{ color: colors.warning, fontSize: 15, fontWeight: '700' }}>
-            {credit.interest_rate.toFixed(2)}%
+            {pctPoints(credit.interest_rate, 2)}
           </Text>
           <Text style={{ color: colors.inkSoft, fontSize: 9, marginTop: 1 }}>TAEG</Text>
         </View>
@@ -160,8 +160,8 @@ const VerdictCard = React.memo(function VerdictCard({ result, credit, extraMensa
   const verdictMsg = isEmpate
     ? `Com ${fmt2(extraMensal)}/mês extra, amortizar e investir têm resultados próximos (diferença < €50/ano). Em caso de dúvida, prefere amortizar — o retorno é garantido.`
     : isAmortizar
-      ? `Amortizar poupa-te ${fmt(result.jurosPoupados)} em juros garantidos e sem risco ao longo do crédito (${result.mesesEconomizados} meses mais cedo). A TAEG de ${credit.interest_rate.toFixed(2)}% supera o retorno estimado de ${taxaMercado.toFixed(1)}% do mercado.`
-      : `Investir gera ${fmt(result.ganhoInvestimento)} estimados em ${tempoTexto}, superando o custo do crédito em ${fmt(result.diferencaAnual)}/ano. O retorno de ${taxaMercado.toFixed(1)}% supera a TAEG de ${credit.interest_rate.toFixed(2)}%.`
+      ? `Amortizar poupa-te ${fmt(result.jurosPoupados)} em juros garantidos e sem risco ao longo do crédito (${result.mesesEconomizados} meses mais cedo). A TAEG de ${pctPoints(credit.interest_rate, 2)} supera o retorno estimado de ${pctPoints(taxaMercado, 1)} do mercado.`
+      : `Investir gera ${fmt(result.ganhoInvestimento)} estimados em ${tempoTexto}, superando o custo do crédito em ${fmt(result.diferencaAnual)}/ano. O retorno de ${pctPoints(taxaMercado, 1)} supera a TAEG de ${pctPoints(credit.interest_rate, 2)}.`
 
   return (
     <View style={{ backgroundColor: bgColor, borderRadius: 20, borderWidth: 1, borderColor, padding: 20, gap: 16 }}>
@@ -173,11 +173,11 @@ const VerdictCard = React.memo(function VerdictCard({ result, credit, extraMensa
         <View style={{ flex: 1 }}>
           <Text style={{ color: mainColor, fontSize: 14, fontWeight: '800', lineHeight: 20 }}>{verdictTitle}</Text>
           <Text style={{ color: colors.inkSoft, fontSize: 11, marginTop: 2 }}>
-            TAEG {credit.interest_rate.toFixed(2)}%{'  '}
+            TAEG {pctPoints(credit.interest_rate, 2)}{'  '}
             <Text style={{ color: isAmortizar ? colors.warning : colors.accent }}>
               {isAmortizar ? '>' : '<'}
             </Text>
-            {'  '}Mercado {taxaMercado.toFixed(1)}%
+            {'  '}Mercado {pctPoints(taxaMercado, 1)}
           </Text>
         </View>
       </View>

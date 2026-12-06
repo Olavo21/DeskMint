@@ -1,3 +1,5 @@
+import { displayValue } from './numberFormat.ts'
+
 export type SupportedCurrency = 'EUR' | 'USD' | 'GBP' | 'CHF' | 'AOA'
 
 let _AsyncStorage: { getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void> } | null = null
@@ -51,9 +53,9 @@ export const formatCurrency = (
       currency: currencyCode,
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
-    }).format(value)
+    }).format(displayValue(value, decimals)) // nunca "-0 €"
   } catch {
-    return `${value.toFixed(decimals)} ${config.symbol}`
+    return `${displayValue(value, decimals).toFixed(decimals)} ${config.symbol}`
   }
 }
 

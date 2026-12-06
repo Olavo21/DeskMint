@@ -1,3 +1,4 @@
+import { formatCurrency } from '../lib/currencies'
 // ── Tipos ──────────────────────────────────────────────────────────────────
 
 export interface TrianguloInput {
@@ -23,7 +24,7 @@ export interface TrianguloResult {
 // ── Formatação interna ────────────────────────────────────────────────────
 
 function f(v: number): string {
-  return v.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+  return formatCurrency(v, 'EUR', 0)
 }
 
 // ── calcularEstruturaTriangulo ────────────────────────────────────────────

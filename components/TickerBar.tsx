@@ -12,6 +12,7 @@ import { useTickerSparklines } from '../hooks/useYahooChart'
 import { usePreferencesStore } from '../stores/preferencesStore'
 import { isRateLimited, RATE_LIMIT_MESSAGE } from '../lib/marketData'
 import { colors } from '../lib/theme'
+import { signedPct } from '../utils/format'
 
 const SPEED_PX_PER_SEC = 50
 const SPARK_W = 40
@@ -55,7 +56,7 @@ function TickerItem({ quote, sparkline, onPress }: { quote: TickerQuote; sparkli
           color: positive ? colors.accent : colors.dangerText,
         }}
       >
-        {positive ? '+' : ''}{changePct.toFixed(1)}%
+        {signedPct(changePct / 100, 1)}
       </Text>
       <View style={{ marginLeft: 8 }}>
         <Sparkline points={sparkline} />

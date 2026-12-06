@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabase'
 import type { Session } from '@supabase/supabase-js'
 import type { DmBudgetRule } from '../types/database'
 import { cryptoLotsBecomingExempt } from '../lib/irsLots'
+import { pct } from '../utils/format'
+import { formatCurrency } from '../lib/currencies'
 
 type Targets = { needs: number; wants: number; savings: number }
 
@@ -49,7 +51,7 @@ export function useNotificationEngine({
 
     // ── Regra 1: Liquidez crítica — cooldown 7 dias ───────────────────────
     if (availableBalance < 50) {
-      const bal = availableBalance.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' })
+      const bal = formatCurrency(availableBalance, 'EUR', 2)
       upsertIfNew(
         userId,
         'Liquidez Crítica',
@@ -61,12 +63,12 @@ export function useNotificationEngine({
 
     // ── Regra 2: Derrapagem Necessidades — cooldown 30 dias ───────────────
     if (needsPct > targets.needs) {
-      const real   = (needsPct * 100).toFixed(1)
-      const limite = (targets.needs * 100).toFixed(0)
+      const real   = pct(needsPct, 1)
+      const limite = pct(targets.needs, 0)
       upsertIfNew(
         userId,
         'Derrapagem — Necessidades',
-        `Os teus gastos em Necessidades atingiram ${real}% do rendimento (limite: ${limite}%). Revê as despesas fixas este mês.`,
+        `Os teus gastos em Necessidades atingiram ${real} do rendimento (limite: ${limite}). Revê as despesas fixas este mês.`,
         'warning',
         30,
       )
@@ -74,12 +76,12 @@ export function useNotificationEngine({
 
     // ── Regra 3: Derrapagem Lazer — cooldown 30 dias ──────────────────────
     if (lazerPct > targets.wants) {
-      const real   = (lazerPct * 100).toFixed(1)
-      const limite = (targets.wants * 100).toFixed(0)
+      const real   = pct(lazerPct, 1)
+      const limite = pct(targets.wants, 0)
       upsertIfNew(
         userId,
         'Derrapagem — Lazer',
-        `Os teus gastos em Lazer atingiram ${real}% do rendimento (limite: ${limite}%). Considera ajustar os gastos discricionários.`,
+        `Os teus gastos em Lazer atingiram ${real} do rendimento (limite: ${limite}). Considera ajustar os gastos discricionários.`,
         'warning',
         30,
       )

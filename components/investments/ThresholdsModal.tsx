@@ -12,6 +12,7 @@ import type { DmPortfolioAsset } from '../../types/database'
 import type { LookThroughEntry } from '../../hooks/useEtfComposition'
 import ThemedSwitch from '../ui/ThemedSwitch'
 import { colors } from '../../lib/theme'
+import { pctPoints } from '../../utils/format'
 
 type Props = {
   visible: boolean
@@ -92,8 +93,8 @@ function ThresholdRow({
             {alert.ticker
               ? `${alert.use_look_through ? 'Look-through: ' : ''}${alert.ticker}`
               : alert.asset_type ? ASSET_TYPE_LABELS[alert.asset_type] ?? alert.asset_type : '—'}
-            {alert.max_pct !== null ? ` · teto ${alert.max_pct}%` : ''}
-            {alert.min_pct !== null ? ` · mín ${alert.min_pct}%` : ''}
+            {alert.max_pct !== null ? ` · teto ${pctPoints(alert.max_pct, 2, 0)}` : ''}
+            {alert.min_pct !== null ? ` · mín ${pctPoints(alert.min_pct, 2, 0)}` : ''}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -119,10 +120,10 @@ function ThresholdRow({
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
         <Text style={{ color: colors.subtle, fontSize: 10 }}>
-          {isMin ? 'Atual' : 'Atual'}: {alert.currentPct.toFixed(1)}%
+          {isMin ? 'Atual' : 'Atual'}: {pctPoints(alert.currentPct, 1)}
         </Text>
         <Text style={{ color: colors.muted, fontSize: 10 }}>
-          {isMin ? `mín ${alert.min_pct}%` : `teto ${alert.max_pct}%`}
+          {isMin ? `mín ${pctPoints(alert.min_pct ?? 0, 2, 0)}` : `teto ${pctPoints(alert.max_pct ?? 0, 2, 0)}`}
         </Text>
       </View>
     </View>

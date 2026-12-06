@@ -7,7 +7,7 @@ import Svg, {
   Path, Defs, LinearGradient, Stop, Line,
   Text as SvgText, Circle, Rect,
 } from 'react-native-svg'
-import { useFmt } from '../../utils/format'
+import { useFmt, signedPct } from '../../utils/format'
 import { colors } from '../../lib/theme'
 
 export type HistoryPoint = { date: string; value: number }
@@ -303,8 +303,7 @@ function PortfolioLineChart({ data, range, onRangeChange, isLoading }: Props) {
           <View style={{ alignItems: 'flex-end' }}>
             <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 2 }}>Variação</Text>
             <Text style={{ color: clr, fontSize: 13, fontWeight: '700' }}>
-              {isPos ? '+' : ''}
-              {((data[data.length - 1].value / data[0].value - 1) * 100).toFixed(2)}%
+              {signedPct(data[data.length - 1].value / data[0].value - 1, 2)}
             </Text>
           </View>
         </View>

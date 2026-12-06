@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useEtfComposition } from '../../hooks/useEtfComposition'
 import type { DmEtfComposition } from '../../types/database'
 import { colors } from '../../lib/theme'
+import { pctPoints } from '../../utils/format'
 
 interface Props {
   visible: boolean
@@ -38,7 +39,7 @@ function CompanyRow({
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Text style={{ color: colors.accent, fontSize: 15, fontWeight: '800' }}>
-          {row.weight_pct.toFixed(2)}%
+          {pctPoints(row.weight_pct, 2)}
         </Text>
         <TouchableOpacity onPress={() => onDelete(row.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="trash-outline" size={15} color={colors.dangerText} />
@@ -137,7 +138,7 @@ export default function EtfCompositionModal({ visible, onClose, etfId, etfTicker
                   {rows.length} empresa{rows.length !== 1 ? 's' : ''} monitorizada{rows.length !== 1 ? 's' : ''}
                 </Text>
                 <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700' }}>
-                  {totalWeight.toFixed(2)}% monitorizado
+                  {pctPoints(totalWeight, 2)} monitorizado
                 </Text>
               </View>
             )}

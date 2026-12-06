@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'rea
 import { Ionicons } from '@expo/vector-icons'
 import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import CrossDateTimePicker from '../ui/CrossDateTimePicker'
-import { fmt2 as fmt } from '../../utils/format'
+import { fmt2 as fmt, pct, signedPct, withMinus } from '../../utils/format'
 import { lotTaxStatus } from '../../lib/irsLots'
 import { colors } from '../../lib/theme'
 
@@ -102,7 +102,7 @@ function PositionCard({ position, resultPct, selected, onPress }: {
         {position.name}
       </Text>
       <Text style={{ color: resultPct === null ? colors.subtle : pos ? colors.accent : colors.dangerText, fontSize: 12, fontWeight: '600', marginTop: 10 }}>
-        {resultPct === null ? '—' : `${pos ? '+' : ''}${(resultPct * 100).toFixed(1)}%`}
+        {resultPct === null ? '—' : signedPct(resultPct)}
       </Text>
       <Text style={{ color: colors.subtle, fontSize: 11, marginTop: 2 }}>
         {position.units.toLocaleString('pt-PT', { maximumFractionDigits: 3 })} un.
@@ -153,7 +153,7 @@ function ResultCard({ result }: { result: CalcResult }) {
 
       {/* Breakdown */}
       <ResultRow label="Preço de venda estimado" value={fmt(result.precoVendaTotal)} color={colors.subtle} />
-      <ResultRow label="Custo de aquisição"      value={`− ${fmt(result.custoBaseTotal)}`} color={colors.muted} />
+      <ResultRow label="Custo de aquisição"      value={withMinus(result.custoBaseTotal, fmt, 2, true)} color={colors.muted} />
 
       <View style={{ height: 1, backgroundColor: colors.surfaceMuted, marginVertical: 10 }} />
 
@@ -168,8 +168,8 @@ function ResultCard({ result }: { result: CalcResult }) {
           ? 'Imposto estimado (isento)'
           : result.exclusao > 0
             ? `Imposto estimado (28% sobre ${Math.round((1 - result.exclusao) * 100)}% do ganho)`
-            : `Imposto estimado (${(result.taxa * 100).toFixed(0)}%)`}
-        value={isIsento ? '0,00 €' : `− ${fmt(result.impostoEstimado)}`}
+            : `Imposto estimado (${pct(result.taxa, 0)})`}
+        value={isIsento ? '0,00 €' : withMinus(result.impostoEstimado, fmt, 2, true)}
         color={isIsento || isMenosValia ? colors.accent : colors.dangerText}
       />
 

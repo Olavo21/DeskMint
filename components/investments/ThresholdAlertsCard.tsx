@@ -6,6 +6,7 @@ import { useLookThrough } from '../../hooks/useEtfComposition'
 import ThresholdsModal from './ThresholdsModal'
 import type { DmPortfolioAsset } from '../../types/database'
 import { colors } from '../../lib/theme'
+import { pctPoints } from '../../utils/format'
 
 type Props = { assets: DmPortfolioAsset[] }
 
@@ -120,7 +121,7 @@ export default function ThresholdAlertsCard({ assets }: Props) {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
                 <Text style={{ color: colors.subtle, fontSize: 11 }}>{alert.block_name}</Text>
                 <Text style={{ color: ac, fontSize: 11, fontWeight: '600' }}>
-                  {alert.currentPct.toFixed(1)}% {isMin ? `/ mín ${refPct}%` : `/ teto ${refPct}%`}
+                  {pctPoints(alert.currentPct, 1)} {isMin ? `/ mín ${pctPoints(refPct, 2, 0)}` : `/ teto ${pctPoints(refPct, 2, 0)}`}
                 </Text>
               </View>
               <View style={{ height: 4, backgroundColor: colors.track, borderRadius: 3, overflow: 'hidden' }}>

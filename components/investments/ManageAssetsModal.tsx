@@ -9,7 +9,7 @@ import { usePortfolio } from '../../hooks/usePortfolio'
 import { getColor } from '../../lib/portfolioColors'
 import TickerLogo from '../ui/TickerLogo'
 import ThemedSwitch from '../ui/ThemedSwitch'
-import { useFmt, usePct } from '../../utils/format'
+import { useFmt, usePct, signedPct } from '../../utils/format'
 import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import { colors } from '../../lib/theme'
 import { useTranslation } from 'react-i18next'
@@ -244,7 +244,7 @@ export default function ManageAssetsModal({ visible, onClose, onAdd }: Props) {
                     <View className="items-end mr-1">
                       <Text className="text-ink-soft text-sm font-semibold">{fmt(asset.current_value)}</Text>
                       <Text className="text-xs" style={{ color: plPct === null ? colors.muted : plPos ? colors.accent : colors.dangerText }}>
-                        {plPct === null ? '—' : `${plPos ? '+' : ''}${pctFmt(plPct)}`}
+                        {plPct === null ? '—' : signedPct(plPct)}
                       </Text>
                     </View>
                     <TouchableOpacity

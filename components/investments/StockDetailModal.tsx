@@ -9,6 +9,7 @@ import { useCompanyNews } from '../../hooks/useCompanyNews'
 import { isRateLimited, RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import type { ChartPeriod } from '../../lib/yahooFinance'
 import { colors } from '../../lib/theme'
+import { signedPct } from '../../utils/format'
 
 interface Props {
   ticker: string | null
@@ -83,7 +84,7 @@ export default function StockDetailModal({ ticker, onClose }: Props) {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
                 <Ionicons name={positive ? 'caret-up' : 'caret-down'} size={13} color={color} />
                 <Text style={{ color, fontSize: 14, fontWeight: '700' }}>
-                  {fmtPrice(Math.abs(meta.change), meta.currency)} ({positive ? '+' : ''}{meta.changePercent.toFixed(2)}%)
+                  {fmtPrice(Math.abs(meta.change), meta.currency)} ({signedPct(meta.changePercent / 100, 2)})
                 </Text>
                 <Text style={{ color: colors.subtle, fontSize: 13 }}>· Vol: {fmtVolume(meta.volume)}</Text>
               </View>

@@ -1747,7 +1747,17 @@ casos foram trocados por `bg-accent-soft`, `bg-subtle` e `bg-surface-muted`.
 `utils/format.ts` (Intl na língua da app: "34,2%" em pt, "34.2%" em en), nunca
 `(x * 100).toFixed(1) + '%'`. As traduções com percentagem recebem o valor já
 formatado, com o símbolo (ex.: `dashboard.ruleTarget` = "meta {{pct}}").
-O Início (passo 2) já usa; os outros ecrãs passam a usar quando forem refeitos.
+Desde 6 dez 2026 todos os ecrãs usam (zero `toFixed(...) + '%'`). Helpers puros em
+`lib/numberFormat.ts` (testados em `lib/numberFormat.test.ts`), reexportados por
+`utils/format.ts`: `pct(fração)`, `signedPct` ("+" nos positivos), `pctPoints` para
+valores guardados em pontos (TAEG 6.72, tetos 25; `pctPoints(x, 2, 0)` tira os zeros
+à direita), e os hooks `usePct`/`useSignedPct`/`usePctPoints`.
+
+**Nunca "−0 €" nem "+0 €":** o `formatCurrency` passa 0 ao Intl quando o valor
+arredonda a zero. Um sinal escrito à mão antes do `fmt` usa `withMinus(v, fmt)`
+(valores a subtrair: Créditos, custo, imposto) ou `withSign(v, fmt)` (resultados);
+os dois mostram o zero sem sinal. Formatadores de euros locais passam pelo
+`formatCurrency(v, 'EUR', casas)`, nunca por `toLocaleString(..., { style: 'currency' })`.
 Nota: o Intl em pt-PT escreve "34,2%" sem espaço (a maqueta tinha "34,2 %");
 em es-ES escreve "34,2 %". Fica o que o Intl dá.
 

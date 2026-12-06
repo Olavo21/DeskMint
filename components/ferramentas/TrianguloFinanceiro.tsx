@@ -3,7 +3,7 @@ import { View, Text, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { usePortfolio } from '../../hooks/usePortfolio'
 import { calcularEstruturaTriangulo, type TrianguloResult } from '../../utils/trianguloMath'
-import { fmt } from '../../utils/format'
+import { fmt, withMinus } from '../../utils/format'
 import StepperInput from '../ui/StepperInput'
 import { colors } from '../../lib/theme'
 
@@ -63,7 +63,7 @@ function VertexCard({ icon, label, nome, atual, alvo, desvio, status }: {
           <Text style={{ color: desvio >= 0 ? colors.accent : colors.warning, fontSize: 11, fontWeight: '600' }}>
             {desvio >= 0
               ? `+${fmt(desvio)} excedente${status === 'alto' ? ' · considera redistribuir' : ''}`
-              : `−${fmt(Math.abs(desvio))} em falta`}
+              : `${withMinus(desvio, fmt)} em falta`}
           </Text>
         </>
       )}

@@ -10,13 +10,14 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../stores/authStore'
 import { parseXtbArrayBuffer, type XtbParseResult, type XtbHolding } from '../../lib/xtbParser'
-import { useFmt } from '../../utils/format'
+import { useFmt, signedPct } from '../../utils/format'
 import { colors } from '../../lib/theme'
+import { formatCurrency } from '../../lib/currencies'
 
 type Step = 'idle' | 'parsing' | 'preview' | 'importing' | 'done' | 'error'
 
 const fmtN = (n: number) =>
-  n.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 })
+  formatCurrency(n, 'EUR', 2)
 
 function PLBadge({ pct }: { pct: number }) {
   const pos = pct >= 0
@@ -25,7 +26,7 @@ function PLBadge({ pct }: { pct: number }) {
       backgroundColor: pos ? colors.accentSoft : colors.dangerSoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
       <Ionicons name={pos ? 'trending-up-outline' : 'trending-down-outline'} size={10} color={pos ? colors.accent : colors.dangerText} />
       <Text style={{ color: pos ? colors.accent : colors.dangerText, fontSize: 10, fontWeight: '700' }}>
-        {pos ? '+' : ''}{pct.toFixed(2)}%
+        {signedPct(pct / 100, 2)}
       </Text>
     </View>
   )

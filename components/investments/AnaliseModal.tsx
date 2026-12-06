@@ -14,7 +14,7 @@ import FundamentalsModal from './FundamentalsModal'
 import { useLookThrough } from '../../hooks/useEtfComposition'
 import { usePortfolioLimits, STATUS_COLOR } from '../../hooks/usePortfolioLimits'
 import { getColor } from '../../lib/portfolioColors'
-import { useFmt, usePct } from '../../utils/format'
+import { useFmt, usePct, pct, pctPoints, signedPct, withSign } from '../../utils/format'
 import { colors } from '../../lib/theme'
 
 interface Props {
@@ -67,7 +67,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
   const sorted = [...assets].sort((a, b) => b.current_value - a.current_value)
   const maxVal = sorted[0]?.current_value ?? 1
   const top    = sorted[0]
-  const topWeight = totalValue > 0 && top ? (top.current_value / totalValue * 100).toFixed(2) : '0'
+  const topWeight = totalValue > 0 && top ? top.current_value / totalValue : 0
 
   return (
     <>
@@ -143,7 +143,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                 color: periodPos ? colors.accent : colors.dangerText,
                 fontSize: 12, marginTop: 2, marginBottom: 16,
               }}>
-                {periodPos ? '+' : ''}{periodDeltaPct.toFixed(2)}% neste período
+                {signedPct(periodDeltaPct / 100, 2)} neste período
               </Text>
             )}
 
@@ -169,7 +169,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                 color: totalPLPct === null ? colors.muted : overallPos ? colors.accent : colors.dangerText,
                 fontSize: 26, fontWeight: '800', marginBottom: 4,
               }}>
-                {totalPLPct === null ? '—' : `${overallPos ? '+' : ''}${pctFmt(totalPLPct, 2)}`}
+                {totalPLPct === null ? '—' : signedPct(totalPLPct, 2)}
               </Text>
               <Text style={{ color: colors.subtle, fontSize: 11 }}>
                 {partial ? t('investments.partialResult') : 'desde compra'}
@@ -186,11 +186,11 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                 color: totalPL === null ? colors.muted : overallPos ? colors.accent : colors.dangerText,
                 fontSize: 22, fontWeight: '800', marginBottom: 8,
               }}>
-                {totalPL === null ? '—' : `${overallPos ? '+' : ''}${fmt(totalPL)}`}
+                {totalPL === null ? '—' : withSign(totalPL, fmt)}
               </Text>
               <Text style={{ color: colors.subtle, fontSize: 11 }}>Realizado: 0 €</Text>
               <Text style={{ color: colors.subtle, fontSize: 11, marginTop: 2 }}>
-                Não realizado: {totalPL === null ? '—' : `${overallPos ? '+' : ''}${fmt(totalPL)}`}
+                Não realizado: {totalPL === null ? '—' : withSign(totalPL, fmt)}
                 {partial && totalPL !== null ? ` · ${t('investments.partialShort')}` : ''}
               </Text>
             </View>
@@ -214,7 +214,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                     Maior participação
                   </Text>
                   <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '700' }}>
-                    {top.ticker} · {topWeight}%
+                    {top.ticker} · {pct(topWeight, 2)}
                   </Text>
                 </View>
               )}
@@ -280,7 +280,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                           </TouchableOpacity>
                         )}
                       </View>
-                      <Text style={{ color: colors.inkSoft, fontSize: 12 }}>{weight.toFixed(2)}%</Text>
+                      <Text style={{ color: colors.inkSoft, fontSize: 12 }}>{pctPoints(weight, 2)}</Text>
                     </View>
 
                     {/* Bar */}
@@ -303,7 +303,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                         <Text style={{ color: colors.muted, fontSize: 11 }}>— · {t('investments.missingLots')}</Text>
                       ) : (
                         <Text style={{ color: pos ? colors.accent : colors.dangerText, fontSize: 11, fontWeight: '600' }}>
-                          {pos ? '+' : ''}{fmt(pl)}
+                          {withSign(pl, fmt)}
                         </Text>
                       )}
                     </View>
@@ -357,7 +357,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                         fontSize: 13, fontWeight: '800',
                         color: isConcentrated ? colors.expense : colors.ink,
                       }}>
-                        {entry.totalPct.toFixed(2)}%
+                        {pctPoints(entry.totalPct, 2)}
                       </Text>
                     </View>
 
@@ -377,17 +377,17 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                             Direta ({entry.ticker})
                           </Text>
                           <Text style={{ color: colors.muted, fontSize: 11 }}>
-                            {entry.directPct.toFixed(2)}%
+                            {pctPoints(entry.directPct, 2)}
                           </Text>
                         </View>
                       )}
                       {entry.viaEtfs.map((e) => (
                         <View key={e.etfTicker} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                           <Text style={{ color: colors.subtle, fontSize: 11 }}>
-                            Via {e.etfTicker} ({e.weight}% do ETF)
+                            Via {e.etfTicker} ({pctPoints(e.weight, 2, 0)} do ETF)
                           </Text>
                           <Text style={{ color: colors.subtle, fontSize: 11 }}>
-                            {(e.contribution / (data?.totalValue ?? 1) * 100).toFixed(2)}%
+                            {pct(e.contribution / (data?.totalValue ?? 1), 2)}
                           </Text>
                         </View>
                       ))}
@@ -564,7 +564,7 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                       </View>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                         <Text style={{ color, fontSize: 13, fontWeight: '700' }}>
-                          {limit.currentPct.toFixed(1)}% / {limit.max_pct}%
+                          {pctPoints(limit.currentPct, 1)} / {pctPoints(limit.max_pct, 2, 0)}
                         </Text>
                         <TouchableOpacity
                           onPress={() => Alert.alert('Remover teto', `Remover limite de ${limit.ticker}?`, [
@@ -590,8 +590,8 @@ export default function AnaliseModal({ visible, onClose }: Props) {
                     {/* Margem disponível */}
                     <Text style={{ color: colors.subtle, fontSize: 10, marginTop: 3 }}>
                       {limit.status === 'exceeded'
-                        ? `Excede o teto em ${(limit.currentPct - limit.max_pct).toFixed(1)}%`
-                        : `Margem: ${(limit.max_pct - limit.currentPct).toFixed(1)}%`
+                        ? `Excede o teto em ${pctPoints(limit.currentPct - limit.max_pct, 1)}`
+                        : `Margem: ${pctPoints(limit.max_pct - limit.currentPct, 1)}`
                       }
                     </Text>
                   </View>

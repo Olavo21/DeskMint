@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons'
 import SimuladorMaisValias from '../../components/fiscal/SimuladorMaisValias'
 import { colors } from '../../lib/theme'
 import { FISCAL_SCREEN_ENABLED } from '../../lib/config'
+import { formatCurrency } from '../../lib/currencies'
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 // "isento" só para o que está mesmo fora de imposto (cripto ≥ 365 dias).
@@ -105,7 +106,7 @@ const TIPOS_ATIVO: { key: TipoAtivo; label: string }[] = [
 ]
 
 const fmtCalc = (v: number) =>
-  v.toLocaleString('pt-PT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 })
+  formatCurrency(v, 'EUR', 2)
 
 // ─── ECRÃ PRINCIPAL ──────────────────────────────────────────────────────────
 export default function FiscalScreen() {

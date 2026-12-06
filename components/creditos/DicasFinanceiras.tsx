@@ -1,7 +1,8 @@
 import { View, Text } from 'react-native'
 import { colors } from '../../lib/theme'
+import { pct } from '../../utils/format'
 
-const fmtPct = (v: number) => `${(v * 100).toFixed(1)}%`
+const fmtPct = (v: number) => pct(v, 1)
 
 const TIPS = [
   {
