@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.0 (27)] — 2026-12-06
+
+Build `production` da 1.9.0 para os testes internos da Play. Mesmo código que o
+preview 26; com as variáveis de produção, o Assistente fica desligado (4
+separadores, estatísticas do portfólio no Investir) e o Fiscal escondido.
+
 ## [1.9.0 (26)] — 2026-12-06
 
 Build `preview` com as correções de formato vistas na 1.9.0 (25).
