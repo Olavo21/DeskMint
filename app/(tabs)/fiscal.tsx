@@ -14,11 +14,11 @@ import { FISCAL_SCREEN_ENABLED } from '../../lib/config'
 type Status = 'obrigatorio' | 'atencao' | 'isento' | 'vantagem' | 'info'
 
 const STATUS_CFG: Record<Status, { color: string; bg: string; icon: keyof typeof Ionicons.glyphMap; label: string }> = {
-  obrigatorio: { color: '#dc2626', bg: '#fef2f2', icon: 'alert-circle',        label: 'Obrigatório' },
-  atencao:     { color: '#d97706', bg: '#fffbeb', icon: 'warning-outline',      label: 'Atenção' },
-  isento:      { color: '#059669', bg: '#ecfdf5', icon: 'checkmark-circle',     label: 'Isento' },
+  obrigatorio: { color: colors.dangerText, bg: colors.dangerSoft, icon: 'alert-circle',        label: 'Obrigatório' },
+  atencao:     { color: colors.warning, bg: colors.warningSoft, icon: 'warning-outline',      label: 'Atenção' },
+  isento:      { color: colors.accent, bg: colors.accentSoft, icon: 'checkmark-circle',     label: 'Isento' },
   vantagem:    { color: colors.accent, bg: colors.accentSoft, icon: 'thumbs-up-outline', label: 'Vantagem' },
-  info:        { color: '#2563eb', bg: '#eff6ff', icon: 'information-circle',   label: 'Info' },
+  info:        { color: colors.wants, bg: colors.wantsSoft, icon: 'information-circle',   label: 'Info' },
 }
 
 // ─── Componentes ─────────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@ function Section({ title, icon, children, defaultOpen = false }:
           <Text className="text-lg">{icon}</Text>
           <Text className="text-ink font-semibold text-sm">{title}</Text>
         </View>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color="#475569" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.inkSoft} />
       </TouchableOpacity>
       {open && <View className="px-4 pb-4">{children}</View>}
     </View>
@@ -78,7 +78,7 @@ function CalcInput({ label, value, onChange, placeholder }: { label: string; val
         onChangeText={onChange}
         keyboardType="decimal-pad"
         placeholder={placeholder ?? '0,00'}
-        placeholderTextColor="#475569"
+        placeholderTextColor={colors.subtle}
         className="bg-surface-muted border border-line rounded-xl px-3 py-2.5 text-ink text-sm"
       />
     </View>
@@ -387,16 +387,16 @@ function FiscalContent() {
             <View
               className="rounded-2xl border p-4 mb-3"
               style={maisValia >= 0
-                ? { borderColor: '#34d39933', backgroundColor: '#34d3990d' }
-                : { borderColor: '#f8717133', backgroundColor: '#f871710d' }}
+                ? { borderColor: colors.accentSoft, backgroundColor: colors.accentSoft }
+                : { borderColor: colors.dangerSoft, backgroundColor: colors.dangerSoft }}
             >
               <Text className="text-muted text-xs uppercase tracking-widest mb-3">Resultado estimado</Text>
               <View className="flex-row flex-wrap gap-3">
                 {[
-                  { label: 'Mais-Valia Bruta', value: fmtCalc(maisValia),    color: maisValia >= 0 ? '#34d399' : '#f87171' },
-                  { label: 'Taxa IRS',         value: tipoAtivo === 'cripto_longo' ? '0% (Isento)' : '28%', color: tipoAtivo === 'cripto_longo' ? '#34d399' : '#fbbf24' },
-                  { label: 'IRS Estimado',     value: fmtCalc(imposto),      color: imposto > 0 ? '#f87171' : '#34d399' },
-                  { label: 'Ganho Líquido',    value: fmtCalc(liquido),      color: liquido >= 0 ? '#34d399' : '#f87171' },
+                  { label: 'Mais-Valia Bruta', value: fmtCalc(maisValia),    color: maisValia >= 0 ? colors.accent : colors.dangerText },
+                  { label: 'Taxa IRS',         value: tipoAtivo === 'cripto_longo' ? '0% (Isento)' : '28%', color: tipoAtivo === 'cripto_longo' ? colors.accent : colors.warningText },
+                  { label: 'IRS Estimado',     value: fmtCalc(imposto),      color: imposto > 0 ? colors.dangerText : colors.accent },
+                  { label: 'Ganho Líquido',    value: fmtCalc(liquido),      color: liquido >= 0 ? colors.accent : colors.dangerText },
                 ].map(({ label, value, color }) => (
                   <View key={label} style={{ width: '45%' }} className="items-center py-2">
                     <Text className="text-subtle text-xs mb-1 text-center">{label}</Text>
