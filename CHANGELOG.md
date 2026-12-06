@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.0 (26)] — 2026-12-06
+
+Build `preview` com as correções de formato vistas na 1.9.0 (25).
+
+### Fixed
+- **"−0 €" e "+0 €"** deixam de aparecer (Créditos no Início, vista Total,
+  simulador do Fiscal, Análise, Relatórios): um valor que arredonda a zero
+  mostra "0 €".
+- **Percentagens na língua da app** em todos os ecrãs ("86,96%" e não
+  "86.96%"): TAEG, pesos e tetos da Análise, ETF, notificações, TickerBar,
+  ferramentas, gráficos.
+
 ## [1.9.0 (25)] — 2026-12-06
 
 Redesenho: tema claro único, Início e Investir novos, cabeçalho compacto.
