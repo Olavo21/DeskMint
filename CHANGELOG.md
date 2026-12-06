@@ -5,6 +5,49 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.0 (25)] — 2026-12-06
+
+Redesenho: tema claro único, Início e Investir novos, cabeçalho compacto.
+Build `preview` para teste no telemóvel; ainda não publicado na Play.
+
+### Changed
+- **Tema claro único.** Todas as cores vêm de `theme/tokens.js`; os ecrãs que
+  ainda estavam no tema escuro (Ferramentas, partes dos Relatórios, modais)
+  passaram ao claro.
+- **Cabeçalho compacto** em todos os ecrãs: seta de voltar, título e sino, sem
+  logo nem roda dentada (as Definições estão no "Mais"). A ação principal do
+  ecrã ("Nova", "Novo") fica no cabeçalho, em vez de botões flutuantes.
+- **Início novo:** cartão do património com mosaicos que somam o total, "Este
+  mês" (rendimento editável aqui, disponível e divisão do rendimento), regra
+  das metas sempre visível, objetivo com mais progresso e projeção em euros de
+  hoje.
+- **Orçamento:** tocar numa despesa edita-a na própria linha; ícones por
+  categoria. O rendimento edita-se no Início.
+- **Investir:** carteira por grupos (Núcleo, Temáticos, Individuais, Cripto)
+  com donut, peso e resultado por grupo e por posição; botão **Adicionar** no
+  topo (novo ativo, importar da XTB, corretoras). As estatísticas do portfólio
+  (Total, Tops, Alocação, Setores) estão no Investir.
+- **Assistente:** sem a conversa ligada, o separador não aparece (4
+  separadores).
+- **Onboarding** num só ecrã: nome, rendimento e "Investes?".
+- **Gerir ativos:** interruptor "Posição satélite" ao editar um ativo.
+
+### Fixed
+- **Resultado da carteira com uma só regra em todo o lado:** custo dos lotes
+  quando cobrem a posição, capital investido sem lotes, e "—" com "parcial"
+  quando os lotes cobrem só parte (antes aparecia 0,0% ou um valor inventado).
+  Vale para a Carteira, Análise, vistas, Relatórios, Gerir ativos e simulador.
+- **Isenção de IRS aos 365 dias só para cripto** (antes também aparecia em
+  ações e ETF). Ações/ETF: aviso de englobamento abaixo de 1 ano e exclusão
+  parcial aos 2/5/8 anos.
+- **Simulador de mais-valias** usava um preço médio que podia estar a 0 e
+  inventava o ganho; agora usa o custo da regra única.
+- Textos brancos sobre fundo claro (Calculadora ETF, Pesquisa de ativos,
+  planos, Relatórios) e âmbar ilegível nos blocos das Comissões.
+
+### Not in this build
+- **Ecrã Fiscal** escondido (flag desligada) até à revisão de um contabilista.
+
 ## [1.8.0 (24)] — 2026-12-01
 
 Correções vistas no telemóvel com a 1.8.0 (23).

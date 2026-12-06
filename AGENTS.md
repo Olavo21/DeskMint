@@ -1717,10 +1717,26 @@ raiz) corre a **zero erros** de forma reprodutível — deixou de ser
 `lib/theme.ts`). Classes com função: `bg-canvas`, `bg-surface`,
 `bg-surface-muted`, `border-line`, `text-ink`, `text-ink-soft`, `text-muted`,
 `text-subtle`, `bg-accent`, `bg-accent-soft`, `bg-brand`, `text-expense`,
-`text-danger`, `text-warning`. A escala `dark-*` é **antiga** e invertida
-(`dark-50` é o texto escuro, `dark-900` o fundo): continua a funcionar porque
-aponta para as cores novas, mas não se usa em código novo e sai ecrã a ecrã.
-Decisão: `notes/03-Decisoes/tema-unico-cores.md`.
+`text-danger`, `text-warning`. As escalas antigas `dark-*` e `mint-*` **foram
+retiradas do Tailwind a 6 dez 2026**: uma classe `dark-…` ou `mint-…` deixa de
+pintar, sem erro. Decisão: `notes/03-Decisoes/tema-unico-cores.md`.
+
+**Estado a 6 dez 2026: zero cores hex** em `app`, `components`, `hooks`, `lib`,
+`utils`, `stores` e `types`. A única exceção é `android.adaptiveIcon.backgroundColor`
+no `app.json` (configuração nativa, não lê tokens), igual ao token `logoBackdrop`.
+Verificar com `grep -rnE "#[0-9a-fA-F]{3,8}\b" app components hooks lib utils stores types`.
+
+Tokens e paletas acrescentados no fim (todos em `theme/tokens.js`, exportados por
+`lib/theme.ts`):
+- Cores: `warningLine`/`warningText` (caixas de aviso, classes `border-warning-line`,
+  `text-warning-text`), `logoBackdrop` (fundo do logo), `shadow` (`shadowColor`),
+  `tooltip` (fundo das dicas dos gráficos).
+- Paletas: `assetClassColors` (Quiz), `chartPalette` (12 cores, `lib/portfolioColors`),
+  `newsColors` (categorias de notícias), `regionColors` (`lib/assetRegions`),
+  `brokerColors` (pares de cores de marca do `BrokerLogo`), `etfProviderColors`
+  (`lib/etfDatabase`).
+- Cor nova: primeiro ver se um token com função serve; uma paleta só para dados
+  com muitas categorias.
 
 **Armadilha vista no passo 1:** `dark-600` passou de cinzento médio (#c9d4cf) a
 cor de borda (#EEF2F6). Onde servia de *fundo* (seleção do PlansModal, puxadores
@@ -1859,15 +1875,19 @@ sempre `onBrand`. As cores que a pessoa escolhe para um objetivo estão em
 `goalColors` (`theme/tokens.js`); o valor escolhido fica gravado na BD.
 `StepperInput` e `PLAN_COLORS` também passaram aos tokens.
 
-**Ainda com cores hex (5 dez 2026, 35 ficheiros):** as Ferramentas (Motor FIRE,
-Simulador FIRE, Otimizador, Triângulo, Quiz, Calculadora ETF, Pesquisa — ainda
-no tema escuro), o simulador do Fiscal, `PortfolioInsights` (dentro das vistas),
-partes do Início (`index.tsx`), Relatórios, Notificações, login e recuperação,
-`QuickAddFab`, `QuickstartChecklist`, gráficos (`PortfolioLineChart`,
-`StockLineChart`, `DonutChart`), `BrokerLogo` (cores de marca: podem ficar).
+**Últimos ecrãs passados (6 dez 2026):** login e recuperação, Início,
+Notificações, Relatórios, Ferramentas (saíram do tema escuro), gráficos e o
+simulador do Fiscal, por esta ordem, um commit por grupo. Vistos na web local com
+o `tester@`. Ao passar, apareceram textos brancos sobre fundo claro (Calculadora
+ETF, Pesquisa de ativos, título do `PlanGate`, aba ativa dos Relatórios): numa cor
+que era "branco no tema escuro", confirmar sempre o fundo novo.
 
-**Nenhum build da 1.9.0 no estado intermédio:** sai só quando todos os ecrãs
-estiverem passados (cores hex inline incluídas).
+**Simulador do Fiscal (6 dez 2026):** o custo usava o `avg_price` do ativo (0 no
+`tester@`, o que dava "ganho" de 100% e 302 € de imposto). Passou a usar o custo
+de `usePortfolioResults` dividido pelas unidades; com lotes parciais mostra um aviso
+em vez de simular. Um ganho de exatamente 0 já não aparece como menos-valia. Visto
+com a flag do Fiscal ligada **só localmente**; a flag continua desligada no EAS e
+no Vercel.
 
 **Testar na web local:** a janela do browser não encolhe; limitar a largura com
 CSS (`#root{max-width:430px;margin:0 auto}`) e capturar a coluna. Os modais abrem
