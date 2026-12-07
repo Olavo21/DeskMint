@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.1 (29)] — 2026-12-07
+
+Build `production` da 1.9.1. Mesmo código que o preview 28, testado no
+telemóvel a 7 dez (detalhe do VWCE em 5A, AAPL e cripto). Com as variáveis de
+produção, o Assistente fica desligado.
+
 ## [1.9.1 (28)] — 2026-12-07
 
 Build `preview` para testar o detalhe dos ativos no telemóvel.
