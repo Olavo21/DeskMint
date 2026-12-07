@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  roundsToZero, formatPercent, formatSignedPercent, formatPercentPoints, formatPct, withMinus, withSign,
+  roundsToZero, formatPercent, formatSignedPercent, formatPercentPoints, formatPct, withMinus, withSign, formatPrice,
 } from './numberFormat.ts'
 import { formatCurrency } from './currencies.ts'
 
@@ -87,4 +87,14 @@ test('formatPercentPoints: valores guardados em pontos (TAEG, tetos)', () => {
 test('formatPct: sem o 28.000000000000004 nem "-0"', () => {
   assert.equal(formatPct(0.28 * 100, 'pt'), '28')
   assert.equal(formatPct(-0.001, 'pt', 2, 2), '0,00')
+})
+
+test('formatPrice: preço de mercado na língua da app', () => {
+  assert.equal(plain(formatPrice(128.2, 'USD', 'pt')), '128,20 $')      // TickerBar
+  assert.equal(plain(formatPrice(166.24, 'EUR', 'pt')), '166,24 €')
+  assert.equal(plain(formatPrice(128.2, 'USD', 'en')), '$128.20')
+  assert.equal(plain(formatPrice(128.2, 'USD', 'es')), '128,20 $')
+  assert.equal(plain(formatPrice(43867.7, 'EUR', 'pt')), '43 867,70 €')
+  assert.equal(plain(formatPrice(12.5, 'SEK', 'en')), '12.50 SEK')    // sem símbolo conhecido: código
+  assert.equal(plain(formatPrice(-0.001, 'USD', 'pt')), '0,00 $')
 })

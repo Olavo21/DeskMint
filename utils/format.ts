@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { formatCurrency, formatCurrency0, type SupportedCurrency } from '../lib/currencies'
 import { usePreferencesStore } from '../stores/preferencesStore'
 import i18n from '../lib/i18n'
-import { formatPercent, formatSignedPercent, formatPercentPoints } from '../lib/numberFormat'
+import { formatPercent, formatSignedPercent, formatPercentPoints, formatPrice } from '../lib/numberFormat'
 
 // Non-reactive helpers — read currency from Zustand store state directly
 export const fmt = (v: number): string =>
@@ -16,6 +16,9 @@ export const fmt2 = (v: number): string =>
 // que mostrava sempre ponto ("34.2%").
 export const pct = (v: number, decimals = 1): string => formatPercent(v, i18n.language, decimals)
 
+// Preço de mercado na língua atual da app ("128,20 $").
+export const priceFmt = (v: number, currency: string): string => formatPrice(v, currency, i18n.language)
+
 // Com "+" nos positivos (variações, resultados).
 export const signedPct = (v: number, decimals = 1): string => formatSignedPercent(v, i18n.language, decimals)
 
@@ -24,7 +27,7 @@ export const pctPoints = (points: number, decimals = 1, minDecimals = decimals):
   formatPercentPoints(points, i18n.language, decimals, minDecimals)
 
 export {
-  appLocale, formatPercent, formatSignedPercent, formatPercentPoints, formatPct, roundsToZero, withMinus, withSign,
+  appLocale, formatPercent, formatSignedPercent, formatPercentPoints, formatPct, roundsToZero, withMinus, withSign, formatPrice,
 } from '../lib/numberFormat'
 
 // Reactive hooks — re-render when currency changes

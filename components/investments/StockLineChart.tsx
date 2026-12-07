@@ -8,6 +8,7 @@ import Svg, {
   Text as SvgText, Circle, Rect,
 } from 'react-native-svg'
 import type { ChartPeriod } from '../../lib/yahooFinance'
+import { priceFmt } from '../../utils/format'
 import { colors } from '../../lib/theme'
 
 export type ChartPoint = { time: number; value: number }
@@ -20,24 +21,21 @@ interface Props {
   currency?: string
 }
 
-const PERIODS: ChartPeriod[] = ['1D', '1S', '1M', '1A', 'TUDO']
+const PERIODS: ChartPeriod[] = ['1M', '3M', 'YTD', '1A', '5A']
 const H = 200
 const PAD = { top: 16, bottom: 26, left: 8, right: 8 }
 const TIP_W = 100
 const TIP_H = 38
 
-function fmtPrice(v: number, currency: string): string {
-  const symbol = currency === 'USD' ? 'US$' : currency === 'EUR' ? '€' : `${currency} `
-  return `${symbol}${v.toFixed(2)}`
-}
+const fmtPrice = priceFmt
 
-// 1D/1S mostram hora; períodos mais longos mostram data.
+// 1D mostra hora; 1M e 3M dia e mês; os outros também o ano.
 function fmtTipLabel(time: number, period: ChartPeriod): string {
   const d = new Date(time * 1000)
-  if (period === '1D' || period === '1S') {
+  if (period === '1D') {
     return d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
   }
-  return d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: period === '1M' ? undefined : '2-digit' })
+  return d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: period === '1M' || period === '3M' ? undefined : '2-digit' })
 }
 
 function buildSmoothPath(pts: { x: number; y: number }[]): string {

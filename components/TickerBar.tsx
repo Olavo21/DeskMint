@@ -12,7 +12,7 @@ import { useTickerSparklines } from '../hooks/useYahooChart'
 import { usePreferencesStore } from '../stores/preferencesStore'
 import { isRateLimited, RATE_LIMIT_MESSAGE } from '../lib/marketData'
 import { colors } from '../lib/theme'
-import { signedPct } from '../utils/format'
+import { signedPct, priceFmt } from '../utils/format'
 
 const SPEED_PX_PER_SEC = 50
 const SPARK_W = 40
@@ -48,7 +48,7 @@ function TickerItem({ quote, sparkline, onPress }: { quote: TickerQuote; sparkli
         {ticker.split('.')[0].toUpperCase()}
       </Text>
       <Text style={{ marginLeft: 6, fontSize: 12, color: colors.inkSoft }}>
-        {price.toFixed(2)}$
+        {priceFmt(price, 'USD')}
       </Text>
       <Text
         style={{

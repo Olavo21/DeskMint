@@ -31,14 +31,16 @@ export type YahooQuoteMeta = {
 
 export type YahooChartResult = { meta: YahooQuoteMeta; points: YahooPoint[] }
 
-export type ChartPeriod = '1D' | '1S' | '1M' | '1A' | 'TUDO'
+// '1D' só para as mini-linhas do TickerBar; o modal do ativo mostra 1M…5A.
+export type ChartPeriod = '1D' | '1M' | '3M' | 'YTD' | '1A' | '5A'
 
 const PERIOD_PARAMS: Record<ChartPeriod, { range: string; interval: string }> = {
-  '1D':   { range: '1d',  interval: '15m' },
-  '1S':   { range: '5d',  interval: '30m' },
-  '1M':   { range: '1mo', interval: '1d'  },
-  '1A':   { range: '1y',  interval: '1wk' },
-  'TUDO': { range: 'max', interval: '1mo' },
+  '1D':  { range: '1d',  interval: '15m' },
+  '1M':  { range: '1mo', interval: '1d'  },
+  '3M':  { range: '3mo', interval: '1d'  },
+  'YTD': { range: 'ytd', interval: '1d'  },
+  '1A':  { range: '1y',  interval: '1d'  },
+  '5A':  { range: '5y',  interval: '1wk' },
 }
 
 // A Yahoo usa o próprio sufixo de bolsa (".DE", ".L", ...) — igual ao que
@@ -70,6 +72,8 @@ export async function getYahooChart(ticker: string, period: ChartPeriod): Promis
       .filter((p): p is YahooPoint => typeof p.value === 'number')
 
     const price         = m.regularMarketPrice ?? points.at(-1)?.value ?? 0
+    // Fora do 1D a Yahoo não manda previousClose: a variação passa a ser a do
+    // período (contra o fecho antes do início do período, chartPreviousClose).
     const previousClose = m.previousClose ?? m.chartPreviousClose ?? price
 
     return {

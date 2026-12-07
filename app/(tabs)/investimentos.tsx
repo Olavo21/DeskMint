@@ -8,9 +8,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next'
 import { usePortfolio } from '../../hooks/usePortfolio'
 import { useAllPortfolioLots } from '../../hooks/usePortfolioLots'
-import { usePortfolioHistory } from '../../hooks/usePortfolioHistory'
 import DonutChart, { type DonutSegment } from '../../components/investments/DonutChart'
-import PortfolioLineChart, { type Range } from '../../components/investments/PortfolioLineChart'
 import MarketNews from '../../components/investments/MarketNews'
 import PortfolioInsights from '../../components/investments/PortfolioInsights'
 import NovoAtivoModal from '../../components/investments/NovoAtivoModal'
@@ -20,6 +18,7 @@ import XtbImportModal from '../../components/investments/XtbImportModal'
 import AnaliseModal from '../../components/investments/AnaliseModal'
 import ThresholdAlertsCard from '../../components/investments/ThresholdAlertsCard'
 import TickerBar from '../../components/TickerBar'
+import StockDetailModal from '../../components/investments/StockDetailModal'
 import SavingsSection from '../../components/savings/SavingsSection'
 import { colors, groupShades } from '../../lib/theme'
 import { buildPortfolioGroups, donutSlices, type PortfolioGroupKey, type PortfolioSummary } from '../../lib/portfolioGroups'
@@ -67,8 +66,7 @@ export default function InvestimentosScreen() {
   const [showManage, setShowManage]   = useState(false)
   const [showXtb, setShowXtb]         = useState(false)
   const [showAnalise, setShowAnalise] = useState(false)
-  const [chartRange, setChartRange]   = useState<Range>('1M')
-  const historyQuery = usePortfolioHistory(chartRange)
+  const [detailTicker, setDetailTicker] = useState<string | null>(null)
 
   const donutSize      = Math.min(Math.round(screenW * 0.6), 240)
   const donutThickness = Math.round(donutSize * 0.13)
@@ -154,18 +152,10 @@ export default function InvestimentosScreen() {
                   summary={summary}
                   onEdit={() => setShowManage(true)}
                   onAnalysis={() => setShowAnalise(true)}
+                  onOpen={setDetailTicker}
                 />
 
                 <ThresholdAlertsCard assets={data?.assets ?? []} />
-
-                <View style={{ ...CARD, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }}>
-                  <PortfolioLineChart
-                    data={historyQuery.data ?? []}
-                    range={chartRange}
-                    onRangeChange={setChartRange}
-                    isLoading={historyQuery.isLoading}
-                  />
-                </View>
 
                 {/* Estatísticas do portfólio: estavam no separador Assistente (1.9.0). */}
                 <View style={{ marginHorizontal: 16, marginTop: 10 }}>
@@ -181,6 +171,7 @@ export default function InvestimentosScreen() {
           </ScrollView>
 
           <AnaliseModal visible={showAnalise} onClose={() => setShowAnalise(false)} />
+          <StockDetailModal ticker={detailTicker} onClose={() => setDetailTicker(null)} />
         </>
       )}
 
@@ -265,8 +256,15 @@ function DonutCard({ summary, slices, size, thickness }: {
 
 // ── Lista agrupada ───────────────────────────────────────────────────────────
 
-function GroupedList({ summary, onEdit, onAnalysis }: {
-  summary: PortfolioSummary; onEdit: () => void; onAnalysis: () => void
+// Símbolo para o histórico da Yahoo: cripto como "BTC-EUR" (na Yahoo "BTC"
+// sozinho é outro ativo); o resto como está guardado (".DE", ".US" tratados em
+// lib/yahooFinance.ts).
+function chartSymbol(ticker: string, group: PortfolioGroupKey): string {
+  return group === 'crypto' ? `${ticker.split('.')[0].toUpperCase()}-EUR` : ticker
+}
+
+function GroupedList({ summary, onEdit, onAnalysis, onOpen }: {
+  summary: PortfolioSummary; onEdit: () => void; onAnalysis: () => void; onOpen: (ticker: string) => void
 }) {
   const { t } = useTranslation()
   const fmt = useFmt()
@@ -290,7 +288,8 @@ function GroupedList({ summary, onEdit, onAnalysis }: {
             {g.items.map((it) => {
               const r = result(it.result, it.resultPct, false)
               return (
-                <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
+                <TouchableOpacity key={it.id} onPress={() => onOpen(chartSymbol(it.ticker, g.key))} activeOpacity={0.6}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
                   <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: shadeColor(g.key, it.shade) }} />
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '500' }} numberOfLines={1}>{it.ticker}</Text>
@@ -305,7 +304,8 @@ function GroupedList({ summary, onEdit, onAnalysis }: {
                     <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '600' }}>{fmt(it.value)}</Text>
                     <Text style={{ color: r.color, fontSize: 12, fontWeight: '600' }}>{r.text}</Text>
                   </View>
-                </View>
+                  <Ionicons name="chevron-forward" size={14} color={colors.subtle} />
+                </TouchableOpacity>
               )
             })}
           </View>

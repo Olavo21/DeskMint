@@ -64,3 +64,19 @@ export const withMinus = (value: number, format: (v: number) => string, decimals
  */
 export const withSign = (value: number, format: (v: number) => string, decimals = 0): string =>
   roundsToZero(value, decimals) ? format(0) : `${value > 0 ? '+' : '−'}${format(Math.abs(value))}`
+
+const PRICE_SYMBOLS: Record<string, string> = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', CHF: 'CHF', GBp: 'GBp' }
+
+/**
+ * Preço de mercado na língua da app, com 2 casas: "128,20 $" em pt e es,
+ * "$128.20" em en. Símbolo curto por moeda (sem o "US$" do Intl em pt-PT);
+ * moedas sem símbolo conhecido levam o código ("12,50 SEK"). Não usa o
+ * `currencyDisplay: 'narrowSymbol'` do Intl, que o Hermes pode não suportar.
+ */
+export const formatPrice = (value: number, currency: string, language: string): string => {
+  const n = new Intl.NumberFormat(appLocale(language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    .format(displayValue(value, 2))
+  const sym = PRICE_SYMBOLS[currency] ?? currency
+  const prefix = language === 'en' && sym.length === 1
+  return prefix ? `${sym}${n}` : `${n} ${sym}`
+}

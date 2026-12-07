@@ -9,17 +9,14 @@ import { useCompanyNews } from '../../hooks/useCompanyNews'
 import { isRateLimited, RATE_LIMIT_MESSAGE } from '../../lib/marketData'
 import type { ChartPeriod } from '../../lib/yahooFinance'
 import { colors } from '../../lib/theme'
-import { signedPct } from '../../utils/format'
+import { signedPct, priceFmt } from '../../utils/format'
 
 interface Props {
   ticker: string | null
   onClose: () => void
 }
 
-function fmtPrice(v: number, currency: string): string {
-  const symbol = currency === 'USD' ? 'US$' : currency === 'EUR' ? '€' : `${currency} `
-  return `${symbol}${v.toFixed(2)}`
-}
+const fmtPrice = priceFmt
 
 function fmtVolume(v: number): string {
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
@@ -36,10 +33,10 @@ function fmtRelativeTime(unixSeconds: number): string {
 }
 
 export default function StockDetailModal({ ticker, onClose }: Props) {
-  const [period, setPeriod] = useState<ChartPeriod>('1D')
+  const [period, setPeriod] = useState<ChartPeriod>('1M')
 
-  // Reinicia sempre para 1D quando se abre um ativo novo
-  useEffect(() => { if (ticker) setPeriod('1D') }, [ticker])
+  // Reinicia sempre para 1M quando se abre um ativo novo
+  useEffect(() => { if (ticker) setPeriod('1M') }, [ticker])
 
   const { data: chart, isLoading: chartLoading } = useYahooChart(ticker, period)
   const baseSymbol = ticker?.split('.')[0]?.toUpperCase() ?? ''
@@ -86,6 +83,7 @@ export default function StockDetailModal({ ticker, onClose }: Props) {
                 <Text style={{ color, fontSize: 14, fontWeight: '700' }}>
                   {fmtPrice(Math.abs(meta.change), meta.currency)} ({signedPct(meta.changePercent / 100, 2)})
                 </Text>
+                <Text style={{ color: colors.subtle, fontSize: 13 }}>· {period}</Text>
                 <Text style={{ color: colors.subtle, fontSize: 13 }}>· Vol: {fmtVolume(meta.volume)}</Text>
               </View>
               {meta.postMarketPrice != null && (

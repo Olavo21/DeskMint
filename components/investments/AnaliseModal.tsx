@@ -6,8 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { usePortfolioResults } from '../../hooks/usePortfolioResults'
 import { useTranslation } from 'react-i18next'
-import { usePortfolioHistory } from '../../hooks/usePortfolioHistory'
-import PortfolioLineChart, { type Range } from './PortfolioLineChart'
 import LotsModal from './LotsModal'
 import EtfCompositionModal from './EtfCompositionModal'
 import FundamentalsModal from './FundamentalsModal'
@@ -23,7 +21,6 @@ interface Props {
 }
 
 export default function AnaliseModal({ visible, onClose }: Props) {
-  const [range, setRange]             = useState<Range>('1M')
   const [lotsAsset, setLotsAsset]     = useState<{ id: string; ticker: string; assetType: string } | null>(null)
   const [compEtf, setCompEtf]         = useState<{ id: string; ticker: string } | null>(null)
   const [fundAsset, setFundAsset]     = useState<{ id: string; ticker: string; price?: number } | null>(null)
@@ -31,7 +28,6 @@ export default function AnaliseModal({ visible, onClose }: Props) {
   const results                     = usePortfolioResults()
   const data                        = results.portfolio.data
   const pctFmt                      = usePct()
-  const historyQuery                  = usePortfolioHistory(range)
   const fmt                           = useFmt()
   const lookThrough                   = useLookThrough(data?.assets ?? [])
 
@@ -58,10 +54,6 @@ export default function AnaliseModal({ visible, onClose }: Props) {
   const partial    = results.summary.partial
   const assets     = data?.assets     ?? []
 
-  const hist           = historyQuery.data ?? []
-  const periodDelta    = hist.length >= 2 ? hist[hist.length - 1].value - hist[0].value : 0
-  const periodDeltaPct = hist.length >= 2 ? (hist[hist.length - 1].value / hist[0].value - 1) * 100 : 0
-  const periodPos      = periodDelta >= 0
   const overallPos     = (totalPL ?? 0) >= 0
 
   const sorted = [...assets].sort((a, b) => b.current_value - a.current_value)
@@ -114,46 +106,16 @@ export default function AnaliseModal({ visible, onClose }: Props) {
           showsVerticalScrollIndicator={false}
         >
 
-          {/* ── Card principal — valor + delta + gráfico ── */}
+          {/* ── Card principal — valor total ── */}
           <View style={{
             backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.line,
             borderRadius: 20, padding: 16, marginBottom: 12,
           }}>
             <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 4 }}>Valor total</Text>
 
-            {/* Valor + variação de período */}
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-              <Text style={{ color: colors.ink, fontSize: 30, fontWeight: '800' }}>{fmt(totalValue)}</Text>
-              {hist.length >= 2 && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                  <Ionicons
-                    name={periodPos ? 'caret-up' : 'caret-down'}
-                    size={11}
-                    color={periodPos ? colors.accent : colors.dangerText}
-                  />
-                  <Text style={{ color: periodPos ? colors.accent : colors.dangerText, fontSize: 14, fontWeight: '700' }}>
-                    {fmt(Math.abs(periodDelta))}
-                  </Text>
-                </View>
-              )}
-            </View>
-
-            {hist.length >= 2 && (
-              <Text style={{
-                color: periodPos ? colors.accent : colors.dangerText,
-                fontSize: 12, marginTop: 2, marginBottom: 16,
-              }}>
-                {signedPct(periodDeltaPct / 100, 2)} neste período
-              </Text>
-            )}
-
-            {/* Gráfico com seletor de range */}
-            <PortfolioLineChart
-              data={hist}
-              range={range}
-              onRangeChange={setRange}
-              isLoading={historyQuery.isLoading}
-            />
+            <Text style={{ color: colors.ink, fontSize: 30, fontWeight: '800' }}>{fmt(totalValue)}</Text>
+            {/* O gráfico de evolução saiu na 1.9.1: dm_portfolio_snapshots nunca foi
+                escrita (ver AGENTS.md, "Evolução da carteira"). */}
           </View>
 
           {/* ── Grid 2 colunas ── */}

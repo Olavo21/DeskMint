@@ -1939,6 +1939,23 @@ vantagens que não são isenção usam a etiqueta "Vantagem".
 - Texto fiscal por rever por um contabilista: `notes/04-Revisao/frases-fiscais-para-contabilista.md`.
   Não mostrar o Fiscal a testadores antes dessa revisão.
 
+## Investir na 1.9.1 (7 dez 2026)
+
+- **Gráfico de evolução retirado** (Investir e Análise detalhada): lia
+  `dm_portfolio_snapshots`, que nada escreve (0 linhas, sem trigger nem cron).
+  Backlog com spec: `notes/02-Features/evolucao-carteira.md` (snapshot diário +
+  cron, gráfico só com ≥ 30 dias).
+- **Tocar numa posição** da lista agrupada abre o `StockDetailModal` com 1M, 3M,
+  YTD, 1A e 5A, histórico da Yahoo `/v8/finance/chart`. Verificado a 7 dez com a
+  função da app em Node: VWCE.DE (EUR), AAPL.US e cripto dão pontos nos cinco
+  períodos. Cripto vai como `BTC-EUR` (na Yahoo "BTC" é outro ativo). Na web
+  local fica vazio por CORS (ver secção da Yahoo); no telemóvel funciona.
+  Fora do 1D a Yahoo não manda `previousClose`: a variação do cabeçalho é a do
+  período, e o modal mostra o período ao lado.
+- **Preços de mercado** com `formatPrice` / `priceFmt` (`lib/numberFormat.ts`):
+  "128,20 $" em pt e es, "$128.20" em en. Sem `currencyDisplay: 'narrowSymbol'`,
+  que o Hermes pode não ter.
+
 ## Backlog decidido a 5 dez 2026
 
 - **Chat do Sr. Mint em produção:** antes de ligar
