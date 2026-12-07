@@ -5,6 +5,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.1 (28)] — 2026-12-07
+
+Build `preview` para testar o detalhe dos ativos no telemóvel.
+
+### Changed
+- **Tocar numa posição do Investir** abre o detalhe do ativo com gráfico de
+  1M, 3M, YTD, 1A e 5A (histórico da Yahoo; ETF `.DE` incluídos, cripto em EUR).
+  A variação no topo é a do período escolhido.
+- **Preços na língua da app** no ticker e no detalhe ("128,20 $", "166,24 €").
+
+### Removed
+- **Gráfico de evolução da carteira** (Investir e Análise): lia uma tabela que
+  nunca foi preenchida e mostrava sempre "Sem dados para este período". Volta
+  quando houver registos diários (backlog "Evolução da carteira").
+
 ## [1.9.0 (27)] — 2026-12-06
 
 Build `production` da 1.9.0 para os testes internos da Play. Mesmo código que o

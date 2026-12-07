@@ -1943,7 +1943,8 @@ vantagens que não são isenção usam a etiqueta "Vantagem".
 
 - **Gráfico de evolução retirado** (Investir e Análise detalhada): lia
   `dm_portfolio_snapshots`, que nada escreve (0 linhas, sem trigger nem cron).
-  Backlog com spec: `notes/02-Features/evolucao-carteira.md` (snapshot diário +
+  Backlog com spec: `notes/02-Features/evolucao-carteira.md` (reaproveita a
+  `dm_portfolio_snapshots` com ajustes; o cron vai buscar preços à Yahoo; snapshot diário +
   cron, gráfico só com ≥ 30 dias).
 - **Tocar numa posição** da lista agrupada abre o `StockDetailModal` com 1M, 3M,
   YTD, 1A e 5A, histórico da Yahoo `/v8/finance/chart`. Verificado a 7 dez com a
