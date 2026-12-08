@@ -1,4 +1,4 @@
--- dm_portfolio_snapshots: só leitura para o utilizador (7 dez 2026). NÃO APLICADO.
+-- dm_portfolio_snapshots: só leitura para o utilizador (7 dez 2026). APLICADO a 7 dez 2026 (pg_policies: só portfolio_snapshots_select_own, SELECT, authenticated).
 --
 -- Porquê: a tabela tinha uma política ALL (portfolio_snapshots_own), por isso
 -- qualquer utilizador podia inserir, alterar ou apagar o próprio histórico. Com a

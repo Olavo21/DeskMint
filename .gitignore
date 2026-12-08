@@ -77,3 +77,8 @@ notes/.trash/
 
 # Capturas dos testes na web (Playwright)
 .screenshots/
+
+# Ficheiros reais do utilizador (exports da XTB, etc.): nunca no git
+private/
+*.xlsx
+!tests/fixtures/*.xlsx

@@ -123,12 +123,20 @@ ordens como se fossem ativos), mas deitou fora exatamente os lotes.
 **Proposta B1:**
 1. O parser passa a ler também as linhas "BUY": `{ positionId, ticker,
    quantidade, data de abertura, preço de abertura }`, agrupadas por ticker.
-2. `dm_portfolio_lots` ganha `external_id` (ID da posição na XTB) e um índice
-   único `(user_id, broker, external_id)`. A reimportação faz upsert por esse
-   índice: **não duplica** e atualiza a quantidade de uma compra vendida em parte.
-3. Lotes que existiam e já não vêm no ficheiro (compra vendida por inteiro):
-   apagar só os criados pela importação (`external_id` não nulo); os lotes
-   manuais nunca são tocados.
+2. `dm_portfolio_lots` ganha `source` (`manual`/`xtb`/`t212`), `external_id`
+   (ID da posição na XTB), `closed_at` e `opened_quantity`, com uma restrição
+   única `(user_id, source, external_id)`. A reimportação faz upsert por ela:
+   **não duplica**.
+3. **Lotes importados nunca são apagados** (decidido a 7 dez 2026). O relatório
+   de posições abertas só mostra o que ainda se tem: se a próxima importação
+   apagasse o lote de uma compra vendida, perdia-se a data e o preço de compra,
+   que é o que o IRS precisa. A compra que desaparece do export fica com
+   `closed_at`; se voltar, reabre. Venda parcial: `quantity` passa à quantidade
+   aberta e `opened_quantity` guarda a maior quantidade vista. Lotes fechados
+   não contam para as unidades atuais nem para "Faltam lotes". Os lotes manuais
+   nunca são tocados. Na base de dados: um trigger recusa o DELETE de lotes
+   importados aos papéis da API, e apagar um ativo fecha os importados (o FK
+   passou a `SET NULL`) e apaga só os manuais.
 4. Pré-visualização: "VWCE.DE: 7 compras" antes de gravar.
 5. Verificação: a soma das quantidades dos lotes tem de bater com as unidades do
    resumo. Se não bater, a posição fica "Faltam lotes" (regra atual), e não um
@@ -137,6 +145,12 @@ ordens como se fossem ativos), mas deitou fora exatamente os lotes.
 **Preciso de um ficheiro XTB real** (o mesmo export que usas na importação) para
 mapear as colunas. Fica no teu computador, fora do git; uso-o só para ler a
 estrutura das colunas.
+
+### Backlog: posições fechadas da XTB (mais-valias realizadas)
+O export da XTB tem também uma folha de **posições fechadas**, com compra e
+venda (datas, quantidades, preços). Lida na importação, dá as mais-valias
+realizadas por lote, que são a base do "resumo para o IRS". Fecha também o
+buraco da venda parcial (a parte vendida de um lote). Depois da B1.
 
 ### Trading 212
 O sync (`supabase/functions/sync-trading212`) usa só
