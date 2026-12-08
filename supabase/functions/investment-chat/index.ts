@@ -350,7 +350,8 @@ async function getPortfolio(sb: SB, uid: string) {
       .order("current_value", { ascending: false }),
     sb.from("dm_portfolio_lots")
       .select("id, asset_id, ticker, quantity, unit_price, purchase_date, broker")
-      .eq("user_id", uid),
+      .eq("user_id", uid)
+      .is("closed_at", null),
   ]);
 
   if (assetsRes.error) return { erro: assetsRes.error.message };

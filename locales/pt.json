@@ -453,7 +453,11 @@
     "nextExclusion_one": "Passa a {{pct}} daqui a {{count}} dia.",
     "nextExclusion_other": "Passa a {{pct}} daqui a {{count}} dias.",
     "summaryExempt": "Isentos",
-    "summaryExclusion": "Com exclusão parcial"
+    "summaryExclusion": "Com exclusão parcial",
+    "closed": "Fechados",
+    "closedNote": "Compras que saíram do relatório da corretora (venda ou transferência). Ficam guardadas para o IRS.",
+    "closedOn": "Fechado a {{date}}",
+    "imported": "Importado da {{source}}"
   },
   "tax": {
     "disclaimer": "Informação geral, não substitui um contabilista."

@@ -120,6 +120,7 @@ export function useCryptoExemptionAlerts(session: Session | null) {
         .from('dm_portfolio_lots')
         .select('asset_id, ticker, purchase_date')
         .eq('user_id', userId)
+        .is('closed_at', null)
         .in('asset_id', assets.map((a) => a.id))
       if (cancelled || !lots?.length) return
 

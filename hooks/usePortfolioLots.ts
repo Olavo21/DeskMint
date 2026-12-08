@@ -81,7 +81,7 @@ export function usePortfolioLots(assetId: string | null) {
 }
 
 // Todos os lotes do utilizador (só o necessário para o custo das posições na
-// Carteira: lib/portfolioGroups.ts → costBasis).
+// Carteira: lib/portfolioGroups.ts → costBasis). Só lotes abertos.
 export function useAllPortfolioLots() {
   const session = useAuthStore((s) => s.session)
   return useQuery({
@@ -93,8 +93,9 @@ export function useAllPortfolioLots() {
         .from('dm_portfolio_lots')
         .select('asset_id, quantity, unit_price')
         .eq('user_id', session!.user.id)
+        .is('closed_at', null) // lotes fechados não contam para as unidades nem para "Faltam lotes"
       if (error) throw error
-      return (data ?? []).map((l) => ({ asset_id: l.asset_id, quantity: Number(l.quantity), unit_price: Number(l.unit_price) }))
+      return (data ?? []).filter((l): l is typeof l & { asset_id: string } => l.asset_id !== null).map((l) => ({ asset_id: l.asset_id, quantity: Number(l.quantity), unit_price: Number(l.unit_price) }))
     },
   })
 }

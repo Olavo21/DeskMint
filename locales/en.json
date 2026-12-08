@@ -453,7 +453,11 @@
     "nextExclusion_one": "Rises to {{pct}} in {{count}} day.",
     "nextExclusion_other": "Rises to {{pct}} in {{count}} days.",
     "summaryExempt": "Exempt",
-    "summaryExclusion": "With partial exclusion"
+    "summaryExclusion": "With partial exclusion",
+    "closed": "Closed",
+    "closedNote": "Purchases that left the broker's report (sold or transferred). Kept for your tax return.",
+    "closedOn": "Closed on {{date}}",
+    "imported": "Imported from {{source}}"
   },
   "tax": {
     "disclaimer": "General information, not a substitute for an accountant."

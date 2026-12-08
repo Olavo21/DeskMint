@@ -78,7 +78,10 @@ function IrsNote({ status }: { status: LotTaxStatus }) {
   return <Text style={{ color: colors.muted, fontSize: 11, marginTop: 6 }}>{text}</Text>
 }
 
-function LotRow({ lot, status, onDelete }: { lot: LotWithIrs; status: LotTaxStatus; onDelete: (id: string) => void }) {
+function LotRow({ lot, status, onDelete }: { lot: LotWithIrs; status: LotTaxStatus | null; onDelete: (id: string) => void }) {
+  const { t } = useTranslation()
+  // Lotes importados não se apagam (a base de dados recusa): ficam fechados.
+  const imported = lot.source !== 'manual'
   return (
     <View style={{
       backgroundColor: colors.canvas, borderWidth: 1, borderColor: colors.line,
@@ -96,21 +99,31 @@ function LotRow({ lot, status, onDelete }: { lot: LotWithIrs; status: LotTaxStat
             {lot.broker ? (
               <Text style={{ color: colors.subtle, fontSize: 11 }}>· {lot.broker}</Text>
             ) : null}
-            <IrsBadge status={status} />
+            {imported ? (
+              <Text style={{ color: colors.subtle, fontSize: 11 }}>· {t('lots.imported', { source: lot.source.toUpperCase() })}</Text>
+            ) : null}
+            {status ? <IrsBadge status={status} /> : null}
           </View>
-          <IrsNote status={status} />
+          {status ? <IrsNote status={status} /> : null}
+          {lot.closed_at ? (
+            <Text style={{ color: colors.muted, fontSize: 11, marginTop: 6 }}>
+              {t('lots.closedOn', { date: fmtDate(lot.closed_at.slice(0, 10)) })}
+            </Text>
+          ) : null}
         </View>
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
           <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700' }}>
             {lot.totalCost.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €
           </Text>
           <Text style={{ color: colors.subtle, fontSize: 10 }}>{lot.daysHeld} dias</Text>
-          <TouchableOpacity
-            onPress={() => onDelete(lot.id)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons name="trash-outline" size={15} color={colors.dangerText} />
-          </TouchableOpacity>
+          {!imported && (
+            <TouchableOpacity
+              onPress={() => onDelete(lot.id)}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="trash-outline" size={15} color={colors.dangerText} />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </View>
@@ -136,7 +149,11 @@ function toIsoDate(d: Date) {
 
 export default function LotsModal({ visible, onClose, assetId, ticker, assetType }: Props) {
   const { t, i18n } = useTranslation()
-  const { data: lots = [], isLoading, create, remove } = usePortfolioLots(assetId)
+  const { data: allLots = [], isLoading, create, remove } = usePortfolioLots(assetId)
+  // Abertos contam para o custo e para o resumo fiscal; fechados (saíram do
+  // relatório da corretora: venda ou transferência) só se mostram.
+  const lots       = allLots.filter((l) => !l.closed_at)
+  const closedLots = allLots.filter((l) => l.closed_at)
 
   const [showForm, setShowForm]       = useState(false)
   const [quantity, setQuantity]       = useState('')
@@ -399,7 +416,7 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
             {/* Lista de lotes */}
             {isLoading ? (
               <ActivityIndicator color={colors.accent} style={{ marginTop: 32 }} />
-            ) : lots.length === 0 && !showForm ? (
+            ) : allLots.length === 0 && !showForm ? (
               <View style={{ alignItems: 'center', marginTop: 48 }}>
                 <Ionicons name="layers-outline" size={40} color={colors.subtle} />
                 <Text style={{ color: colors.muted, fontSize: 14, marginTop: 12, textAlign: 'center' }}>
@@ -407,9 +424,20 @@ export default function LotsModal({ visible, onClose, assetId, ticker, assetType
                 </Text>
               </View>
             ) : (
-              lots.map((lot) => (
-                <LotRow key={lot.id} lot={lot} status={statusOf(lot)} onDelete={handleDelete} />
-              ))
+              <>
+                {lots.map((lot) => (
+                  <LotRow key={lot.id} lot={lot} status={statusOf(lot)} onDelete={handleDelete} />
+                ))}
+                {closedLots.length > 0 && (
+                  <View style={{ marginTop: 12 }}>
+                    <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '700' }}>{t('lots.closed')}</Text>
+                    <Text style={{ color: colors.muted, fontSize: 11, marginTop: 2, marginBottom: 10 }}>{t('lots.closedNote')}</Text>
+                    {closedLots.map((lot) => (
+                      <LotRow key={lot.id} lot={lot} status={null} onDelete={handleDelete} />
+                    ))}
+                  </View>
+                )}
+              </>
             )}
 
             {lots.length > 0 && (

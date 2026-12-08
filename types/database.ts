@@ -658,38 +658,85 @@ export type Database = {
         Row: {
           id: string
           user_id: string
-          asset_id: string
+          asset_id: string | null
           ticker: string
           quantity: number
           unit_price: number
           purchase_date: string
           broker: string
           created_at: string
+          source: 'manual' | 'xtb' | 't212'
+          external_id: string | null
+          closed_at: string | null
+          opened_quantity: number | null
           updated_at: string
         }
         Insert: {
           id?: string
           user_id: string
-          asset_id: string
+          asset_id?: string | null
           ticker: string
           quantity: number
           unit_price: number
           purchase_date: string
           broker?: string
           created_at?: string
+          source?: 'manual' | 'xtb' | 't212'
+          external_id?: string | null
+          closed_at?: string | null
+          opened_quantity?: number | null
           updated_at?: string
         }
         Update: {
           id?: string
           user_id?: string
-          asset_id?: string
+          asset_id?: string | null
           ticker?: string
           quantity?: number
           unit_price?: number
           purchase_date?: string
           broker?: string
           created_at?: string
+          source?: 'manual' | 'xtb' | 't212'
+          external_id?: string | null
+          closed_at?: string | null
+          opened_quantity?: number | null
           updated_at?: string
+        }
+      }
+      dm_etf_holdings_cache: {
+        Row: {
+          symbol: string
+          holdings: Json
+          top_weight: number | null
+          sectors: Json
+          stock_weight: number | null
+          bond_weight: number | null
+          fund_family: string | null
+          source: 'yahoo' | 'issuer'
+          fetched_at: string
+        }
+        Insert: {
+          symbol: string
+          holdings?: Json
+          top_weight?: number | null
+          sectors?: Json
+          stock_weight?: number | null
+          bond_weight?: number | null
+          fund_family?: string | null
+          source?: 'yahoo' | 'issuer'
+          fetched_at?: string
+        }
+        Update: {
+          symbol?: string
+          holdings?: Json
+          top_weight?: number | null
+          sectors?: Json
+          stock_weight?: number | null
+          bond_weight?: number | null
+          fund_family?: string | null
+          source?: 'yahoo' | 'issuer'
+          fetched_at?: string
         }
       }
       dm_portfolio_snapshots: {

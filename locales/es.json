@@ -453,7 +453,11 @@
     "nextExclusion_one": "Pasa al {{pct}} dentro de {{count}} día.",
     "nextExclusion_other": "Pasa al {{pct}} dentro de {{count}} días.",
     "summaryExempt": "Exentos",
-    "summaryExclusion": "Con exclusión parcial"
+    "summaryExclusion": "Con exclusión parcial",
+    "closed": "Cerrados",
+    "closedNote": "Compras que salieron del informe del bróker (venta o transferencia). Se guardan para el IRS.",
+    "closedOn": "Cerrado el {{date}}",
+    "imported": "Importado de {{source}}"
   },
   "tax": {
     "disclaimer": "Información general, no sustituye a un asesor fiscal."
