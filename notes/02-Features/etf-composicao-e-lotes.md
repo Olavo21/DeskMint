@@ -146,6 +146,14 @@ ordens como se fossem ativos), mas deitou fora exatamente os lotes.
 mapear as colunas. Fica no teu computador, fora do git; uso-o só para ler a
 estrutura das colunas.
 
+### Por testar: apagar a conta pelo serviço de Auth
+O teste de 8 dez 2026 (transação revertida) apagou a conta como `postgres`, não
+com o papel do serviço de Auth. Teste real: criar uma conta descartável na app,
+importar um ativo com lote, apagá-la no painel do Supabase (Authentication →
+Users) e confirmar 0 lotes dela (`select count(*) ... where user_id = <id>`).
+É o caminho que passa pelo trigger `dm_portfolio_assets_close_lots` (security
+definer) com o papel `supabase_auth_admin`.
+
 ### Backlog: posições fechadas da XTB (mais-valias realizadas)
 O export da XTB tem também uma folha de **posições fechadas**, com compra e
 venda (datas, quantidades, preços). Lida na importação, dá as mais-valias
