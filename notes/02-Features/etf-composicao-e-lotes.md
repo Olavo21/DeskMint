@@ -155,9 +155,10 @@ ordens como se fossem ativos), mas deitou fora exatamente os lotes.
   venda parcial. Sem essa linha: `(Value − Gross Profit) / Volume` (câmbio de cada
   compra); em último caso o Open price (USD nas `.US`). No ficheiro real, as 100
   compras usam o debitado, e o debitado é igual a `(Value − Gross Profit)` nas
-  100: o lucro bruto da XTB já parte do montante debitado. A diferença de <0,5%
-  para o capital investido (`Value − Net Profit`) são as comissões de abertura,
-  que o custo dos lotes ainda não inclui.
+  100: o lucro bruto da XTB já parte do montante debitado. A soma dos lotes por
+  ativo é igual ao capital investido (`Value − Net Profit`) a 0,0000% nos 6
+  ativos. (Correção: a 11 dez escrevi que havia uma diferença de <0,5% vinda das
+  comissões; o 0,5% era só a tolerância do teste, e as comissões são 0.)
 - Lógica pura em `lib/xtbLots.ts` (`planLotSync`), testes em
   `lib/xtbLots.test.ts` com o fixture anónimo `tests/fixtures/xtb-anonimo.xlsx`
   (gerado por `make-xtb-fixture.mjs`; valores inventados).
@@ -172,6 +173,31 @@ importar um ativo com lote, apagá-la no painel do Supabase (Authentication →
 Users) e confirmar 0 lotes dela (`select count(*) ... where user_id = <id>`).
 É o caminho que passa pelo trigger `dm_portfolio_assets_close_lots` (security
 definer) com o papel `supabase_auth_admin`.
+
+### Backlog: comissão de cada compra (`fee_eur`)
+Pedido a 11 dez 2026: guardar a comissão de cada compra numa coluna `fee_eur` do
+lote, separada do `unit_price`, para o resumo do IRS (despesas de aquisição,
+art. 51.º do CIRS, **a confirmar com o contabilista**).
+
+O que o export real mostra (11 dez 2026), para não desenhar às cegas:
+- A Cash Operations **não tem linhas de comissão** (tipos: Stock purchase, Stock
+  sell, Deposit, Dividend, Withholding tax, Subaccount transfer, Transfer, juros e
+  imposto dos juros). A comissão está na coluna **Open Commission** (16) de cada
+  linha BUY das Open Positions, e em **Commission** nas Closed Positions.
+- Nesta conta é **0 nas 100 compras abertas e nas 43 fechadas**; Net Profit =
+  Gross Profit em todas.
+- A conversão cambial das `.US` já está dentro do montante debitado (o EUR que a
+  XTB cobrou), por isso já está no `unit_price`. Não dá para a separar: o export
+  não traz a taxa de conversão das compras abertas (as Closed Positions trazem
+  "Open Conversion Rate"). Se o contabilista quiser a conversão como despesa à
+  parte, é preciso decidir de onde vem.
+
+Implementação: coluna `fee_eur numeric not null default 0` em `dm_portfolio_lots`
+(e `types/database.ts`), o parser lê a col 16 (`Math.abs`), `planLotSync` passa-a
+no upsert, o fixture ganha uma compra com comissão. Nos lotes manuais, campo
+opcional no `LotsModal`. O custo para "Faltam lotes"/resultado continua a ser
+`quantity × unit_price`; a comissão entra só no resumo do IRS (e em
+`opened_quantity` numa venda parcial: a comissão é da compra inteira).
 
 ### Backlog: posições fechadas da XTB (mais-valias realizadas)
 O export da XTB tem também uma folha de **posições fechadas**, com compra e
