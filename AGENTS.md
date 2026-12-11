@@ -1957,6 +1957,53 @@ vantagens que não são isenção usam a etiqueta "Vantagem".
   "128,20 $" em pt e es, "$128.20" em en. Sem `currencyDisplay: 'narrowSymbol'`,
   que o Hermes pode não ter.
 
+## Cópias de segurança da base de dados (11 dez 2026)
+
+**O que existe:** a tarefa agendada do Windows **"DeskMint DB Export"** corre
+`scripts/export-dm-tables.mjs` **todos os dias às 21:00**. Exporta todas as tabelas
+`dm_*` para JSON em `backups/dm-export/<data>/` (fora do git), cifra a pasta num
+`.7z` (AES-256, nomes também cifrados, `-mhe=on`), testa o arquivo e copia-o para
+`OneDrive\DeskMint-backups`. Depois roda as cópias (local e cloud) com
+`lib/backupRotation.ts`: **diárias durante 30 dias, depois a mais recente de cada
+mês durante 12 meses; o resto é apagado pelo script** (também por RGPD: quem apaga
+a conta sai das cópias ao fim de ~12 meses). A rotação só corre depois de existir
+uma cópia nova.
+
+**Porque falhou de 15 nov a 6 dez (5 semanas sem cópia):** a tarefa era semanal,
+domingo às 03:00, sem "iniciar se perdida". Desde novembro o PC dorme à noite, por
+isso cada domingo falhado perdia-se; a única tentativa (6 dez, 17:36, ao acordar)
+deu `0x800710E0`, causa não confirmada (o histórico do agendador está desligado).
+Não havia log, por isso ninguém viu. Corrigido: diária, `StartWhenAvailable`
+(corre ao acordar se a hora passou), `cmd /c … >> backups\dm-export\task.log 2>&1`
+com a pasta do repo como diretório de trabalho, limite de 30 min. A tarefa antes da
+mudança está em `backups/tarefa-DeskMint-DB-Export.antes.xml`.
+
+**Códigos de saída** (aparecem em "Último resultado" da tarefa): `0` tudo bem;
+`1` a exportação falhou (BD, `.env.local`); `2` cópia local feita, mas a cifrada
+para a cloud não (falta 7-Zip, `DM_BACKUP_PASS` ou o OneDrive). Ver `task.log`.
+
+**Palavra-passe:** só na variável de ambiente do utilizador `DM_BACKUP_PASS` e no
+gestor de palavras-passe do dono. Nunca no repo, em `.env*` nem no chat. Atenção:
+uma variável de ambiente do utilizador fica no registo (`HKCU\Environment`) em
+texto simples, e durante a compressão aparece na linha de comandos do `7z`
+(visível a processos do mesmo utilizador). Aceite para um PC pessoal; o `.7z` na
+cloud é que tem de estar cifrado. Sem a palavra-passe, as cópias da cloud são
+irrecuperáveis.
+
+**Regra para o agente:** no início de cada sessão da DeskMint, ler
+`backups/dm-export/latest.txt` e avisar se a última cópia tiver mais de 2 dias (e
+ver o fim de `task.log`).
+
+**Restaurar** (não há script de restauro; é manual e por tabela):
+1. Na cloud: `7z x dm-export-<data>.7z -o<pasta>` (pede a palavra-passe); em local,
+   a pasta `backups/dm-export/<data>/` já está pronta. Cada `dm_<tabela>.json` tem
+   todas as linhas da tabela, de todos os utilizadores.
+2. Repor só o que falta, com a ligação direta (ignora o RLS), por exemplo:
+   `insert into public.dm_x select * from json_populate_recordset(null::public.dm_x, '<conteúdo do json>') on conflict (id) do nothing;`
+3. Filtrar por `user_id` quando é para um só utilizador, e repor tabelas-pai antes
+   das filhas (ex.: `dm_portfolio_assets` antes de `dm_portfolio_lots`). As contas
+   (`auth.users`) não estão nestas cópias: ver os backups do próprio Supabase.
+
 ## Backlog decidido a 5 dez 2026
 
 - **Chat do Sr. Mint em produção:** antes de ligar
