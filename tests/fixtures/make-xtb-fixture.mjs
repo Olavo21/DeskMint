@@ -55,12 +55,26 @@ const open = [
   ...usd.map(b => buyRow(b, 'EXCO.US', 80, b.eurCost)),
 ]
 
+// Cash Operations, colunas do export real: 0 Type, 1 Instrument, 2 Ticker,
+// 3 Category, 4 Time, 5 Amount, 6 ID, 7 Comment, 8 Product, 9 Position ID.
+// As compras ("Stock purchase") trazem o montante debitado em EUR e o volume no
+// comentário. Casos: ordem inteira, ordem executada em duas partes, compra sem
+// linha (usa Value − Gross Profit) e uma compra .US debitada com 0,5% a mais do
+// que o lucro bruto daria (para provar que o debitado tem prioridade).
+const cashRow = (type, ticker, t, amount, comment, posId) =>
+  [type, '', ticker, '', serial(t), amount, '', comment, '', posId]
 const cash = [
   ['Account number', '12345678'], [], [], [],
-  ['Type', 'ID', 'Time', 'Comment', 'Symbol', 'Amount'],
-  ['Deposit', '1', serial('2024-03-01T09:00:00Z'), 'deposit', '', 500],
-  ['Deposit', '2', serial('2024-09-01T09:00:00Z'), 'deposit', '', 300],
-  ['Dividend', '3', serial('2025-01-15T09:00:00Z'), 'div', 'EXCO.US', 1.25],
+  ['Type', 'Instrument', 'Ticker', 'Category', 'Time', 'Amount', 'ID', 'Comment', 'Product', 'Position ID'],
+  cashRow('Deposit', '', '2024-03-01T09:00:00Z', 500, 'deposit', ''),
+  cashRow('Deposit', '', '2024-09-01T09:00:00Z', 300, 'deposit', ''),
+  cashRow('Stock purchase', 'EXMP.DE', etf[0].t, -100, 'OPEN BUY 1 @ 100.00', '900000001'),
+  cashRow('Stock purchase', 'EXMP.DE', etf[1].t, -110, 'OPEN BUY EXMP.DE 1/1.5 @ 110.00', '900000002'),
+  cashRow('Stock purchase', 'EXMP.DE', etf[1].t, -55, 'OPEN BUY EXMP.DE 0.5/1.5 @ 110.00', '900000002'),
+  // 900000003 sem linha de compra
+  cashRow('Stock purchase', 'EXCO.US', usd[0].t, -90.45, 'OPEN BUY EXCO.US 2 @ 50.00', '900000011'),
+  cashRow('Stock purchase', 'EXCO.US', usd[1].t, -156, 'OPEN BUY 3 @ 60.00', '900000012'),
+  cashRow('Dividend', 'EXCO.US', '2025-01-15T09:00:00Z', 1.25, 'div', '900000011'),
 ]
 
 const wb = XLSX.utils.book_new()

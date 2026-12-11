@@ -21,10 +21,15 @@ export type XtbBuy = {
   positionId: string
   ticker: string
   quantity: number
-  // Custo unitário em EUR: (Value − Gross Profit) / Volume. Nas ações em USD usa o
-  // câmbio da data da compra (o lucro bruto da XTB já o usa); nos .DE é igual ao
-  // Open price. Sem Value/Gross Profit, cai para o Open price.
+  // Custo unitário em EUR, por esta ordem (ver costSource):
+  // 1. 'debited': o que a XTB debitou (linhas "Stock purchase" das Cash Operations
+  //    com o mesmo Position ID, conversão cambial incluída) ÷ volume comprado (o
+  //    número antes do "@" no comentário). Certo também depois de uma venda parcial.
+  // 2. 'gross': (Value − Gross Profit) / Volume, com o câmbio de cada compra.
+  // 3. 'open': o Open price (nas ações .US vem em USD: só em último caso).
+  // Num export real de 11 dez 2026, 1 e 2 deram o mesmo nas 100 compras.
   unitPriceEur: number
+  costSource: 'debited' | 'gross' | 'open'
   openPrice: number
   purchaseDate: string // AAAA-MM-DD (UTC)
 }
@@ -58,6 +63,28 @@ export function xtbDate(v: unknown): string | null {
     d = m ? new Date(`${m[3]}-${m[2]}-${m[1]}T00:00:00Z`) : new Date(v.trim().replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? '' : 'Z'))
   }
   return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : null
+}
+
+// "OPEN BUY [TICKER] 0.5/1.5 @ 110.00": volume desta linha (0.5) de uma ordem
+// executada em partes; "OPEN BUY [TICKER] 2 @ 50" numa ordem inteira.
+const PURCHASE_COMMENT = /OPEN BUY (?:[A-Z0-9.\-]*[A-Z][A-Z0-9.\-]* )?([\d.]+)(?:\/[\d.]+)? @ [\d.]+/
+
+// Montante debitado (EUR, positivo) e volume comprado por Position ID.
+function debitedByPosition(cashRows: any[][]): Map<string, { amount: number; volume: number }> {
+  const acc = new Map<string, { amount: number; volume: number; ok: boolean }>()
+  for (const row of cashRows) {
+    if (row[0] !== 'Stock purchase' || row[9] == null || String(row[9]).trim() === '') continue
+    const key = String(row[9]).trim()
+    const a = acc.get(key) ?? { amount: 0, volume: 0, ok: true }
+    const amount = num(row[5])
+    const m = String(row[7] ?? '').match(PURCHASE_COMMENT)
+    if (!Number.isFinite(amount) || !m) a.ok = false
+    else { a.amount += -amount; a.volume += Number(m[1]) }
+    acc.set(key, a)
+  }
+  const out = new Map<string, { amount: number; volume: number }>()
+  for (const [k, a] of acc) if (a.ok && a.amount > 0 && a.volume > 0) out.set(k, { amount: a.amount, volume: a.volume })
+  return out
 }
 
 function num(v: unknown): number {
@@ -114,6 +141,14 @@ export function parseXtbWorkbook(wb: XLSX.WorkBook): XtbParseResult {
     }
   }
 
+  // ── Cash Operations ────────────────────────────────────────────────────────
+  // Try by name variants (EN/PT), fall back to 2nd sheet.
+  const cashSheet = wb.Sheets['Cash Operations']
+    ?? wb.Sheets['Operações em Numerário']
+    ?? wb.Sheets[wb.SheetNames[1]]
+  const cashRows: any[][] = cashSheet ? XLSX.utils.sheet_to_json<any[]>(cashSheet, { header: 1 }).slice(5) : []
+  const debited = debitedByPosition(cashRows)
+
   // ── Compras abertas (linhas BUY) ───────────────────────────────────────────
   for (const row of openRows) {
     if (row[4] !== 'BUY' || row[2] == null || row[1] == null) continue
@@ -123,27 +158,29 @@ export function parseXtbWorkbook(wb: XLSX.WorkBook): XtbParseResult {
     const gross     = num(row[14])
     const purchaseDate = xtbDate(row[9])
     if (!(quantity > 0) || !purchaseDate) continue
+    const positionId = String(row[1]).trim()
+    const d = debited.get(positionId)
     const fromValue = Number.isFinite(value) && Number.isFinite(gross) ? (value - gross) / quantity : NaN
-    const unitPriceEur = fromValue > 0 ? fromValue : openPrice
+    let unitPriceEur: number
+    let costSource: XtbBuy['costSource']
+    if (d) { unitPriceEur = d.amount / d.volume; costSource = 'debited' }
+    else if (fromValue > 0) { unitPriceEur = fromValue; costSource = 'gross' }
+    else { unitPriceEur = openPrice; costSource = 'open' }
     if (!(unitPriceEur >= 0)) continue
     buys.push({
-      positionId: String(row[1]).trim(),
+      positionId,
       ticker:     String(row[2]).trim(),
       quantity,
       unitPriceEur: Math.round(unitPriceEur * 1e6) / 1e6,
+      costSource,
       openPrice,
       purchaseDate,
     })
   }
 
-  // ── Cash Operations ────────────────────────────────────────────────────────
-  // Try by name variants (EN/PT), fall back to 2nd sheet.
-  const cashSheet = wb.Sheets['Cash Operations']
-    ?? wb.Sheets['Operações em Numerário']
-    ?? wb.Sheets[wb.SheetNames[1]]
-  if (cashSheet) {
-    const rows = XLSX.utils.sheet_to_json<any[]>(cashSheet, { header: 1 })
-    for (const row of rows.slice(5)) {
+  // ── Depósitos e dividendos ─────────────────────────────────────────────────
+  {
+    for (const row of cashRows) {
       const opType = row[0]
       const amount = parseFloat(row[5]) || 0
       if (opType === 'Deposit') {

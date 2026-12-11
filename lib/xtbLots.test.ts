@@ -39,14 +39,28 @@ test('parser: conta, compras e custo em EUR (também nas ações em USD)', () =>
   assert.equal(r.buys.length, 5)
   const byId = Object.fromEntries(r.buys.map(b => [b.positionId, b]))
   assert.deepEqual(byId['900000001'], {
-    positionId: '900000001', ticker: 'EXMP.DE', quantity: 1, unitPriceEur: 100, openPrice: 100, purchaseDate: '2024-03-01',
+    positionId: '900000001', ticker: 'EXMP.DE', quantity: 1, unitPriceEur: 100, costSource: 'debited',
+    openPrice: 100, purchaseDate: '2024-03-01',
   })
-  // EXCO.US: Open price 50 USD, mas o custo é 45 €/un (câmbio da compra).
-  assert.equal(byId['900000011'].openPrice, 50)
-  assert.equal(byId['900000011'].unitPriceEur, 45)
-  assert.equal(byId['900000012'].unitPriceEur, 52)
   assert.equal(byId['900000012'].purchaseDate, '2025-06-20')
   assert.equal(r.deposit_count, 2)
+  assert.equal(r.dividend_count, 1)
+})
+
+test('custo: o debitado em EUR tem prioridade, câmbio do dia só sem ele', () => {
+  const byId = Object.fromEntries(loadFixture().buys.map(b => [b.positionId, b]))
+  // .US: Open price 50 USD; o lucro bruto daria 45 €/un, mas a XTB debitou
+  // 90,45 € por 2 un. (conversão incluída): o custo é 45,225 €/un.
+  assert.equal(byId['900000011'].openPrice, 50)
+  assert.equal(byId['900000011'].costSource, 'debited')
+  assert.equal(byId['900000011'].unitPriceEur, 45.225)
+  assert.equal(byId['900000012'].unitPriceEur, 52)
+  // Ordem executada em duas partes (1 + 0,5 un.): 165 € / 1,5 = 110 €/un.
+  assert.equal(byId['900000002'].costSource, 'debited')
+  assert.equal(byId['900000002'].unitPriceEur, 110)
+  // Sem linha "Stock purchase": (Value − Gross Profit) / Volume.
+  assert.equal(byId['900000003'].costSource, 'gross')
+  assert.equal(byId['900000003'].unitPriceEur, 120)
 })
 
 test('xtbDate: número de série, texto da XTB e ISO', () => {

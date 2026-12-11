@@ -146,10 +146,18 @@ ordens como se fossem ativos), mas deitou fora exatamente os lotes.
 - Parser (`lib/xtbParser.ts`): `account` (célula B1 da folha) e `buys` (linhas
   com col4 = "BUY"). `external_id = "<conta>:<Position ID>"`; só se fecham lotes
   com o mesmo prefixo de conta.
-- **Custo em EUR, também nas ações em USD:** o Open price das `.US` vem em USD.
-  O custo unitário é `(Value − Gross Profit) / Volume`, que usa o câmbio de cada
-  compra (a XTB já o aplica no lucro bruto). Com o ficheiro real, a soma por
-  ativo fica a menos de 0,5% do capital investido (a diferença são comissões).
+- **Custo em EUR = o que a XTB debitou** (decidido a 11 dez 2026: a conversão
+  cambial de ~0,5% nas ações em USD conta para o valor de aquisição no IRS). A
+  folha Open Positions não tem valor de compra em EUR; a Cash Operations tem uma
+  linha "Stock purchase" por compra (ou várias, se a ordem foi executada em
+  partes) com o montante debitado e o `Position ID`. Custo unitário = debitado ÷
+  volume comprado (número antes do "@" no comentário), certo também depois de uma
+  venda parcial. Sem essa linha: `(Value − Gross Profit) / Volume` (câmbio de cada
+  compra); em último caso o Open price (USD nas `.US`). No ficheiro real, as 100
+  compras usam o debitado, e o debitado é igual a `(Value − Gross Profit)` nas
+  100: o lucro bruto da XTB já parte do montante debitado. A diferença de <0,5%
+  para o capital investido (`Value − Net Profit`) são as comissões de abertura,
+  que o custo dos lotes ainda não inclui.
 - Lógica pura em `lib/xtbLots.ts` (`planLotSync`), testes em
   `lib/xtbLots.test.ts` com o fixture anónimo `tests/fixtures/xtb-anonimo.xlsx`
   (gerado por `make-xtb-fixture.mjs`; valores inventados).

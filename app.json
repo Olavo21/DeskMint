@@ -2,7 +2,7 @@
   "expo": {
     "name": "DeskMint",
     "slug": "deskmint",
-    "version": "1.9.1",
+    "version": "1.10.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "deskmint",
@@ -22,7 +22,7 @@
       "predictiveBackGestureEnabled": false,
       "jsEngine": "hermes",
       "package": "com.deskmint.app",
-      "versionCode": 29,
+      "versionCode": 30,
       "permissions": [
         "INTERNET"
       ]
