@@ -12,8 +12,29 @@ export type XtbHolding = {
   net_profit_pct: number
 }
 
+// Uma compra ainda aberta (linha "BUY" das Open Positions). Vira um lote
+// (lib/xtbLots.ts). Colunas confirmadas com um export real a 11 dez 2026:
+// 1 Position ID (texto), 2 Ticker, 4 'BUY', 5 Volume, 6 Value (EUR, preço atual),
+// 8 Open price (moeda do instrumento: USD nas ações .US), 9 Open time (UTC, número
+// de série do Excel), 14 Gross Profit (EUR, com o câmbio de cada compra).
+export type XtbBuy = {
+  positionId: string
+  ticker: string
+  quantity: number
+  // Custo unitário em EUR: (Value − Gross Profit) / Volume. Nas ações em USD usa o
+  // câmbio da data da compra (o lucro bruto da XTB já o usa); nos .DE é igual ao
+  // Open price. Sem Value/Gross Profit, cai para o Open price.
+  unitPriceEur: number
+  openPrice: number
+  purchaseDate: string // AAAA-MM-DD (UTC)
+}
+
 export type XtbParseResult = {
+  // Número da conta XTB (célula B1); entra no external_id dos lotes, para
+  // importações de contas diferentes não se fecharem umas às outras.
+  account: string | null
   holdings: XtbHolding[]
+  buys: XtbBuy[]
   total_deposits: number
   total_dividends: number
   deposit_count: number
@@ -27,9 +48,28 @@ function isOpenPositionsSheet(rows: any[][]): boolean {
   return rows.some(r => (r[3] === 'STOCK' || r[3] === 'ETF') && (r[4] === '' || r[4] == null))
 }
 
+// Data do Excel (número de série, Date ou texto) → 'AAAA-MM-DD' em UTC.
+export function xtbDate(v: unknown): string | null {
+  let d: Date | null = null
+  if (typeof v === 'number' && Number.isFinite(v)) d = new Date(Math.round((v - 25569) * 86_400_000))
+  else if (v instanceof Date) d = v
+  else if (typeof v === 'string' && v.trim()) {
+    const m = v.trim().match(/^(\d{2})\.(\d{2})\.(\d{4})/) // 03.06.2024 10:00:00
+    d = m ? new Date(`${m[3]}-${m[2]}-${m[1]}T00:00:00Z`) : new Date(v.trim().replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(v) ? '' : 'Z'))
+  }
+  return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : null
+}
+
+function num(v: unknown): number {
+  const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''))
+  return Number.isFinite(n) ? n : NaN
+}
+
 export function parseXtbWorkbook(wb: XLSX.WorkBook): XtbParseResult {
 
   const holdings: XtbHolding[] = []
+  const buys: XtbBuy[] = []
+  let account: string | null = null
   let total_deposits  = 0
   let total_dividends = 0
   let deposit_count   = 0
@@ -45,6 +85,9 @@ export function parseXtbWorkbook(wb: XLSX.WorkBook): XtbParseResult {
     const rows = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1 })
     if (isOpenPositionsSheet(rows)) { openRows = rows; break }
   }
+
+  const head = openRows[0]
+  if (head && head[0] === 'Account number' && head[1] != null && String(head[1]).trim()) account = String(head[1]).trim()
 
   for (const row of openRows) {
     const category = row[3]
@@ -71,6 +114,28 @@ export function parseXtbWorkbook(wb: XLSX.WorkBook): XtbParseResult {
     }
   }
 
+  // ── Compras abertas (linhas BUY) ───────────────────────────────────────────
+  for (const row of openRows) {
+    if (row[4] !== 'BUY' || row[2] == null || row[1] == null) continue
+    const quantity  = num(row[5])
+    const value     = num(row[6])
+    const openPrice = num(row[8])
+    const gross     = num(row[14])
+    const purchaseDate = xtbDate(row[9])
+    if (!(quantity > 0) || !purchaseDate) continue
+    const fromValue = Number.isFinite(value) && Number.isFinite(gross) ? (value - gross) / quantity : NaN
+    const unitPriceEur = fromValue > 0 ? fromValue : openPrice
+    if (!(unitPriceEur >= 0)) continue
+    buys.push({
+      positionId: String(row[1]).trim(),
+      ticker:     String(row[2]).trim(),
+      quantity,
+      unitPriceEur: Math.round(unitPriceEur * 1e6) / 1e6,
+      openPrice,
+      purchaseDate,
+    })
+  }
+
   // ── Cash Operations ────────────────────────────────────────────────────────
   // Try by name variants (EN/PT), fall back to 2nd sheet.
   const cashSheet = wb.Sheets['Cash Operations']
@@ -91,7 +156,7 @@ export function parseXtbWorkbook(wb: XLSX.WorkBook): XtbParseResult {
     }
   }
 
-  return { holdings, total_deposits, total_dividends, deposit_count, dividend_count }
+  return { account, holdings, buys, total_deposits, total_dividends, deposit_count, dividend_count }
 }
 
 export function parseXtbBase64(base64: string): XtbParseResult {

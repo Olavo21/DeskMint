@@ -10,11 +10,26 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../stores/authStore'
 import { parseXtbArrayBuffer, type XtbParseResult, type XtbHolding } from '../../lib/xtbParser'
+import { planLotSync, type ExistingLot, type LotSyncPlan } from '../../lib/xtbLots'
 import { useFmt, signedPct } from '../../utils/format'
 import { colors } from '../../lib/theme'
 import { formatCurrency } from '../../lib/currencies'
 
 type Step = 'idle' | 'parsing' | 'preview' | 'importing' | 'done' | 'error'
+
+async function loadExistingLots(uid: string): Promise<ExistingLot[]> {
+  const { data, error } = await supabase
+    .from('dm_portfolio_lots')
+    .select('id, ticker, source, external_id, quantity, opened_quantity, closed_at')
+    .eq('user_id', uid)
+  if (error) throw error
+  return (data ?? []) as ExistingLot[]
+}
+
+function plan(result: XtbParseResult, existing: ExistingLot[], assetIdByTicker: Record<string, string>): LotSyncPlan | null {
+  if (!result.account) return null
+  return planLotSync({ account: result.account, buys: result.buys, holdings: result.holdings, existing, assetIdByTicker })
+}
 
 const fmtN = (n: number) =>
   formatCurrency(n, 'EUR', 2)
@@ -32,10 +47,33 @@ function PLBadge({ pct }: { pct: number }) {
   )
 }
 
+// Compras do ficheiro para esta posição, e avisos se os lotes não vão bater.
+function LotLine({ s }: { s?: LotSyncPlan['summary'][number] }) {
+  if (!s) return null
+  const warn = !s.matches || s.manualLots > 0
+  return (
+    <View style={{ marginTop: 8, gap: 2 }}>
+      <Text style={{ color: colors.muted, fontSize: 11 }}>
+        {s.buys} {s.buys === 1 ? 'compra' : 'compras'} → {s.buys} {s.buys === 1 ? 'lote' : 'lotes'}
+      </Text>
+      {warn && (
+        <Text style={{ color: colors.warning, fontSize: 11, lineHeight: 16 }}>
+          {!s.matches
+            ? 'A soma das compras não bate com as unidades: a Carteira vai mostrar "Faltam lotes".'
+            : `Já tens ${s.manualLots} ${s.manualLots === 1 ? 'lote manual' : 'lotes manuais'} neste ativo: somados aos importados passam as unidades. Apaga-os em Lotes se forem as mesmas compras.`}
+        </Text>
+      )}
+    </View>
+  )
+}
+
 export default function XtbImportModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [step,   setStep]   = useState<Step>('idle')
   const [result, setResult] = useState<XtbParseResult | null>(null)
   const [error,  setError]  = useState('')
+  // Pré-visualização dos lotes (antes de gravar) e o que foi gravado.
+  const [lotPlan, setLotPlan] = useState<LotSyncPlan | null>(null)
+  const [lotDone, setLotDone] = useState<LotSyncPlan | null>(null)
   const fmt = useFmt()
   const qc  = useQueryClient()
   const session = useAuthStore((s) => s.session)
@@ -65,6 +103,7 @@ export default function XtbImportModal({ visible, onClose }: { visible: boolean;
       }
 
       setResult(parsed)
+      setLotPlan(session ? plan(parsed, await loadExistingLots(session.user.id), {}) : null)
       setStep('preview')
     } catch (e: any) {
       setError(e?.message ?? 'Erro ao ler o ficheiro.')
@@ -99,7 +138,32 @@ export default function XtbImportModal({ visible, onClose }: { visible: boolean;
 
       if (upsertErr) throw upsertErr
 
+      // ── Lotes: uma compra (linha BUY) = um lote. Ver lib/xtbLots.ts. ──
+      let synced: LotSyncPlan | null = null
+      if (result.account && result.buys.length > 0) {
+        const tickers = result.holdings.map(h => h.ticker)
+        const { data: assets, error: assetsErr } = await supabase
+          .from('dm_portfolio_assets').select('id, ticker').eq('user_id', uid).in('ticker', tickers)
+        if (assetsErr) throw assetsErr
+        const assetIdByTicker = Object.fromEntries((assets ?? []).map(a => [a.ticker, a.id]))
+        synced = plan(result, await loadExistingLots(uid), assetIdByTicker)
+        if (synced && synced.upserts.length > 0) {
+          const { error: lotsErr } = await supabase
+            .from('dm_portfolio_lots')
+            .upsert(synced.upserts.map(u => ({ ...u, user_id: uid })), { onConflict: 'user_id,source,external_id' })
+          if (lotsErr) throw lotsErr
+        }
+        if (synced && synced.closeIds.length > 0) {
+          // Nunca apagar: a compra saiu do relatório (venda ou transferência).
+          const { error: closeErr } = await supabase
+            .from('dm_portfolio_lots').update({ closed_at: now }).eq('user_id', uid).in('id', synced.closeIds)
+          if (closeErr) throw closeErr
+        }
+      }
+      setLotDone(synced)
+
       qc.invalidateQueries({ queryKey: ['portfolio'] })
+      qc.invalidateQueries({ queryKey: ['portfolio-lots'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
       setStep('done')
     } catch (e: any) {
@@ -112,6 +176,8 @@ export default function XtbImportModal({ visible, onClose }: { visible: boolean;
     setStep('idle')
     setResult(null)
     setError('')
+    setLotPlan(null)
+    setLotDone(null)
   }
 
   function handleClose() {
@@ -223,6 +289,7 @@ export default function XtbImportModal({ visible, onClose }: { visible: boolean;
                         <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '600' }}>{h.units.toFixed(4)}</Text>
                       </View>
                     </View>
+                    <LotLine s={lotPlan?.summary.find(x => x.ticker === h.ticker)} />
                     <View style={{ marginTop: 8, flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ color: colors.subtle, fontSize: 10 }}>P&L</Text>
                       <Text style={{ color: h.net_profit >= 0 ? colors.accent : colors.dangerText, fontSize: 12, fontWeight: '700' }}>
@@ -241,6 +308,27 @@ export default function XtbImportModal({ visible, onClose }: { visible: boolean;
                   Posições não presentes no ficheiro não serão removidas.
                 </Text>
               </View>
+
+              {lotPlan ? (
+                <View style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
+                  borderRadius: 12, padding: 12, gap: 4 }}>
+                  <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '700' }}>Lotes de compra</Text>
+                  <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 17 }}>
+                    {lotPlan.inserted} novos, {lotPlan.updated} já importados (atualizados, sem duplicar).
+                    {lotPlan.closeIds.length > 0
+                      ? ` ${lotPlan.closeIds.length} deixaram de aparecer no relatório e ficam como lotes fechados (guardados para o IRS).`
+                      : ''}
+                    {' '}Os lotes que criaste à mão não são alterados.
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ backgroundColor: colors.warningSoft, borderWidth: 1, borderColor: colors.warning,
+                  borderRadius: 12, padding: 12 }}>
+                  <Text style={{ color: colors.warning, fontSize: 11, lineHeight: 17 }}>
+                    O ficheiro não tem o número de conta: as posições são importadas, mas os lotes de compra não.
+                  </Text>
+                </View>
+              )}
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TouchableOpacity onPress={reset}
@@ -274,6 +362,13 @@ export default function XtbImportModal({ visible, onClose }: { visible: boolean;
               <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>
                 {result.holdings.length} posições sincronizadas com o teu portfólio XTB.
               </Text>
+              {lotDone && (
+                <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
+                  Lotes: {lotDone.inserted} novos, {lotDone.updated} atualizados
+                  {lotDone.closeIds.length > 0 ? `, ${lotDone.closeIds.length} fechados` : ''}
+                  {lotDone.reopened > 0 ? `, ${lotDone.reopened} reabertos` : ''}.
+                </Text>
+              )}
               <TouchableOpacity onPress={handleClose}
                 style={{ backgroundColor: colors.accent, borderRadius: 14, paddingHorizontal: 40, paddingVertical: 14, marginTop: 8 }}>
                 <Text style={{ color: colors.onBrand, fontSize: 15, fontWeight: '700' }}>Ver portfólio</Text>

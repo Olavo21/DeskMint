@@ -142,9 +142,20 @@ ordens como se fossem ativos), mas deitou fora exatamente os lotes.
    resumo. Se não bater, a posição fica "Faltam lotes" (regra atual), e não um
    custo inventado.
 
-**Preciso de um ficheiro XTB real** (o mesmo export que usas na importação) para
-mapear as colunas. Fica no teu computador, fora do git; uso-o só para ler a
-estrutura das colunas.
+**B1 implementada a 11 dez 2026 (feat-1.10.0), por validar no telemóvel.**
+- Parser (`lib/xtbParser.ts`): `account` (célula B1 da folha) e `buys` (linhas
+  com col4 = "BUY"). `external_id = "<conta>:<Position ID>"`; só se fecham lotes
+  com o mesmo prefixo de conta.
+- **Custo em EUR, também nas ações em USD:** o Open price das `.US` vem em USD.
+  O custo unitário é `(Value − Gross Profit) / Volume`, que usa o câmbio de cada
+  compra (a XTB já o aplica no lucro bruto). Com o ficheiro real, a soma por
+  ativo fica a menos de 0,5% do capital investido (a diferença são comissões).
+- Lógica pura em `lib/xtbLots.ts` (`planLotSync`), testes em
+  `lib/xtbLots.test.ts` com o fixture anónimo `tests/fixtures/xtb-anonimo.xlsx`
+  (gerado por `make-xtb-fixture.mjs`; valores inventados).
+- Ficheiro real (11 dez): 100 compras em 6 ativos, todas as somas batem com as
+  unidades. Lote manual + importados no mesmo ativo passam as unidades → "Faltam
+  lotes"; a pré-visualização avisa.
 
 ### Por testar: apagar a conta pelo serviço de Auth
 O teste de 8 dez 2026 (transação revertida) apagou a conta como `postgres`, não
